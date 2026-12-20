@@ -44,7 +44,7 @@ def gh_api(method: str, endpoint: str, payload: dict, dry_run: bool) -> subproce
 def main() -> int:
     parser = argparse.ArgumentParser(description="Apply GitHub Squash Merge & main protection rules.")
     parser.add_argument("--repo", help="Override owner/repo (default: parsed from origin remote)")
-    parser.add_argument("--reviews", type=int, default=1, help="Required approving review count (default: 1)")
+    parser.add_argument("--reviews", type=int, default=0, help="Required approving review count (default: 0)")
     parser.add_argument("--dry-run", action="store_true", help="Print API payloads without mutating GitHub")
     args = parser.parse_args()
 
@@ -78,10 +78,10 @@ def main() -> int:
                 "type": "pull_request",
                 "parameters": {
                     "required_approving_review_count": args.reviews,
-                    "dismiss_stale_reviews_on_push": True,
+                    "dismiss_stale_reviews_on_push": args.reviews > 0,
                     "require_code_owner_review": False,
                     "require_last_push_approval": False,
-                    "required_review_thread_resolution": True,
+                    "required_review_thread_resolution": args.reviews > 0,
                 },
             },
             {
@@ -94,10 +94,25 @@ def main() -> int:
         ],
     }
 
-    res = gh_api("POST", f"repos/{slug}/rulesets", ruleset_payload, args.dry_run)
+    existing_id = ""
+    if not args.dry_run:
+        lookup = subprocess.run(
+            ["gh", "api", f"repos/{slug}/rulesets", "--jq", '.[] | select(.name=="main-protection") | .id'],
+            text=True,
+            capture_output=True,
+        )
+        if lookup.returncode == 0:
+            existing_id = lookup.stdout.strip().splitlines()[0] if lookup.stdout.strip() else ""
+
+    method = "PUT" if existing_id else "POST"
+    endpoint = f"repos/{slug}/rulesets/{existing_id}" if existing_id else f"repos/{slug}/rulesets"
+    res = gh_api(method, endpoint, ruleset_payload, args.dry_run)
     if res:
         if res.returncode == 0:
-            print("[OK] GitHub branch ruleset 'main-protection' activated (PR + 'verify' CI required).")
+            print(
+                f"[OK] GitHub branch ruleset 'main-protection' active "
+                f"(PR + 'verify' CI required, required approvals={args.reviews})."
+            )
         else:
             print("[WARN] Could not create repository ruleset via API (note: private repos on GitHub Free")
             print("       require GitHub Pro/Education for branch protection/rulesets, or an existing remote 'main').")

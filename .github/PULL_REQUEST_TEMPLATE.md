@@ -19,7 +19,7 @@
 - [ ] Schema/role changes synced with `ER_DIAGRAM.md`, `USE_CASE_DIAGRAM.md`, and `RBAC_MATRIX.md`
 - [ ] Exact file casing verified (macOS APFS <-> Fedora Linux compatibility)
 - [ ] Seeds/migrations remain idempotent for offline exam demo
-- [ ] Clean commit & PR text (no `Co-Authored-By:` or automated tool attribution)
+- [ ] Clean commit & PR summary (standard engineering notes, no automated trailers)
 
 ## How to Verify
 ```bash
