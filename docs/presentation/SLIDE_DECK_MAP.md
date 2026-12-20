@@ -29,4 +29,4 @@
 ## Pre-Defense Offline Checklist
 
 - [x] Verified `make seed-reset && make e2e` passes 100% locally offline (`4/4` gates, `0` console/5xx errors, `1280x720` projector layout clean).
-- [ ] Export presentation slides (Slides 1–7 from Part 1) to local **PDF + PPTX** backups on laptop before entering the exam room.
+- [x] Exported presentation slides (Slides 1–8) to local [StratOS_Defense_Presentation.pptx](StratOS_Defense_Presentation.pptx) and [StratOS_Defense_Presentation.pdf](StratOS_Defense_Presentation.pdf) with embedded speaker notes and high-DPI diagrams.
