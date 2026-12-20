@@ -43,7 +43,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
-  const { setLocale } = useI18n();
+  const { locale, setLocale } = useI18n();
 
   useEffect(() => {
     const token = getStoredToken();
@@ -54,7 +54,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     apiRequest<UserProfile>("/auth/me")
       .then((profile) => {
         setUser(profile);
-        if (profile.preferred_locale === "ru" || profile.preferred_locale === "en") {
+        const savedLocal = localStorage.getItem("stratos_locale");
+        if (!savedLocal && (profile.preferred_locale === "ru" || profile.preferred_locale === "en")) {
           setLocale(profile.preferred_locale);
         }
       })
@@ -65,23 +66,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setIsLoading(false));
   }, [setLocale]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await apiRequest<TokenResponse>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    });
-    setStoredToken(res.access_token);
-    setUser(res.user);
-  }, []);
+  const syncActiveLocaleToProfile = useCallback(
+    async (profile: UserProfile): Promise<UserProfile> => {
+      if (profile.preferred_locale !== locale) {
+        try {
+          return await apiRequest<UserProfile>("/auth/me", {
+            method: "PATCH",
+            body: JSON.stringify({ preferred_locale: locale }),
+          });
+        } catch {
+          return profile;
+        }
+      }
+      return profile;
+    },
+    [locale]
+  );
 
-  const demoLogin = useCallback(async (role: RoleCode) => {
-    const res = await apiRequest<TokenResponse>("/auth/demo-login", {
-      method: "POST",
-      body: JSON.stringify({ role }),
-    });
-    setStoredToken(res.access_token);
-    setUser(res.user);
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const res = await apiRequest<TokenResponse>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      setStoredToken(res.access_token);
+      const synced = await syncActiveLocaleToProfile(res.user);
+      setUser(synced);
+    },
+    [syncActiveLocaleToProfile]
+  );
+
+  const demoLogin = useCallback(
+    async (role: RoleCode) => {
+      const res = await apiRequest<TokenResponse>("/auth/demo-login", {
+        method: "POST",
+        body: JSON.stringify({ role }),
+      });
+      setStoredToken(res.access_token);
+      const synced = await syncActiveLocaleToProfile(res.user);
+      setUser(synced);
+    },
+    [syncActiveLocaleToProfile]
+  );
 
   const logout = useCallback(() => {
     setStoredToken(null);
