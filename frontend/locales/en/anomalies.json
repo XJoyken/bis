@@ -1,4 +1,97 @@
 {
   "title": "Anomaly Detection & Business Risk Triage",
-  "subtitle": "Automated IsolationForest, rolling Z-score, and threshold alerts with analyst investigation workflow."
+  "subtitle": "Automated IsolationForest, 6-month rolling Z-score, and threshold alerts with analyst investigation workflow.",
+  "scope": {
+    "selectedCompany": "Selected Company",
+    "allCompanies": "All Companies"
+  },
+  "actions": {
+    "runScan": "Run Anomaly Scan",
+    "scanning": "Scanning records...",
+    "triage": "Triage",
+    "inspect": "Inspect",
+    "saveTriage": "Save Triage",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "clearFilters": "Clear Filters",
+    "refresh": "Refresh"
+  },
+  "rbac": {
+    "executiveNoticeTitle": "Executive Read-Only View",
+    "executiveNoticeBody": "Executives can monitor and filter all detected business risks. Running ML anomaly scans and updating triage status require Analyst or Administrator privileges."
+  },
+  "kpi": {
+    "openRisks": "Active Risks",
+    "openRisksHint": "Open & investigating alerts",
+    "critical": "Critical Alerts",
+    "criticalHint": "Immediate board attention",
+    "high": "High Severity",
+    "highHint": "Priority analyst review",
+    "mitigated": "Mitigated / Closed",
+    "mitigatedHint": "Resolved or dismissed items"
+  },
+  "filters": {
+    "severityLabel": "Severity",
+    "statusLabel": "Workflow Status",
+    "searchPlaceholder": "Filter by title, region, product line, or metric...",
+    "all": "All"
+  },
+  "severity": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "status": {
+    "open": "Open",
+    "investigating": "Investigating",
+    "mitigated": "Mitigated",
+    "dismissed": "Dismissed"
+  },
+  "methods": {
+    "isolation_forest": "IsolationForest ML",
+    "rolling_zscore": "6M Rolling Z-Score",
+    "threshold_rule": "Alert Threshold Rule"
+  },
+  "metrics": {
+    "ebitda_margin": "EBITDA Margin",
+    "revenue_plan_variance": "Revenue Plan Variance",
+    "operating_cash_flow": "Operating Cash Flow",
+    "gross_margin": "Gross Margin",
+    "market_share_pct": "Market Share %",
+    "multivariate_risk": "Multivariate Risk"
+  },
+  "list": {
+    "emptyTitle": "No anomalies match your active filters",
+    "emptyBody": "Adjust severity or status filters, switch company scope, or run an automated scan to evaluate newly imported records.",
+    "loading": "Loading anomaly risk register...",
+    "period": "Period",
+    "region": "Region",
+    "productLine": "Product Line",
+    "actual": "Actual",
+    "expected": "Expected",
+    "score": "Score",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "resolutionNotes": "Resolution Notes",
+    "countLabel": "{count} risk item(s)"
+  },
+  "scan": {
+    "successBanner": "Scan completed: analyzed {scanned} financial records, detected {added} new anomaly alert(s) ({open} active total).",
+    "noNewBanner": "Scan completed: analyzed {scanned} financial records — no new anomalies detected ({open} active total).",
+    "errorBanner": "Unable to complete anomaly scan: {detail}"
+  },
+  "triage": {
+    "modalTitle": "Risk Triage & Assignment",
+    "inspectTitle": "Anomaly Risk Details",
+    "statusLabel": "Triage Status",
+    "assigneeLabel": "Assigned Analyst",
+    "unassignedOption": "Unassigned",
+    "notesLabel": "Investigation & Resolution Notes",
+    "notesPlaceholder": "Document root cause, remediation actions, or rationale for mitigation/dismissal...",
+    "savedSuccess": "Triage updated and recorded in the audit log.",
+    "saveError": "Failed to save triage update: {detail}",
+    "readOnlyHint": "Switch to an Analyst or Administrator role to modify status, assignee, or notes.",
+    "metricContext": "Metric Deviation Snapshot"
+  }
 }
