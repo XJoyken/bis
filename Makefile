@@ -1,4 +1,4 @@
-.PHONY: onboard setup-hooks install seed seed-reset dev-backend dev-frontend dev verify protect-main
+.PHONY: onboard setup-hooks install seed seed-reset dev-backend dev-frontend dev verify e2e protect-main
 
 onboard:
 	python3 scripts/onboard.py
@@ -32,6 +32,10 @@ dev:
 
 verify:
 	python3 scripts/verify.py
+
+e2e:
+	uv run --directory backend python -m app.db.seed --reset
+	npm --prefix frontend run e2e
 
 protect-main:
 	python3 scripts/github/protect_main.py
