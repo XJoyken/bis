@@ -1,0 +1,4 @@
+{
+  "title": "ML-движок прогнозирования",
+  "subtitle": "Обучение моделей scikit-learn (HistGradientBoosting и Ridge) с доверительными интервалами и метриками точности."
+}

@@ -1,0 +1,36 @@
+[project]
+name = "stratos-backend"
+version = "0.1.0"
+description = "StratOS Executive and Decision Support System Backend"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115.0",
+  "httpx>=0.28.0",
+  "numpy>=2.1.0",
+  "pandas>=2.2.3",
+  "pydantic[email]>=2.10.0",
+  "pydantic-settings>=2.6.0",
+  "pyjwt>=2.10.0",
+  "python-multipart>=0.0.20",
+  "scikit-learn>=1.6.0",
+  "sqlalchemy>=2.0.36",
+  "uvicorn[standard]>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.8.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

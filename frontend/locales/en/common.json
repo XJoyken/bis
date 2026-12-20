@@ -1,0 +1,67 @@
+{
+  "app": {
+    "name": "StratOS",
+    "tagline": "Executive & Decision Support System",
+    "loading": "Loading workspace...",
+    "offlineReady": "Offline-Ready Local Engine"
+  },
+  "nav": {
+    "overview": "Executive Suite",
+    "intelligence": "Predictive & Strategy",
+    "governance": "Discovery & Governance",
+    "dashboard": "KPI Dashboard",
+    "competitors": "Competitors & Macro",
+    "anomalies": "Anomalies & Risks",
+    "forecasts": "ML Forecasting",
+    "scenarios": "What-If Simulator",
+    "advisor": "Decision Advisor",
+    "reports": "Reports & CSV",
+    "search": "Global Search",
+    "admin": "Admin Panel"
+  },
+  "topbar": {
+    "companyLabel": "Active Company",
+    "searchPlaceholder": "Search companies, risks, scenarios, reports...",
+    "switchTheme": "Toggle theme",
+    "language": "Language",
+    "logout": "Sign out",
+    "switchRole": "Switch demo role"
+  },
+  "roles": {
+    "executive": "Executive",
+    "analyst": "Analyst",
+    "admin": "Administrator"
+  },
+  "auth": {
+    "title": "Sign in to StratOS",
+    "subtitle": "Executive decision intelligence, ML forecasting, and macroeconomic risk governance.",
+    "emailLabel": "Work Email",
+    "emailPlaceholder": "ceo@stratos.local",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter password",
+    "submit": "Sign In",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password. Please verify your credentials.",
+    "quickDemoTitle": "Quick Demo Access (1-Click Offline Login)",
+    "quickDemoSubtitle": "Instant role sign-in for live walkthroughs across all RBAC boundaries.",
+    "loginAs": "Enter as {role}"
+  },
+  "guard": {
+    "accessDeniedTitle": "Access Restricted (403)",
+    "accessDeniedDescription": "Your active role ({role}) does not have administrator privileges required for the Admin Panel.",
+    "returnDashboard": "Return to KPI Dashboard"
+  },
+  "shell": {
+    "workPackageLabel": "Work Package",
+    "activeCompanyContext": "Selected company context: {company}",
+    "moduleReadyHint": "Foundation routing, RBAC guard, company context, and isolated locale namespace are wired and ready for this Work Package."
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "export": "Export",
+    "close": "Close"
+  }
+}

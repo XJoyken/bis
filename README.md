@@ -1,33 +1,42 @@
-# BIS Final Project Repository
+# StratOS — Executive & Decision Support System (ESS/DSS)
 
-Project workspace for the *Basics of Information Systems* final defense (`40 pts`: `15 pts` Presentation + `25 pts` Live Demo).
+Multi-company financial analytics, macroeconomic trend overlay, machine-learning forecasting, anomaly risk triage, What-If scenario simulation, and grounded decision advisory platform (`Basics of Information Systems` final project).
+
 Repository: `https://github.com/XJoyken/bis.git`
 
-## Quickstart (macOS & Fedora Linux)
+## Quickstart (macOS & Fedora Linux — No Docker Required)
 
 ```bash
 git clone https://github.com/XJoyken/bis.git
 cd bis
 python3 scripts/onboard.py
-python3 scripts/verify.py
+make install
+make seed-reset
+make dev
 ```
 
-`scripts/onboard.py` configures `.githooks`, checks CLI prerequisites (`git`, `python3`, `node`/`npx`, `rg`, `gh`), prints OS-specific Playwright Chromium setup instructions (including Fedora `dnf` libraries if missing), and runs workspace verification.
+- **Backend API:** `http://127.0.0.1:8000` (OpenAPI docs at `/docs`)
+- **Frontend Web App:** `http://127.0.0.1:5173`
+- **Quick Demo Accounts (1-click buttons on `/login`, password `StratOS2026!`):**
+  - Executive: `ceo@stratos.local`
+  - Financial Analyst: `analyst@stratos.local`
+  - System Administrator: `admin@stratos.local`
 
 ## Repository Layout
 
-- **[docs/exam/RUBRIC_CHECKLIST.md](docs/exam/RUBRIC_CHECKLIST.md)** — 40-point grading checklist (`PRES-01..07`, `DEMO-01..04`).
-- **[docs/specs/](docs/specs/)** & **[docs/architecture/](docs/architecture/)** — Modular PRD, feature specs, Mermaid ER (`>= 5` entities, PK/FK) & Use-Case (`>= 3` actors, `>= 5` use cases) diagrams, RBAC matrix, and ADRs.
-- **[docs/presentation/SLIDE_DECK_MAP.md](docs/presentation/SLIDE_DECK_MAP.md)** — Traceability map linking the 7 mandatory presentation slides to codebase evidence.
-- **[docs/plans/](docs/plans/)** & **[docs/handoff/STATUS.md](docs/handoff/STATUS.md)** — Per-branch implementation plans and milestone baseline tracking.
-- **[scripts/](scripts/)** — Cross-platform verification checks, Git hook setup, and GitHub branch protection helper.
+- **`backend/`** — Python 3.12 (`uv`), FastAPI, SQLAlchemy 2.0, SQLite (`PRAGMA foreign_keys=ON`), bundled FRED macro CSV (2021–2026), `pandas`, `numpy`, `scikit-learn`.
+- **`frontend/`** — React 19, TypeScript, Vite (`npm`), Tailwind CSS, Recharts, TanStack Query, React Router, and modular bilingual dictionaries (`frontend/locales/{en,ru}/*.json`).
+- **[docs/plans/TASK_BOARD.md](docs/plans/TASK_BOARD.md)** — Independent Phase 2 Work Packages (`WP-01`..`WP-05`) with strict zero-conflict file boundaries.
+- **[docs/exam/RUBRIC_CHECKLIST.md](docs/exam/RUBRIC_CHECKLIST.md)** — 40-point defense checklist (`PRES-01..07`, `DEMO-01..04`).
+- **[docs/architecture/ER_DIAGRAM.md](docs/architecture/ER_DIAGRAM.md)** & **[docs/architecture/USE_CASE_DIAGRAM.md](docs/architecture/USE_CASE_DIAGRAM.md)** — Active 11-entity ER and 3-actor/11-use-case Mermaid diagrams.
 
 ## Common Commands
 
 | Command | Purpose |
 | :--- | :--- |
-| `python3 scripts/onboard.py` | One-time developer machine setup (macOS / Fedora) |
-| `python3 scripts/verify.py` (or `make verify`) | Run secret, path-case, i18n parity, link, and diagram checks |
-| `python3 scripts/github/protect_main.py` | Configure GitHub `main` branch protection & Squash Merge via `gh` |
+| `make install` | Sync Python (`uv`) and Node (`npm`) dependencies |
+| `make seed-reset` | Deterministically reset & seed 6 years of multi-company + FRED data |
+| `make dev` | Start local FastAPI (`:8000`) and Vite (`:5173`) servers together |
+| `python3 scripts/verify.py` | Run all secret, path-case, i18n parity, link, `ruff`, `pytest`, `tsc`, `eslint`, and `vite build` checks |
 
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for team branching, pull request, and code review guidelines.
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for team branching and pull request workflow.

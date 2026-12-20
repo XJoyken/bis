@@ -1,26 +1,30 @@
-# Role-Based Access Control (RBAC) Matrix (`DEMO-04`)
+# Role-Based Access Control (RBAC) Matrix (`DEMO-04`) — StratOS
 
-- **Document Status:** `TEMPLATE` *(switch to `ACTIVE` once roles and resources are finalized)*
-- **Security Invariant:** Every permission cell below MUST be enforced **both** in server-side API/middleware (`401`/`403`) **and** in UI navigation/controls. Client-only hiding fails `DEMO-04`.
+- **Document Status:** `ACTIVE`
+- **Security Invariant:** Every permission cell below is enforced **both** in FastAPI dependencies (`401 Unauthorized` / `403 Forbidden`) **and** in React route/UI guards. Client-side hiding alone is insufficient.
 
-## Permission Matrix (`C` = Create, `R` = Read, `U` = Update, `D` = Delete, `own` = owner-scoped)
+## Permission Matrix (`C` = Create, `R` = Read, `U` = Update, `D` = Delete)
 
-| Resource / Surface | `guest` | `user` | `specialist` | `admin` |
+| Resource / API Prefix | Unauthenticated | `executive` | `analyst` | `admin` |
 | :--- | :---: | :---: | :---: | :---: |
-| Public Landing & Language Switcher (`DEMO-02`) | `R` | `R` | `R` | `R` |
-| Multi-Entity Search (`DEMO-03`) | `R (public)` | `R` | `R` | `R (all)` |
-| Own Profile & Preferences | `—` | `R, U (own)` | `R, U (own)` | `R, U (own)` |
-| Domain Entity A (`[TBD]`) | `R (public)` | `C, R, U (own)` | `R, U` | `C, R, U, D` |
-| Domain Entity B (`[TBD]`) | `—` | `C, R (own)` | `C, R, U` | `C, R, U, D` |
-| **Admin Panel (`/admin/*`, `DEMO-04`)** | `401 -> /login` | `403Denied` | `403Denied` | **`C, R, U, D`** |
-| Users & Role Assignments | `—` | `—` | `—` | `C, R, U, D` |
+| `/api/v1/auth/login`, `/auth/demo-accounts`, `/health` | `R / Execute` | `R / Execute` | `R / Execute` | `R / Execute` |
+| `/api/v1/auth/me` (Own Profile & Locale) | `401` | `R, U` | `R, U` | `R, U` |
+| `/api/v1/dashboard/*`, `/api/v1/competitors/*` | `401` | `R` | `R` | `R` |
+| `/api/v1/forecasts/*`, `/api/v1/advisor/*` | `401` | `R, Execute` | `R, Execute` | `R, Execute` |
+| `/api/v1/scenarios/*` | `401` | `C, R, D (own)` | `C, R, D (own)` | `C, R, D (all)` |
+| `/api/v1/anomalies` (List / Read) | `401` | `R` | `R` | `R` |
+| `/api/v1/anomalies/scan`, `PATCH /anomalies/{id}` | `401` | `403 Forbidden` | `Execute, U` | `Execute, U` |
+| `/api/v1/reports` (Read & Export MD/HTML-PDF) | `401` | `R, Export` | `C, R, U, D` | `C, R, U, D` |
+| `POST /api/v1/reports/import-csv` | `401` | `403 Forbidden` | `C (Import)` | `C (Import)` |
+| `/api/v1/search` (4-Entity Global Search, `DEMO-03`) | `401` | `R` | `R` | `R` |
+| **`/api/v1/admin/*` & `/admin` Route (`DEMO-04`)** | `401 -> /login` | **`403 Forbidden`** | **`403 Forbidden`** | **`C, R, U, D + Reset`** |
 
-## Demo Seed Test Accounts (`demo-seed-ops` Contract)
+## Seeded Quick-Login Demo Accounts (`demo-seed-ops` Contract)
 
-Populate exact seeded credentials here (local demo passwords only, never production secrets) so either presenter can switch roles in `< 5 seconds` during the offline defense:
+Local-only demo credentials pre-seeded by `backend/app/db/seed.py` and exposed as 1-click Quick Demo Login buttons on `/login`:
 
-| Role | Demo Email / Login | Seeded Password | Demo Verification Purpose |
-| :--- | :--- | :--- | :--- |
-| `admin` | `admin@demo.local` | `[TBD by seed script]` | Full Admin Panel CRUD (`DEMO-04`) |
-| `specialist` | `staff@demo.local` | `[TBD by seed script]` | Specialist workflow + verify `/admin` blocks non-admin |
-| `user` | `user@demo.local` | `[TBD by seed script]` | Core 6+ end-user features (`DEMO-01..03`) |
+| Role | Email | Password | Full Name | Demo Verification Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `executive` | `ceo@stratos.local` | `StratOS2026!` | Elena Vance (CEO) | Executive KPIs, Forecasts, What-If, Advisor + verify `/admin` returns `403` |
+| `analyst` | `analyst@stratos.local` | `StratOS2026!` | Timur Kassymov (Lead Analyst) | Anomaly scan/triage, CSV import, Reports + verify `/admin` returns `403` |
+| `admin` | `admin@stratos.local` | `StratOS2026!` | Daniel Kim (System Admin) | Full Admin Panel CRUD (Users, Companies, Macro/Thresholds, Audit Log, DB Reset) |

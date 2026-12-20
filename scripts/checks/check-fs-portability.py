@@ -20,6 +20,7 @@ REQUIRED_EXECUTABLES = [
     ".githooks/commit-msg",
     "scripts/verify.sh",
     "scripts/verify.py",
+    "scripts/verify_app.py",
     "scripts/onboard.py",
 ]
 HOST_PATH_RE = re.compile(r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/)")
