@@ -1,0 +1,49 @@
+# Contributing Guide (macOS & Fedora Workflow)
+
+## 1. Local Environment Setup
+
+1. Clone the repository and run onboarding:
+   ```bash
+   python3 scripts/onboard.py
+   ```
+2. Authenticate GitHub CLI (`gh auth login`) for creating and reviewing pull requests from the terminal.
+3. **Headless Browser Dependencies (E2E Verification):**
+   - **macOS:** `npx playwright install chromium`
+   - **Fedora Linux:**
+     ```bash
+     npx playwright install chromium
+     sudo dnf install -y nss nspr atk at-spi2-atk cups-libs libdrm libxkbcommon \
+       libXcomposite libXdamage libXfixes libXrandr mesa-libgbm pango alsa-lib
+     ```
+
+## 2. Branching & Parallel Work Rules
+
+- **Never commit directly to `main`** (enforced locally by `.githooks/pre-commit` and remotely by GitHub branch protection).
+- Create short-lived branches from `origin/main`:
+  - `feat/<slug>` — new product functionalities
+  - `fix/<slug>` — bug fixes
+  - `docs/<slug>` — specifications, diagrams, presentation docs
+  - `chore/<slug>` — tooling, CI, database seeds
+- **Conflict-Free Planning:**
+  - Record branch scope and progress in `docs/plans/<branch-slug>.md` (copied from [docs/plans/PLAN_TEMPLATE.md](docs/plans/PLAN_TEMPLATE.md)).
+  - Update [docs/handoff/STATUS.md](docs/handoff/STATUS.md) **only** at milestone transitions.
+  - Keep machine-local scratch notes in `docs/handoff/LOCAL_NOTES.md` (gitignored).
+
+## 3. Pull Requests & Code Review
+
+1. Verify all checks pass locally:
+   ```bash
+   python3 scripts/verify.py
+   ```
+2. Push your branch and open a pull request following [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md):
+   ```bash
+   git push -u origin HEAD
+   gh pr create --fill-first
+   ```
+3. **Peer Review:** Teammate inspects `gh pr diff`, verifies rubric alignment, i18n key parity, RBAC enforcement, and path casing, submits `gh pr review`, and merges via **Squash Merge** after `CI / verify` passes.
+4. **Commit & PR Hygiene:** Write standard engineering commit messages and PR descriptions without automated tool trailers or `Co-Authored-By` stamps (enforced by `.githooks/commit-msg`).
+
+## 4. macOS <-> Fedora Portability Rules
+
+- **Case Sensitivity:** macOS APFS is case-insensitive by default; Fedora (`ext4`/`btrfs`) and Linux CI are case-sensitive. `check-fs-portability.py` blocks mismatched casing automatically.
+- **Line Endings & Scripts:** `.gitattributes` enforces `LF`. Write shell scripts in strict POSIX `sh` or Python 3 stdlib.

@@ -1,0 +1,18 @@
+# Project-level configuration (portable across macOS & Fedora Linux).
+# Keep 100% portable: never reference machine-specific paths or disable non-existent servers here.
+
+project_doc_max_bytes = 16384
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.playwright]
+command = "npx"
+args = [
+  "-y",
+  "@playwright/mcp@0.0.86",
+  "--browser",
+  "chromium",
+  "--headless",
+  "--isolated",
+]

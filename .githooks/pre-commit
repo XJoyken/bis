@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+REPO_ROOT=$(git rev-parse --show-toplevel)
+cd "$REPO_ROOT"
+
+# Block accidental direct commits on main after the initial bootstrap commit.
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  BRANCH=$(git symbolic-ref --quiet --short HEAD || echo "")
+  if [ "$BRANCH" = "main" ] && [ "${ALLOW_MAIN_COMMIT:-0}" != "1" ]; then
+    echo "[BLOCKED] Direct commits to 'main' are disabled."
+    echo "Create a topic branch first: git switch -c feat/<slug> (or fix/*, docs/*, chore/*)."
+    exit 1
+  fi
+fi
+
+exec python3 "$REPO_ROOT/scripts/verify.py" --pre-commit

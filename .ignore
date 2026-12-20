@@ -1,0 +1,20 @@
+# Ripgrep (.ignore) rules for OpenAI Codex CLI and Antigravity search tools.
+# Hides tracked binary assets and noisy lockfiles from routine token-consuming searches.
+
+docs/exam/raw/
+*.docx
+*.pdf
+*.pptx
+
+# Lockfiles & Generated Bundles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+uv.lock
+poetry.lock
+Cargo.lock
+*.min.js
+*.min.css
+*.map
