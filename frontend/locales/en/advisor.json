@@ -1,4 +1,56 @@
 {
   "title": "Executive Decision Advisor",
-  "subtitle": "Grounded decision briefs and interactive Q&A backed by live financial metrics and deterministic offline analysis."
+  "subtitle": "Grounded strategic briefs and interactive Q&A backed by live SQLite financial metrics, FRED macro data, and deterministic offline analysis.",
+  "mode": {
+    "offline_analytical_engine": "Offline Analytical Engine",
+    "llm": "LLM Connected",
+    "offlineHint": "100% deterministic offline grounding — zero external network dependency.",
+    "llmHint": "Connected to configured external LLM endpoint with live SQLite grounding."
+  },
+  "controls": {
+    "scenarioLabel": "Ground with What-If Scenario",
+    "scenarioNone": "No scenario selected (Live Actuals Only)",
+    "generateBrief": "Executive Decision Brief",
+    "generating": "Analyzing Live Data...",
+    "askPlaceholder": "Ask a strategic question about margins, anomalies, competitors, rates, or scenarios...",
+    "askButton": "Ask Advisor",
+    "suggestedTitle": "Suggested Executive Questions"
+  },
+  "snapshot": {
+    "title": "Live Database Grounding Snapshot",
+    "asOf": "Data through {period}",
+    "ltmRevenue": "LTM Revenue",
+    "ebitdaMargin": "EBITDA Margin",
+    "worstSegment": "Lagging Segment",
+    "openAnomalies": "Open High/Crit Alerts",
+    "marketShare": "Market Share",
+    "macro": "FRED Rate / CPI",
+    "scenarioBadge": "Scenario: {name}"
+  },
+  "brief": {
+    "summaryTitle": "Executive Summary",
+    "questionLabel": "Question",
+    "recommendationsTitle": "Prioritized Strategic Recommendations",
+    "actionLabel": "Recommended Action",
+    "rationaleLabel": "Grounded Rationale",
+    "impactLabel": "Expected Impact",
+    "citedMetricsLabel": "Cited Live Metrics"
+  },
+  "risk": {
+    "low": "Low Risk",
+    "moderate": "Moderate Risk",
+    "high": "High Priority",
+    "critical": "Critical Priority"
+  },
+  "units": {
+    "usdM": "${value}M",
+    "pct": "{value}%",
+    "yoyPct": "{value}% YoY",
+    "pp": "{value}pp",
+    "cpiPct": "CPI {value}%"
+  },
+  "states": {
+    "loading": "Synthesizing executive brief from live database metrics...",
+    "error": "Unable to generate decision brief. Please try again."
+  }
 }

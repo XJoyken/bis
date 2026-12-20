@@ -1,4 +1,95 @@
 {
   "title": "ML Forecasting Engine",
-  "subtitle": "Train scikit-learn time-series models (HistGradientBoosting & Ridge) with confidence bands and backtest accuracy."
+  "subtitle": "Train scikit-learn time-series models (HistGradientBoosting & Ridge) with walk-forward backtests, confidence bands, and feature importances.",
+  "controls": {
+    "targetMetric": "Target Metric",
+    "model": "ML Model",
+    "horizon": "Forecast Horizon",
+    "horizonOption": "{months} months",
+    "runForecast": "Train & Run Forecast",
+    "running": "Training Model...",
+    "recentRuns": "Recent Forecast Runs"
+  },
+  "metrics": {
+    "revenue": "Revenue ($M)",
+    "net_profit": "Net Profit ($M)",
+    "operating_cash_flow": "Operating Cash Flow ($M)",
+    "sales_volume": "Sales Volume (Units)",
+    "market_share_pct": "Market Share (%)"
+  },
+  "models": {
+    "HistGradientBoostingRegressor": "HistGradientBoosting (Non-Linear)",
+    "Ridge": "Ridge Regression (Regularized Linear)"
+  },
+  "accuracy": {
+    "title": "Walk-Forward Backtest Accuracy (12-Month Holdout)",
+    "mape": "MAPE",
+    "mapeHint": "Mean Absolute Percentage Error",
+    "mae": "MAE",
+    "maeHint": "Mean Absolute Error",
+    "r2": "R² Score",
+    "r2Hint": "Out-of-Sample Fit",
+    "horizonBadge": "{months}M Ahead",
+    "qualityStrong": "High Accuracy",
+    "qualityGood": "Solid Fit",
+    "qualityWatch": "High Volatility"
+  },
+  "chart": {
+    "title": "Historical Actuals, Backtest & Forecast with 90% Confidence Band",
+    "subtitle": "Solid line shows historical actuals; dashed violet line shows 12-month walk-forward backtest; emerald curve and shaded band show projected trajectory.",
+    "actualLegend": "Historical Actual",
+    "backtestLegend": "Walk-Forward Backtest",
+    "forecastLegend": "ML Point Forecast",
+    "ciBandLegend": "90% Confidence Band",
+    "lowerCi": "Lower 90% CI",
+    "upperCi": "Upper 90% CI"
+  },
+  "features": {
+    "title": "Top Model Feature Importances",
+    "subtitle": "Normalized contribution of autoregressive lags, rolling statistics, cyclical seasonality, and lagged FRED macro indicators.",
+    "importanceLegend": "Normalized Weight (%)",
+    "names": {
+      "lag_1": "Lag 1 Month",
+      "lag_2": "Lag 2 Months",
+      "lag_3": "Lag 3 Months",
+      "lag_6": "Lag 6 Months",
+      "lag_12": "Lag 12 Months (YoY)",
+      "rolling_mean_3": "3-Month Rolling Mean",
+      "rolling_std_3": "3-Month Volatility (Std)",
+      "rolling_mean_6": "6-Month Rolling Mean",
+      "rolling_std_6": "6-Month Volatility (Std)",
+      "month_sin": "Seasonality (Sin)",
+      "month_cos": "Seasonality (Cos)",
+      "is_q4_flush": "Q4 Budget Flush (Dec)",
+      "trend_idx": "Long-Term Trend Index",
+      "cpi_yoy_lag1": "FRED CPI YoY (Lag 1)",
+      "fed_funds_lag1": "FRED Fed Funds Rate (Lag 1)",
+      "gdp_growth_lag1": "FRED GDP Growth (Lag 1)",
+      "indpro_lag1": "FRED Industrial Prod. (Lag 1)"
+    }
+  },
+  "table": {
+    "title": "Forecast Schedule & Confidence Intervals",
+    "period": "Period",
+    "pointPred": "Point Prediction",
+    "lowerCi": "Lower 90% CI",
+    "upperCi": "Upper 90% CI",
+    "bandWidth": "Interval Width"
+  },
+  "history": {
+    "empty": "No forecast runs yet for this company. Select a target metric and model above to train.",
+    "runSummary": "{model} · {metric} · {horizon}M · MAPE {mape}%",
+    "loadRun": "View"
+  },
+  "units": {
+    "usdM": "${value}M",
+    "pct": "{value}%",
+    "units": "{value}"
+  },
+  "states": {
+    "loading": "Loading latest forecasts...",
+    "error": "Unable to complete forecast request. Please retry.",
+    "emptyTitle": "Ready to Train Your First Forecast",
+    "emptySubtitle": "Choose a target metric, scikit-learn estimator, and horizon, then click Train & Run Forecast."
+  }
 }

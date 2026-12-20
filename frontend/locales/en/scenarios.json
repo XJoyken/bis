@@ -1,4 +1,98 @@
 {
   "title": "Interactive What-If Scenario Simulator",
-  "subtitle": "Stress-test pricing, marketing, cost efficiency, interest rates, and competitor aggression in real time."
+  "subtitle": "Stress-test pricing, marketing, cost efficiency, interest rates, inflation, and competitor aggression in real time.",
+  "controls": {
+    "title": "Strategic & Macroeconomic Levers",
+    "subtitle": "Adjust any slider below to recalculate projected financials in real time.",
+    "horizon": "Simulation Horizon",
+    "horizonOption": "{months} months",
+    "reset": "Reset Baseline",
+    "saveOpen": "Save Scenario",
+    "presets": {
+      "label": "Quick Presets",
+      "base": "Base Plan",
+      "growth": "Margin Expansion",
+      "stress": "Recession Stress"
+    }
+  },
+  "levers": {
+    "price_change_pct": "Pricing Change",
+    "price_change_pct_hint": "List-price adjustment (demand elasticity applied)",
+    "marketing_change_pct": "Marketing Budget",
+    "marketing_change_pct_hint": "Change in demand-generation spend",
+    "cost_efficiency_pct": "Cost Efficiency",
+    "cost_efficiency_pct_hint": "COGS & OPEX automation savings",
+    "rate_shock_bps": "Interest Rate Shock",
+    "rate_shock_bps_hint": "Basis-point shift in financing cost & IT CapEx",
+    "inflation_shock_pct": "Inflation Shock",
+    "inflation_shock_pct_hint": "Incremental CPI pressure on unit costs",
+    "competitor_aggression_pct": "Competitor Aggression",
+    "competitor_aggression_pct_hint": "Rival discounting & share-capture pressure"
+  },
+  "kpis": {
+    "revenue": "Projected Revenue",
+    "netProfit": "Projected Net Profit",
+    "cashFlow": "Projected Cash Flow",
+    "marketShare": "Avg Market Share",
+    "baselineLabel": "Baseline: {value}",
+    "riskLabel": "Break-Even Risk",
+    "recalculating": "Recalculating..."
+  },
+  "risk": {
+    "low": "Low Risk",
+    "moderate": "Moderate Risk",
+    "elevated": "Elevated Risk",
+    "critical": "Critical Risk"
+  },
+  "chart": {
+    "title": "Monthly Trajectory: Baseline vs. Simulated Scenario",
+    "subtitle": "Compare cumulative monthly impact across revenue, net profit, and operating cash flow.",
+    "metricRevenue": "Revenue",
+    "metricProfit": "Net Profit",
+    "metricCash": "Cash Flow",
+    "baselineLegend": "Baseline Trajectory",
+    "projectedLegend": "What-If Projection"
+  },
+  "saveDialog": {
+    "title": "Save Current Scenario",
+    "subtitle": "Persist lever assumptions and projected totals for board comparison and Decision Advisor grounding.",
+    "nameLabel": "Scenario Name",
+    "namePlaceholder": "e.g. FY2027 Disciplined Margin Plan",
+    "descriptionLabel": "Executive Notes",
+    "descriptionPlaceholder": "Key assumptions, macro thesis, and mitigation triggers...",
+    "cancel": "Cancel",
+    "confirm": "Save Scenario",
+    "saving": "Saving...",
+    "error": "Failed to save scenario. Ensure the name has at least 2 characters."
+  },
+  "saved": {
+    "title": "Saved Scenarios & Side-by-Side Comparison",
+    "subtitle": "Load any saved scenario into the sliders, delete your own scenarios, or compare two scenarios side-by-side.",
+    "empty": "No saved scenarios for this company yet.",
+    "load": "Load Levers",
+    "delete": "Delete",
+    "compareA": "Compare A",
+    "compareB": "Compare B",
+    "ownerLabel": "By {owner}",
+    "deleteError": "Only the scenario owner or an administrator can delete this scenario.",
+    "columns": {
+      "metric": "Metric / Lever",
+      "scenarioA": "Scenario A",
+      "scenarioB": "Scenario B",
+      "diff": "B vs A Delta"
+    },
+    "compareTitle": "Side-by-Side Scenario Comparison",
+    "comparePair": "{a} vs {b}",
+    "compareHint": "Select Scenario A and Scenario B from the saved list to benchmark outcomes."
+  },
+  "units": {
+    "usdM": "${value}M",
+    "pct": "{value}%",
+    "pp": "{value} pp",
+    "bps": "{value} bps"
+  },
+  "states": {
+    "loading": "Running initial scenario simulation...",
+    "error": "Unable to calculate scenario projection. Please try again."
+  }
 }
