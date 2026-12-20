@@ -1,4 +1,182 @@
 {
   "title": "System Administration & RBAC",
-  "subtitle": "Manage users and roles, companies, macro indicators, alert thresholds, audit logs, and one-click demo DB reset."
+  "subtitle": "Manage users and roles, companies, macro indicators, alert thresholds, audit logs, and one-click demo DB reset.",
+  "rbacBadge": "Admin-Only RBAC Enforced",
+  "tabs": {
+    "users": "Users & Roles",
+    "companies": "Companies",
+    "macro": "Macro & Thresholds",
+    "audit": "Audit & DB Reset"
+  },
+  "common": {
+    "loading": "Loading records...",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save Changes",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "confirmDelete": "Confirm Deletion",
+    "actions": "Actions",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "noRecords": "No records found.",
+    "unexpectedError": "Operation failed. Please verify inputs and try again."
+  },
+  "users": {
+    "title": "Users & Role Assignments",
+    "description": "Provision accounts, assign RBAC roles, toggle activation status, and maintain administrator safety guards.",
+    "addButton": "Add User",
+    "createTitle": "Create Platform User",
+    "editTitle": "Edit User Account",
+    "deleteTitle": "Delete User Account",
+    "deleteConfirm": "Permanently delete user {email}? Historical audit records will remain preserved.",
+    "selfProtected": "Your active administrator account cannot be deleted.",
+    "createdToast": "User {email} created successfully.",
+    "updatedToast": "User {email} updated successfully.",
+    "deletedToast": "User account removed.",
+    "columns": {
+      "user": "User",
+      "department": "Department",
+      "role": "Role",
+      "locale": "Locale",
+      "status": "Status"
+    },
+    "fields": {
+      "email": "Work Email",
+      "emailPlaceholder": "analyst.new@stratos.local",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Alexey Volkov",
+      "department": "Department",
+      "departmentPlaceholder": "FP&A Analytics",
+      "role": "RBAC Role",
+      "locale": "Preferred Locale",
+      "password": "Password",
+      "passwordOptional": "New Password (optional)",
+      "passwordPlaceholder": "Minimum 8 characters",
+      "isActive": "Account is active"
+    },
+    "locales": {
+      "en": "English (EN)",
+      "ru": "Russian (RU)"
+    }
+  },
+  "companies": {
+    "title": "Companies & Competitive Peers",
+    "description": "Configure the primary organization and peer benchmark companies across dashboards and analytics.",
+    "addButton": "Add Company",
+    "createTitle": "Add Company / Competitor",
+    "editTitle": "Edit Company Profile",
+    "deleteTitle": "Delete Company",
+    "deleteConfirm": "Delete {name} and all associated financial benchmark rows? This action cannot be undone.",
+    "primaryProtected": "Primary company cannot be deleted.",
+    "primaryBadge": "Primary",
+    "peerBadge": "Peer",
+    "createdToast": "Company {name} added successfully.",
+    "updatedToast": "Company {name} updated successfully.",
+    "deletedToast": "Company removed.",
+    "columns": {
+      "company": "Company",
+      "ticker": "Ticker",
+      "sector": "Sector",
+      "headquarters": "Headquarters",
+      "type": "Classification"
+    },
+    "fields": {
+      "name": "Company Name",
+      "namePlaceholder": "Aether Cloud Systems",
+      "ticker": "Ticker Symbol",
+      "tickerPlaceholder": "AETH",
+      "slug": "URL Slug (optional)",
+      "slugPlaceholder": "auto-generated-from-name",
+      "sector": "Industry Sector",
+      "sectorPlaceholder": "Enterprise Technology",
+      "headquarters": "Headquarters",
+      "headquartersPlaceholder": "Zurich, Switzerland",
+      "brandColor": "Brand Color",
+      "isPrimary": "Set as primary organization"
+    }
+  },
+  "macro": {
+    "thresholdsTitle": "Anomaly Alert Thresholds",
+    "thresholdsDescription": "Tune warning and critical boundaries used by the automated anomaly detection engine.",
+    "thresholdSaved": "Threshold for {metric} saved.",
+    "thresholdsColumns": {
+      "metric": "Metric Key",
+      "company": "Company Scope",
+      "warn": "Warning Value",
+      "critical": "Critical Value",
+      "updatedBy": "Updated By"
+    },
+    "metricLabels": {
+      "revenue_plan_miss_pct": "Revenue Plan Miss (%)",
+      "ebitda_margin_min_pct": "Minimum EBITDA Margin (%)",
+      "cash_flow_zscore": "Operating Cash Flow Z-Score",
+      "market_share_drop_pct": "Market Share Drop (%)"
+    },
+    "indicatorsTitle": "Macroeconomic Indicators (FRED)",
+    "indicatorsDescription": "Maintain monthly macroeconomic time-series inputs powering forecasting and scenario modeling.",
+    "addButton": "Add Indicator",
+    "createTitle": "Add Macro Indicator Observation",
+    "editTitle": "Edit Macro Indicator",
+    "deleteTitle": "Delete Macro Observation",
+    "deleteConfirm": "Remove macro observation {code} ({date})?",
+    "createdToast": "Macro indicator {code} created.",
+    "updatedToast": "Macro indicator {code} updated.",
+    "deletedToast": "Macro indicator deleted.",
+    "filterSeries": "Filter series",
+    "allSeries": "All Series",
+    "columns": {
+      "period": "Period",
+      "series": "Series Code",
+      "name": "Indicator Name",
+      "value": "Value",
+      "source": "Source"
+    },
+    "fields": {
+      "periodDate": "Period Date (YYYY-MM-DD)",
+      "seriesCode": "Series Code",
+      "seriesCodePlaceholder": "CPI_YOY",
+      "indicatorName": "Indicator Name",
+      "indicatorNamePlaceholder": "US CPI Inflation YoY",
+      "value": "Numeric Value",
+      "unit": "Unit",
+      "unitPlaceholder": "%",
+      "source": "Data Source",
+      "sourcePlaceholder": "FRED"
+    }
+  },
+  "audit": {
+    "resetTitle": "One-Click Offline Demo DB Reset",
+    "resetDescription": "Deterministically recreate and re-seed the complete 2021-2026 StratOS dataset (3 demo accounts, 4 companies, 2,592 financial rows, 288 FRED indicators, anomalies, scenarios, and reports).",
+    "resetButton": "Reset Demo Database",
+    "resetting": "Resetting & seeding...",
+    "resetModalTitle": "Confirm Full Demo Database Reset",
+    "resetModalBody": "All custom changes, added users, and modified records will be replaced with the clean deterministic offline demo baseline. Continue?",
+    "resetModalConfirm": "Yes, Reset & Re-Seed DB",
+    "resetSuccess": "Database reset and deterministically re-seeded.",
+    "counts": {
+      "users": "Users",
+      "companies": "Companies",
+      "financial_records": "Financial Rows",
+      "macro_indicators": "Macro Rows",
+      "anomalies": "Anomalies",
+      "scenarios": "Scenarios",
+      "reports": "Reports"
+    },
+    "logTitle": "System Audit Log",
+    "logDescription": "Chronological governance trail of administrative actions, schema resets, and CRUD events.",
+    "filterAction": "Filter by action",
+    "allActions": "All Actions",
+    "refresh": "Refresh",
+    "columns": {
+      "timestamp": "Timestamp",
+      "action": "Action",
+      "actor": "Actor",
+      "entity": "Target Entity",
+      "details": "Details"
+    },
+    "systemActor": "System"
+  }
 }
