@@ -1,4 +1,104 @@
 {
   "title": "Executive KPI Dashboard",
-  "subtitle": "Consolidated financial performance, Plan vs Actual variance, and multi-level operational drill-down."
+  "subtitle": "Consolidated financial performance, Plan vs Actual variance, and multi-level operational drill-down.",
+  "controls": {
+    "fiscalYear": "Fiscal Year",
+    "yearOption": "FY {year}",
+    "refresh": "Refresh Data",
+    "metricToggleLabel": "Chart Metric",
+    "revenueView": "Revenue",
+    "netProfitView": "Net Profit"
+  },
+  "states": {
+    "loading": "Loading executive KPI metrics...",
+    "error": "Unable to load dashboard analytics. Please try refreshing.",
+    "empty": "No financial records available for the selected filters."
+  },
+  "kpis": {
+    "revenue": "Revenue",
+    "net_profit": "Net Profit",
+    "ebitda_margin": "EBITDA Margin",
+    "operating_cash_flow": "Operating Cash Flow",
+    "sales_volume": "Sales Volume",
+    "market_share_pct": "Market Share",
+    "yoy": "YoY",
+    "mom": "MoM",
+    "planTarget": "Plan: {value}",
+    "planVariance": "vs Plan",
+    "noPriorYear": "No prior year baseline",
+    "priorYear": "Prior FY: {value}"
+  },
+  "units": {
+    "usdM": "${value}M",
+    "usdMAxis": "USD ($M)",
+    "pct": "{value}%",
+    "units": "{value} units"
+  },
+  "status": {
+    "on_track": "On Track",
+    "watch": "Watch",
+    "critical": "Critical"
+  },
+  "planVsActual": {
+    "title": "Plan vs Actual Performance ({year})",
+    "subtitle": "Monthly actual execution compared against financial plan targets. Click any bar or row to drill into that period.",
+    "actualLegend": "Actual",
+    "planLegend": "Plan",
+    "varianceLegend": "Variance (%)",
+    "tableTitle": "Monthly Variance Ledger",
+    "columns": {
+      "period": "Period",
+      "actual": "Actual",
+      "plan": "Plan",
+      "variance": "Variance",
+      "ebitdaMargin": "EBITDA %",
+      "cashFlow": "Cash Flow",
+      "status": "Status"
+    }
+  },
+  "drilldown": {
+    "title": "Multi-Level Operational Drill-Down",
+    "subtitle": "Navigate seamlessly from multi-year trends down to quarterly, monthly, regional, and product-line execution.",
+    "clickHint": "Tip: Click a year or quarter bar to drill down, or click a region/product card to cross-filter.",
+    "reset": "Reset Drill-Down",
+    "breadcrumbLabel": "Drill-down path",
+    "allYears": "All Years",
+    "quarterLabel": "Q{quarter}",
+    "granularityLabel": "Granularity",
+    "granularity": {
+      "year": "Year",
+      "quarter": "Quarter",
+      "month": "Month"
+    },
+    "filters": {
+      "year": "Year",
+      "quarter": "Quarter",
+      "region": "Region",
+      "productLine": "Product Line",
+      "all": "All"
+    },
+    "chart": {
+      "actualSeries": "Revenue Actual ($M)",
+      "planSeries": "Revenue Plan ($M)",
+      "profitSeries": "Net Profit ($M)",
+      "shareLabel": "Share of revenue: {value}%"
+    },
+    "regionsTitle": "Breakdown by Region",
+    "regionsSubtitle": "Click a region to filter the operational timeline.",
+    "productsTitle": "Breakdown by Product Line",
+    "productsSubtitle": "Click a product line to isolate performance and margin.",
+    "activeFilterBadge": "Filtered",
+    "marginLabel": "EBITDA {value}%",
+    "volumeLabel": "{value} units"
+  },
+  "regions": {
+    "North America": "North America",
+    "Europe": "Europe",
+    "APAC": "APAC"
+  },
+  "products": {
+    "Enterprise Cloud": "Enterprise Cloud",
+    "Analytics Suite": "Analytics Suite",
+    "Edge Devices": "Edge Devices"
+  }
 }

@@ -1,0 +1,513 @@
+import { ChevronRight, Globe2, Layers, RotateCcw } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import {
+  formatNumber,
+  formatPeriodMonth,
+  formatSignedPct,
+  statusBadgeVariant,
+  translateProductLine,
+  translateRegion,
+  type DrilldownPoint,
+  type DrilldownResponse,
+  type Granularity,
+} from "./types";
+
+export interface DrilldownState {
+  granularity: Granularity;
+  year: number | null;
+  quarter: number | null;
+  region: string | null;
+  productLine: string | null;
+}
+
+interface DrilldownExplorerProps {
+  data: DrilldownResponse | undefined;
+  isLoading: boolean;
+  state: DrilldownState;
+  brandColor: string;
+  onChange: (next: DrilldownState) => void;
+  onReset: () => void;
+}
+
+export function DrilldownExplorer({
+  data,
+  isLoading,
+  state,
+  brandColor,
+  onChange,
+  onReset,
+}: DrilldownExplorerProps) {
+  const { locale, t } = useI18n();
+
+  const isFiltered =
+    state.granularity !== "year" ||
+    state.year !== null ||
+    state.quarter !== null ||
+    state.region !== null ||
+    state.productLine !== null;
+
+  const chartData = (data?.series ?? []).map((pt) => ({
+    ...pt,
+    label:
+      state.granularity === "month"
+        ? formatPeriodMonth(pt.period, locale)
+        : state.granularity === "quarter" && pt.quarter !== null
+          ? `${pt.year} ${t("dashboard.drilldown.quarterLabel", { quarter: pt.quarter })}`
+          : pt.period,
+  }));
+
+  const handleBarClick = (entry: DrilldownPoint | undefined) => {
+    if (!entry) return;
+    if (state.granularity === "year") {
+      onChange({
+        ...state,
+        granularity: "quarter",
+        year: entry.year,
+        quarter: null,
+      });
+    } else if (state.granularity === "quarter" && entry.quarter !== null) {
+      onChange({
+        ...state,
+        granularity: "month",
+        year: entry.year,
+        quarter: entry.quarter,
+      });
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <CardTitle>{t("dashboard.drilldown.title")}</CardTitle>
+          <CardDescription className="mt-1">{t("dashboard.drilldown.subtitle")}</CardDescription>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex items-center gap-1 rounded-md border bg-muted/40 p-1"
+            role="group"
+            aria-label={t("dashboard.drilldown.granularityLabel")}
+          >
+            {(["year", "quarter", "month"] as Granularity[]).map((g) => (
+              <Button
+                key={g}
+                type="button"
+                size="sm"
+                variant={state.granularity === g ? "default" : "ghost"}
+                onClick={() =>
+                  onChange({
+                    ...state,
+                    granularity: g,
+                    year: g === "year" ? null : state.year ?? data?.available_years.at(-1) ?? 2026,
+                    quarter: g === "month" ? state.quarter : null,
+                  })
+                }
+              >
+                {t(`dashboard.drilldown.granularity.${g}`)}
+              </Button>
+            ))}
+          </div>
+
+          {isFiltered && (
+            <Button type="button" variant="outline" size="sm" onClick={onReset}>
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t("dashboard.drilldown.reset")}
+            </Button>
+          )}
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-5">
+        {/* Interactive Breadcrumb */}
+        <nav
+          aria-label={t("dashboard.drilldown.breadcrumbLabel")}
+          className="flex flex-wrap items-center gap-1.5 rounded-md border bg-muted/30 px-3 py-2 text-xs"
+        >
+          <button
+            type="button"
+            onClick={onReset}
+            className={cn(
+              "font-semibold transition-colors hover:text-primary",
+              !isFiltered ? "text-primary" : "text-muted-foreground"
+            )}
+          >
+            {t("dashboard.drilldown.allYears")}
+          </button>
+
+          {state.year !== null && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({
+                    ...state,
+                    granularity: "quarter",
+                    quarter: null,
+                  })
+                }
+                className={cn(
+                  "font-semibold transition-colors hover:text-primary",
+                  state.quarter === null && !state.region && !state.productLine
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                )}
+              >
+                {state.year}
+              </button>
+            </>
+          )}
+
+          {state.quarter !== null && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({
+                    ...state,
+                    granularity: "month",
+                  })
+                }
+                className="font-semibold text-primary"
+              >
+                {t("dashboard.drilldown.quarterLabel", { quarter: state.quarter })}
+              </button>
+            </>
+          )}
+
+          {state.region !== null && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+              <Badge
+                variant="secondary"
+                className="cursor-pointer"
+                onClick={() => onChange({ ...state, region: null })}
+              >
+                {translateRegion(state.region, t)} ×
+              </Badge>
+            </>
+          )}
+
+          {state.productLine !== null && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+              <Badge
+                variant="secondary"
+                className="cursor-pointer"
+                onClick={() => onChange({ ...state, productLine: null })}
+              >
+                {translateProductLine(state.productLine, t)} ×
+              </Badge>
+            </>
+          )}
+        </nav>
+
+        {/* Filter Controls */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+            <span>{t("dashboard.drilldown.filters.year")}</span>
+            <select
+              aria-label={t("dashboard.drilldown.filters.year")}
+              value={state.year ?? ""}
+              onChange={(e) => {
+                const nextYear = e.target.value ? Number(e.target.value) : null;
+                onChange({
+                  ...state,
+                  year: nextYear,
+                  granularity: nextYear === null ? "year" : state.granularity === "year" ? "quarter" : state.granularity,
+                  quarter: nextYear === null ? null : state.quarter,
+                });
+              }}
+              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+            >
+              <option value="">{t("dashboard.drilldown.filters.all")}</option>
+              {(data?.available_years ?? []).map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+            <span>{t("dashboard.drilldown.filters.quarter")}</span>
+            <select
+              aria-label={t("dashboard.drilldown.filters.quarter")}
+              value={state.quarter ?? ""}
+              onChange={(e) => {
+                const nextQ = e.target.value ? Number(e.target.value) : null;
+                onChange({
+                  ...state,
+                  quarter: nextQ,
+                  year: nextQ !== null && state.year === null ? (data?.available_years.at(-1) ?? 2026) : state.year,
+                  granularity: nextQ !== null ? "month" : state.granularity,
+                });
+              }}
+              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+            >
+              <option value="">{t("dashboard.drilldown.filters.all")}</option>
+              {[1, 2, 3, 4].map((q) => (
+                <option key={q} value={q}>
+                  {t("dashboard.drilldown.quarterLabel", { quarter: q })}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+            <span>{t("dashboard.drilldown.filters.region")}</span>
+            <select
+              aria-label={t("dashboard.drilldown.filters.region")}
+              value={state.region ?? ""}
+              onChange={(e) => onChange({ ...state, region: e.target.value || null })}
+              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+            >
+              <option value="">{t("dashboard.drilldown.filters.all")}</option>
+              {(data?.available_regions ?? []).map((reg) => (
+                <option key={reg} value={reg}>
+                  {translateRegion(reg, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+            <span>{t("dashboard.drilldown.filters.productLine")}</span>
+            <select
+              aria-label={t("dashboard.drilldown.filters.productLine")}
+              value={state.productLine ?? ""}
+              onChange={(e) => onChange({ ...state, productLine: e.target.value || null })}
+              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+            >
+              <option value="">{t("dashboard.drilldown.filters.all")}</option>
+              {(data?.available_product_lines ?? []).map((prod) => (
+                <option key={prod} value={prod}>
+                  {translateProductLine(prod, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <p className="text-xs text-muted-foreground">{t("dashboard.drilldown.clickHint")}</p>
+
+        {/* Main Drill-Down Bar Chart */}
+        {isLoading ? (
+          <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">
+            {t("dashboard.states.loading")}
+          </div>
+        ) : chartData.length === 0 ? (
+          <div className="flex h-[220px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
+            {t("dashboard.states.empty")}
+          </div>
+        ) : (
+          <div className="h-[290px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.6} />
+                <XAxis dataKey="label" tick={{ fontSize: 12 }} className="fill-muted-foreground" />
+                <YAxis tick={{ fontSize: 12 }} className="fill-muted-foreground" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    borderColor: "hsl(var(--border))",
+                    borderRadius: "0.5rem",
+                    color: "hsl(var(--card-foreground))",
+                  }}
+                  formatter={(value: number | string, name: string) => [
+                    t("dashboard.units.usdM", { value: formatNumber(Number(value), locale, 2) }),
+                    name,
+                  ]}
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar
+                  dataKey="revenue_actual"
+                  name={t("dashboard.drilldown.chart.actualSeries")}
+                  fill={brandColor}
+                  radius={[4, 4, 0, 0]}
+                  className={state.granularity !== "month" ? "cursor-pointer" : undefined}
+                  onClick={(entry) => handleBarClick(entry as unknown as DrilldownPoint)}
+                />
+                <Bar
+                  dataKey="revenue_plan"
+                  name={t("dashboard.drilldown.chart.planSeries")}
+                  fill="#94a3b8"
+                  radius={[4, 4, 0, 0]}
+                  className={state.granularity !== "month" ? "cursor-pointer" : undefined}
+                  onClick={(entry) => handleBarClick(entry as unknown as DrilldownPoint)}
+                />
+                <Bar
+                  dataKey="net_profit_actual"
+                  name={t("dashboard.drilldown.chart.profitSeries")}
+                  fill="#10b981"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+
+        {/* Segment Breakdown Cards */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Regions */}
+          <div className="rounded-lg border p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Globe2 className="h-4 w-4 text-primary" />
+              <div>
+                <h4 className="text-sm font-semibold">{t("dashboard.drilldown.regionsTitle")}</h4>
+                <p className="text-xs text-muted-foreground">{t("dashboard.drilldown.regionsSubtitle")}</p>
+              </div>
+            </div>
+            <div className="space-y-2.5">
+              {(data?.breakdown_by_region ?? []).map((seg) => {
+                const active = state.region === seg.name;
+                return (
+                  <button
+                    key={seg.name}
+                    type="button"
+                    onClick={() => onChange({ ...state, region: active ? null : seg.name })}
+                    className={cn(
+                      "w-full rounded-md border p-3 text-left transition-colors",
+                      active ? "border-primary bg-primary/5" : "hover:bg-muted/40"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-medium text-sm truncate">
+                          {translateRegion(seg.name, t)}
+                        </span>
+                        {active && (
+                          <Badge variant="default" className="text-[10px]">
+                            {t("dashboard.drilldown.activeFilterBadge")}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-semibold tabular-nums">
+                          {t("dashboard.units.usdM", { value: formatNumber(seg.revenue_actual, locale, 1) })}
+                        </span>
+                        <Badge variant={statusBadgeVariant(seg.status)} className="tabular-nums">
+                          {formatSignedPct(seg.variance_pct, locale)}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${Math.min(100, Math.max(2, seg.share_of_revenue_pct))}%`,
+                          backgroundColor: brandColor,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                      <span>
+                        {t("dashboard.drilldown.chart.shareLabel", {
+                          value: formatNumber(seg.share_of_revenue_pct, locale, 1),
+                        })}
+                      </span>
+                      <span>
+                        {t("dashboard.drilldown.marginLabel", {
+                          value: formatNumber(seg.ebitda_margin_pct, locale, 1),
+                        })}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Product Lines */}
+          <div className="rounded-lg border p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-primary" />
+              <div>
+                <h4 className="text-sm font-semibold">{t("dashboard.drilldown.productsTitle")}</h4>
+                <p className="text-xs text-muted-foreground">{t("dashboard.drilldown.productsSubtitle")}</p>
+              </div>
+            </div>
+            <div className="space-y-2.5">
+              {(data?.breakdown_by_product ?? []).map((seg) => {
+                const active = state.productLine === seg.name;
+                return (
+                  <button
+                    key={seg.name}
+                    type="button"
+                    onClick={() => onChange({ ...state, productLine: active ? null : seg.name })}
+                    className={cn(
+                      "w-full rounded-md border p-3 text-left transition-colors",
+                      active ? "border-primary bg-primary/5" : "hover:bg-muted/40"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-medium text-sm truncate">
+                          {translateProductLine(seg.name, t)}
+                        </span>
+                        {active && (
+                          <Badge variant="default" className="text-[10px]">
+                            {t("dashboard.drilldown.activeFilterBadge")}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-semibold tabular-nums">
+                          {t("dashboard.units.usdM", { value: formatNumber(seg.revenue_actual, locale, 1) })}
+                        </span>
+                        <Badge variant={statusBadgeVariant(seg.status)} className="tabular-nums">
+                          {formatSignedPct(seg.variance_pct, locale)}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{
+                          width: `${Math.min(100, Math.max(2, seg.share_of_revenue_pct))}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                      <span>
+                        {t("dashboard.drilldown.chart.shareLabel", {
+                          value: formatNumber(seg.share_of_revenue_pct, locale, 1),
+                        })}
+                      </span>
+                      <span>
+                        {t("dashboard.drilldown.marginLabel", {
+                          value: formatNumber(seg.ebitda_margin_pct, locale, 1),
+                        })}{" "}
+                        ·{" "}
+                        {t("dashboard.drilldown.volumeLabel", {
+                          value: formatNumber(seg.sales_volume, locale, 0),
+                        })}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

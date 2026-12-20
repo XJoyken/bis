@@ -1,4 +1,81 @@
 {
   "title": "Competitor & Macro Trend Analysis",
-  "subtitle": "Multi-year (2021–2026) peer benchmarks overlaid with bundled FRED macroeconomic indicators."
+  "subtitle": "Multi-year (2021–2026) peer benchmarks overlaid with bundled FRED macroeconomic indicators.",
+  "states": {
+    "loading": "Loading competitor benchmarks and FRED macro data...",
+    "error": "Unable to load competitor analytics. Please retry.",
+    "empty": "No data available for the chosen parameters."
+  },
+  "benchmark": {
+    "title": "Multi-Year Peer Benchmark ({startYear}–{endYear})",
+    "subtitle": "Compare primary company trajectory against 3 industry peers across monthly revenue, margin, and market share.",
+    "metricLabel": "Benchmark Metric",
+    "startYear": "From",
+    "endYear": "To",
+    "toggleCompanyHint": "Click a company chip to toggle its curve:",
+    "primaryBadge": "Primary",
+    "metrics": {
+      "revenue": "Revenue ($M)",
+      "ebitda_margin": "EBITDA Margin (%)",
+      "market_share_pct": "Market Share (%)"
+    },
+    "axis": {
+      "usdM": "USD ($M)",
+      "pct": "Percentage (%)"
+    },
+    "rankingsTitle": "Peer Leaderboard ({year})",
+    "columns": {
+      "rank": "Rank",
+      "company": "Company",
+      "annualValue": "FY {year}",
+      "latestMonth": "Latest Month",
+      "yoy": "YoY Delta",
+      "spanValue": "{startYear}–{endYear} Summary"
+    },
+    "noYoY": "N/A"
+  },
+  "macro": {
+    "title": "FRED Macroeconomic Overlay & Correlation",
+    "subtitle": "Dual-axis alignment of {company} performance against bundled offline FRED indicators (2021–2026).",
+    "seriesLabel": "FRED Indicator",
+    "companyMetricLabel": "Company Metric",
+    "sourceTag": "Source: {source} (Offline Bundle)",
+    "pearsonLabel": "Pearson r",
+    "pointsCount": "{count} aligned months",
+    "companyAxis": {
+      "revenue": "Revenue ($M)",
+      "net_profit": "Net Profit ($M)",
+      "market_share_pct": "Market Share (%)"
+    },
+    "companyMetrics": {
+      "revenue": "Monthly Revenue",
+      "net_profit": "Monthly Net Profit",
+      "market_share_pct": "Market Share (%)"
+    },
+    "seriesNames": {
+      "CPI_YOY": "US CPI Inflation (YoY %)",
+      "FED_FUNDS": "Effective Federal Funds Rate (%)",
+      "GDP_GROWTH": "US Real GDP Growth (YoY %)",
+      "INDPRO": "Industrial Production Index"
+    },
+    "units": {
+      "usdM": "${value}M",
+      "pct": "{value}%",
+      "index": "{value} idx"
+    },
+    "strength": {
+      "strong_positive": "Strong Positive",
+      "moderate_positive": "Moderate Positive",
+      "weak": "Weak / Neutral",
+      "moderate_negative": "Moderate Negative",
+      "strong_negative": "Strong Negative"
+    },
+    "interpretation": {
+      "strong_positive": "{company} {metric} strongly co-moves with {indicator} over the 6-year horizon.",
+      "moderate_positive": "{company} {metric} shows a moderate positive relationship with {indicator}.",
+      "weak": "{company} {metric} remains largely resilient and decoupled from fluctuations in {indicator}.",
+      "moderate_negative": "Higher {indicator} exerts a moderate headwind on {company} {metric}.",
+      "strong_negative": "Higher {indicator} strongly pressures {company} {metric}, indicating high macro sensitivity."
+    }
+  }
 }
