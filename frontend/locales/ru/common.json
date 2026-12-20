@@ -1,0 +1,67 @@
+{
+  "app": {
+    "name": "StratOS",
+    "tagline": "Система поддержки управленческих решений",
+    "loading": "Загрузка рабочей области...",
+    "offlineReady": "Автономный локальный режим"
+  },
+  "nav": {
+    "overview": "Управленческая аналитика",
+    "intelligence": "Прогнозы и стратегия",
+    "governance": "Поиск и администрирование",
+    "dashboard": "KPI Дашборд",
+    "competitors": "Конкуренты и макро",
+    "anomalies": "Аномалии и риски",
+    "forecasts": "ML Прогнозирование",
+    "scenarios": "What-If Симулятор",
+    "advisor": "Советник решений",
+    "reports": "Отчёты и CSV",
+    "search": "Глобальный поиск",
+    "admin": "Админ-панель"
+  },
+  "topbar": {
+    "companyLabel": "Активная компания",
+    "searchPlaceholder": "Поиск компаний, рисков, сценариев, отчётов...",
+    "switchTheme": "Переключить тему",
+    "language": "Язык",
+    "logout": "Выйти",
+    "switchRole": "Сменить демо-роль"
+  },
+  "roles": {
+    "executive": "Руководитель",
+    "analyst": "Аналитик",
+    "admin": "Администратор"
+  },
+  "auth": {
+    "title": "Вход в StratOS",
+    "subtitle": "Исполнительная аналитика, ML-прогнозирование и контроль макроэкономических рисков.",
+    "emailLabel": "Рабочий Email",
+    "emailPlaceholder": "ceo@stratos.local",
+    "passwordLabel": "Пароль",
+    "passwordPlaceholder": "Введите пароль",
+    "submit": "Войти",
+    "signingIn": "Выполняется вход...",
+    "invalidCredentials": "Неверный email или пароль. Проверьте введённые данные.",
+    "quickDemoTitle": "Быстрый демо-вход (1 клик, офлайн)",
+    "quickDemoSubtitle": "Мгновенный вход под любой ролью для демонстрации прав доступа RBAC.",
+    "loginAs": "Войти как {role}"
+  },
+  "guard": {
+    "accessDeniedTitle": "Доступ запрещён (403)",
+    "accessDeniedDescription": "Ваша текущая роль ({role}) не обладает правами администратора для работы с админ-панелью.",
+    "returnDashboard": "Вернуться на KPI Дашборд"
+  },
+  "shell": {
+    "workPackageLabel": "Рабочий пакет",
+    "activeCompanyContext": "Выбранная компания: {company}",
+    "moduleReadyHint": "Маршрутизация, RBAC-защита, контекст компании и изолированный словарь локализации подключены и готовы к реализации пакета."
+  },
+  "actions": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "reset": "Сбросить",
+    "refresh": "Обновить",
+    "export": "Экспорт",
+    "close": "Закрыть"
+  }
+}

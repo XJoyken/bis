@@ -1,24 +1,24 @@
 # Project Milestone Status (Main Baseline Only)
 
-> **Conflict-Prevention Rule:** Update this file **ONLY** on milestone transitions (topic lock, stack lock, epic completion). Track active branch WIP in `docs/plans/<branch-slug>.md` and personal notes in `docs/handoff/LOCAL_NOTES.md` (gitignored). Keep **<= 60 lines**.
+> **Conflict-Prevention Rule:** Update this file **ONLY** on milestone transitions. Track parallel branch WIP in [docs/plans/TASK_BOARD.md](../plans/TASK_BOARD.md) and `docs/plans/WP-0X*.md`. Keep **<= 60 lines**.
 
 ## Snapshot
 
-- **Current Phase:** `M0 — Workspace Initialized (Awaiting Topic & Stack Selection)`
-- **Project Topic (`PRES-01`):** `TBD`
-- **Tech Stack (`ADR-002`):** `TBD`
-- **Supported Locales (`DEMO-02`):** `TBD (target: en + ru/kk)`
-- **Verified Rubric Score:** `0 / 40 pts` (`Presentation: 0/15`, `Live Demo: 0/25`)
+- **Current Phase:** `M2 — StratOS Phase 1 Foundation Ready (WP-01..WP-04 Unblocked)`
+- **Project Topic (`PRES-01`):** `StratOS — Executive & Decision Support System (ESS/DSS)`
+- **Tech Stack (`ADR-002`):** `FastAPI + SQLAlchemy 2.0 + SQLite + scikit-learn (uv) | React 19 + TS + Vite + Tailwind + Recharts (npm)`
+- **Supported Locales (`DEMO-02`):** `en, ru` (`frontend/locales/{en,ru}/*.json`, 10 isolated namespaces)
+- **Verified Rubric Score:** `15 / 40 pts` (`Presentation Docs Active: 15/15`, `Live Demo: Foundation ready -> WP-01..05`)
 
 ## Milestone Checklist
 
-- [x] **M0:** Repository workspace, CI pipeline, Git hooks, and exam rubric docs initialized
-- [ ] **M1:** Topic selected, `PRD.md` (`PRES-01..05`), `ER_DIAGRAM.md` (`PRES-07`), `USE_CASE_DIAGRAM.md` (`PRES-06`), and `RBAC_MATRIX.md` moved to `ACTIVE`
-- [ ] **M2:** Stack scaffolded + `scripts/verify_app.py` wired into CI + DB schema & idempotent seeds (`demo-seed-ops`)
-- [ ] **M3:** Core `>= 6` functionalities (`DEMO-01`) + multi-entity search (`DEMO-03`)
-- [ ] **M4:** Admin Panel CRUD & RBAC (`DEMO-04`) + 100% i18n parity (`DEMO-02`)
-- [ ] **M5:** Full offline E2E audit (`e2e-demo-verifier` + `exam-rubric-auditor` = `40/40`) & slide deck export (`presentation-pack-builder`)
+- [x] **M0:** Workspace, Git hooks, CI pipeline, and exam rubric docs initialized
+- [x] **M1:** StratOS topic locked; `PRD.md`, `ER_DIAGRAM.md` (11 entities), `USE_CASE_DIAGRAM.md` (3 actors, 11 UCs), `RBAC_MATRIX.md`, `DECISIONS.md` moved to `ACTIVE`
+- [x] **M2:** Phase 1 Foundation (`backend/` + `frontend/` scaffold, 11 ORM models, FRED CSV, idempotent `seed.py`, Auth/RBAC + 1-click Demo Login, AppShell, modular i18n, `verify_app.py`, `WP-01..05` specs)
+- [ ] **M3:** Parallel Work Packages `WP-01` (Dashboard/Competitors), `WP-02` (Anomalies/Reports/CSV), `WP-03` (ML Forecast/What-If/Advisor)
+- [ ] **M4:** Work Package `WP-04` (4-Entity Global Search + Admin Panel CRUD & RBAC)
+- [ ] **M5:** Work Package `WP-05` (Playwright offline E2E smoke test, `40/40` rubric audit, slide deck export)
 
 ## Next Milestone Action
 
-1. Select and approve project topic (reference catalog: [docs/exam/REFERENCE_TOPICS.md](../exam/REFERENCE_TOPICS.md)) and choose stack (`ADR-002`) on branch `docs/m1-topic-and-specs`.
+1. Pick any free package from [docs/plans/TASK_BOARD.md](../plans/TASK_BOARD.md): `WP-01`, `WP-02`, `WP-03`, or `WP-04` (all 4 can execute in parallel with zero overlapping files).

@@ -17,7 +17,7 @@ jobs:
   verify:
     name: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,14 +27,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run deterministic workspace & rubric guardrails
-        run: python3 scripts/verify.py --ci
+      - name: Fast workspace, rubric & i18n parity guardrails
+        run: python3 scripts/verify.py --ci --skip-app
 
-      # App stack CI slot: automatically executes once scripts/verify_app.py is added for the chosen framework.
-      - name: Run application stack checks (lint / typecheck / tests / build)
-        run: |
-          if [ -f "scripts/verify_app.py" ]; then
-            python3 scripts/verify_app.py --ci
-          else
-            echo "[SKIP] Application stack not initialized yet (scripts/verify_app.py absent)."
-          fi
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "frontend/package-lock.json"
+
+      - name: Install backend dependencies
+        run: uv sync --directory backend --frozen
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Run full application verification (ruff, pytest, tsc, eslint, build)
+        run: python3 scripts/verify_app.py --ci

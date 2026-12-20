@@ -6,46 +6,38 @@ Keep this file **<= 120 lines**. Load detailed docs and skills strictly on deman
 ## 1. Repository Map (Load On Demand)
 
 - Exam Rubric (40 pts): [docs/exam/RUBRIC_CHECKLIST.md](docs/exam/RUBRIC_CHECKLIST.md)
-- Reference Topics (read ONLY when picking topic): [docs/exam/REFERENCE_TOPICS.md](docs/exam/REFERENCE_TOPICS.md)
 - Product & Feature Specs: [docs/specs/PRD.md](docs/specs/PRD.md), [docs/specs/FEATURE_SPEC_TEMPLATE.md](docs/specs/FEATURE_SPEC_TEMPLATE.md)
 - Architecture & RBAC: [docs/architecture/ER_DIAGRAM.md](docs/architecture/ER_DIAGRAM.md), [docs/architecture/USE_CASE_DIAGRAM.md](docs/architecture/USE_CASE_DIAGRAM.md), [docs/architecture/RBAC_MATRIX.md](docs/architecture/RBAC_MATRIX.md), [docs/architecture/DECISIONS.md](docs/architecture/DECISIONS.md)
 - Presentation Mapping (7 slides / 15 pts): [docs/presentation/SLIDE_DECK_MAP.md](docs/presentation/SLIDE_DECK_MAP.md)
-- Branch Plans (conflict-free WIP): [docs/plans/PLAN_TEMPLATE.md](docs/plans/PLAN_TEMPLATE.md) -> `docs/plans/<branch-slug>.md`
+- Parallel Work Packages & Board: [docs/plans/TASK_BOARD.md](docs/plans/TASK_BOARD.md) (`docs/plans/WP-01..05*.md`)
 - Milestone Baseline State: [docs/handoff/STATUS.md](docs/handoff/STATUS.md) (<= 60 lines)
 - Skills Registry: `.agents/skills/<skill-name>/SKILL.md` (`/<skill>` in Antigravity, `$<skill>` in Codex)
 - Verification & Onboarding: `python3 scripts/verify.py` (`make verify`) and `python3 scripts/onboard.py`
 
-## 2. Non-Negotiable Exam & Engineering Invariants
+## 2. StratOS Tech Stack & Local Commands (No Docker Required)
 
-1. **Language Policy:** Author all code, comments, commit messages, docs, and base UI in **English** (exam language).
-2. **Core Scope (`DEMO-01`, 10 pts):** Ship **>= 6** distinct, end-to-end working functionalities (zero dead/mock buttons).
-3. **Multilanguage UI (`DEMO-02`, 5 pts):** Support **>= 2 locales** (e.g., `en` + `ru`/`kk`), **0 hardcoded user-facing strings**, 100% locale key parity (`check-i18n-parity.py`), persistent runtime language switching.
-4. **Multi-Entity Search (`DEMO-03`, 5 pts):** Working search across **2–3 distinct entity types** with clean UI.
-5. **Admin Panel & RBAC (`DEMO-04`, 5 pts):** Full **CRUD** + server- and UI-enforced **RBAC** (`403`/redirect for non-admins).
-6. **Diagrams & Slides (`PRES-01..07`, 15 pts):** Keep [ER_DIAGRAM.md](docs/architecture/ER_DIAGRAM.md) (**>= 5 entities with PK & FK**) and [USE_CASE_DIAGRAM.md](docs/architecture/USE_CASE_DIAGRAM.md) (**>= 3 actors, >= 5 use cases**) synced with actual code.
-7. **Offline Defense Readiness:** Exam is **180-min offline presentation**. App, DB migrations, idempotent seeds, and quick-login test accounts for every actor role must work 100% locally without external internet fragility.
-8. **Cross-OS Hygiene (macOS APFS <-> Fedora Linux):** Enforce exact file-path casing everywhere, `LF` line endings, POSIX `sh` / Python 3 stdlib scripts, and zero committed secrets (`.env*` blocked).
+- **Backend (`backend/`):** Python 3.12 via `uv`, FastAPI, SQLAlchemy 2.0, SQLite (`backend/data/stratos.db`, `PRAGMA foreign_keys=ON`), `pandas`, `numpy`, `scikit-learn` (no `xgboost`/`libomp`), `ruff`, `pytest`.
+- **Frontend (`frontend/`):** React 19 + TypeScript + Vite (`npm`), Tailwind CSS, Lucide, Recharts, TanStack Query, React Router.
+- **Modular Locales:** `frontend/locales/en/*.json` & `frontend/locales/ru/*.json` (10 isolated namespaces verified by `check-i18n-parity.py`).
+- **Commands:** `make install` | `make seed-reset` | `make dev` (API `:8000`, Web `:5173`) | `python3 scripts/verify.py` (runs workspace checks + `scripts/verify_app.py`).
 
-## 3. Execution Loop (Plan -> Implement -> Verify)
+## 3. Non-Negotiable Exam & Engineering Invariants
 
-1. **Orient Cheaply:** Read [docs/handoff/STATUS.md](docs/handoff/STATUS.md) and active branch plan `docs/plans/<branch-slug>.md` (if present). Do **not** scan `docs/exam/raw/` or `REFERENCE_TOPICS.md` unless explicitly asked.
-2. **Plan Before Code:** For any non-trivial feature or schema change, create/update `docs/plans/<branch-slug>.md` from [PLAN_TEMPLATE.md](docs/plans/PLAN_TEMPLATE.md) citing target `PRES-*` / `DEMO-*` IDs.
-3. **Activate Relevant Skills:** Invoke `.agents/skills/*` when touching i18n (`i18n-guard`), schema/roles (`spec-and-diagrams`), seeds (`demo-seed-ops`), UI E2E (`e2e-demo-verifier`), slides (`presentation-pack-builder`), rubric (`exam-rubric-auditor`), or PRs (`pr-review-and-ship`).
-4. **Verify Before Done:** Always run `python3 scripts/verify.py` (plus app tests/E2E once stack is initialized) and fix all failures before claiming completion or opening a PR.
+1. **Language Policy:** Author code, comments, commits, docs, and base UI in **English**; keep 100% key parity across `en` and `ru`, **0 hardcoded UI strings**.
+2. **Core Scope (`DEMO-01`, 10 pts):** Ship **11** working features across Phase 1 + `WP-01..WP-04` (zero mock/dead buttons).
+3. **Search & RBAC (`DEMO-03`, `DEMO-04`, 10 pts):** Global search across 4 entities (`Companies`, `Anomalies`, `Scenarios`, `Reports`); strict server `403` + UI guard for `/admin`.
+4. **Offline Defense Readiness:** Bundled FRED macro CSV (`backend/data/fred_macro_2021_2026.csv`), idempotent `seed.py`, 1-click Demo Login (`executive`/`analyst`/`admin`), and automatic deterministic offline Decision Advisor fallback.
+5. **Cross-OS Hygiene:** Exact path casing (macOS APFS <-> Fedora Linux), `LF` endings, zero committed secrets (`.env*` blocked).
 
-## 4. Team Git, Branching & PR Protocol (`XJoyken/bis`)
+## 4. Execution Loop & Zero-Conflict Phase 2 Protocol
 
-- **Never commit or push directly to `main`.** Work on short-lived branches: `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>`.
-- **Zero AI Attribution (Hard Rule):** Strictly NEVER add `Co-Authored-By:`, `Generated by/with`, or any mention/signature of AI models, agents, or tools (`Antigravity`, `Codex`, `OpenAI`, `Claude`, `Anthropic`, `Gemini`, `ChatGPT`, `Copilot`, `AI-generated`, `AI review`, etc.) in:
-  1. Git commit messages (`git commit` — enforced by `.githooks/commit-msg`),
-  2. Pull Request titles, bodies, or review comments (`gh pr create`, `gh pr edit`, `gh pr review`, `gh pr comment`),
-  3. Source code comments, UI strings, or user-facing project docs (`README.md`, `CONTRIBUTING.md`, `docs/`).
-  Every commit, PR, review, and doc must read as standard software engineering work without AI trailers or stamps.
-- **Pull Requests:** Push branch and open PR via `gh pr create` following [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md).
-- **Code Review:** Review teammate PRs via `gh pr diff` + `gh pr review` (use skill `pr-review-and-ship`), require green GitHub Actions CI (`verify`), and merge via **Squash Merge**.
+1. **Orient Cheaply:** Read [docs/handoff/STATUS.md](docs/handoff/STATUS.md), [docs/plans/TASK_BOARD.md](docs/plans/TASK_BOARD.md), and your active `WP-0X` spec.
+2. **Strict File Whitelist:** During `WP-01..WP-04`, touch ONLY your package's Allowed Files and modular locale JSONs. Do **not** edit `entities.py`, `router.py`, `App.tsx`, `AppShell.tsx`, or `common.json`.
+3. **Activate Skills On Demand:** `i18n-guard`, `spec-and-diagrams`, `demo-seed-ops`, `e2e-demo-verifier`, `presentation-pack-builder`, `exam-rubric-auditor`, `pr-review-and-ship`.
+4. **Verify Before PR:** Run `python3 scripts/verify.py` (passes `ruff`, `pytest`, `tsc`, `eslint`, `vite build`, `check-i18n-parity`) before pushing.
 
-## 5. Conflict-Free Cross-Agent Handoff
+## 5. Team Git, Branching & Zero AI Attribution (`XJoyken/bis`)
 
-- **Per-Branch State (Default):** Record task progress, open decisions, and next steps inside `docs/plans/<branch-slug>.md` so two developers on parallel PRs never collide.
-- **Milestone State (`STATUS.md`):** Update [docs/handoff/STATUS.md](docs/handoff/STATUS.md) **only** when locking stack/topic or closing a major milestone on `main`.
-- **Machine-Local Notes:** Put temporary uncommitted notes in `docs/handoff/LOCAL_NOTES.md` (gitignored).
+- **Never commit or push directly to `main`.** Use short branches (`feat/*`, `fix/*`, `docs/*`, `chore/*`) + PR (`gh pr create`) + Squash Merge once `CI / verify` is green.
+- **Zero AI Attribution (Hard Rule):** Strictly NEVER include `Co-Authored-By:`, `Generated by/with`, or AI tool/vendor names (`Antigravity`, `Codex`, `OpenAI`, `Claude`, `Anthropic`, `Gemini`, `ChatGPT`, `Copilot`, `AI-generated`, `AI review`) in commit messages (enforced by `.githooks/commit-msg`), PR text, code comments, or docs. In commits/code, name the advisor module `advisor` and env vars `LLM_API_KEY` / `LLM_BASE_URL`.
+- **Conflict-Free Handoff:** Track WIP inside your `WP-0X` file or `docs/plans/<branch-slug>.md`; update [STATUS.md](docs/handoff/STATUS.md) only on milestone merges; keep personal notes in `docs/handoff/LOCAL_NOTES.md` (gitignored).

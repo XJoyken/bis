@@ -23,6 +23,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run workspace and rubric verification checks.")
     parser.add_argument("--ci", action="store_true", help="Running inside GitHub Actions CI")
     parser.add_argument("--pre-commit", action="store_true", help="Running inside Git pre-commit hook")
+    parser.add_argument("--skip-app", action="store_true", help="Run workspace/doc/i18n checks only")
     args = parser.parse_args()
 
     mode = "CI" if args.ci else ("PRE-COMMIT" if args.pre_commit else "LOCAL")
@@ -37,7 +38,7 @@ def main() -> int:
             failures += 1
 
     app_verify = REPO_ROOT / "scripts" / "verify_app.py"
-    if app_verify.is_file() and not args.pre_commit:
+    if app_verify.is_file() and not args.pre_commit and not args.skip_app:
         cmd = [sys.executable, str(app_verify)] + (["--ci"] if args.ci else [])
         res = subprocess.run(cmd, cwd=REPO_ROOT)
         if res.returncode != 0:

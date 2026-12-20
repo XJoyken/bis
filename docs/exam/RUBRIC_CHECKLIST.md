@@ -1,4 +1,4 @@
-# Exam Rubric Checklist (40 Points Total)
+# Exam Rubric Checklist (40 Points Total) — StratOS
 
 > **Source of Truth:** Extracted verbatim from `docs/exam/raw/Exam Requirements.docx`.
 > **Course:** Basics of Information Systems (School of Information Technologies and Engineering, Bachelor's, Fall 2026–2027)
@@ -7,11 +7,11 @@
 
 ## Scoring Summary
 
-| Section | Max Points | Mandatory Items | Target Status |
+| Section | Max Points | Mandatory Items | Current Phase 1 Status |
 | :--- | :---: | :---: | :---: |
-| **1. Presentation** | **15** | 7 required slide blocks (`PRES-01` .. `PRES-07`) | `PENDING` |
-| **2. Project Demonstration** | **25** | 4 live working blocks (`DEMO-01` .. `DEMO-04`) | `PENDING` |
-| **Total** | **40** | **11 graded acceptance gates** | **0 / 40** |
+| **1. Presentation** | **15** | 7 required slide blocks (`PRES-01` .. `PRES-07`) | `DOCS ACTIVE (Ready for Slide Deck)` |
+| **2. Project Demonstration** | **25** | 4 live working blocks (`DEMO-01` .. `DEMO-04`) | `FOUNDATION READY (WP-01..04 Pending)` |
+| **Total** | **40** | **11 graded acceptance gates** | **Phase 1 Complete -> WP-01..05** |
 
 ---
 
@@ -21,13 +21,13 @@ All 7 items must appear in the final English presentation slides and match the i
 
 | ID | Criterion | Acceptance Gate (Pass / Fail) | Repo Evidence Link | Status |
 | :--- | :--- | :--- | :--- | :---: |
-| `PRES-01` | **Project Topic** | Clear, specific topic title aligned with Information Systems scope; consistent across slides, PRD, and app header. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[ ]` |
-| `PRES-02` | **Aim of the Project** | Single concise problem-solving goal statement (what system is built, for whom, and what core value it delivers). | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[ ]` |
-| `PRES-03` | **Objectives (min 3–5)** | **3 to 5** concrete, measurable objectives that map directly to implemented demo features. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[ ]` |
-| `PRES-04` | **Competitive Analysis (2–3 competitors)** | Structured comparison matrix against **2–3 real competitors** across concrete functional differentiators. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[ ]` |
-| `PRES-05` | **SWOT Analysis** | Specific 4-quadrant **Strengths, Weaknesses, Opportunities, Threats** grounded in actual architecture and domain. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[ ]` |
-| `PRES-06` | **Use-Case Diagram** | Valid diagram with **>= 3 distinct actors** and **>= 5 use cases**, matching actual RBAC roles and implemented flows. | [USE_CASE_DIAGRAM.md](../architecture/USE_CASE_DIAGRAM.md) | `[ ]` |
-| `PRES-07` | **ER Diagram** | Valid relational diagram with **>= 5 entities** and explicit **PK** and **FK** annotations matching actual DB schema/migrations. | [ER_DIAGRAM.md](../architecture/ER_DIAGRAM.md) | `[ ]` |
+| `PRES-01` | **Project Topic** | StratOS — AI-Augmented Executive & Decision Support System (ESS/DSS). | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[x]` |
+| `PRES-02` | **Aim of the Project** | Single concise problem-solving goal statement in English. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[x]` |
+| `PRES-03` | **Objectives (min 3–5)** | 5 concrete measurable objectives (`OBJ-1..5`) mapped to demo features. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[x]` |
+| `PRES-04` | **Competitive Analysis (2–3 competitors)** | Feature comparison matrix vs Tableau, Microsoft Power BI, and Anaplan. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[x]` |
+| `PRES-05` | **SWOT Analysis** | Concrete 4-quadrant Strengths, Weaknesses, Opportunities, Threats matrix. | [PRD.md](../specs/PRD.md), [SLIDE_DECK_MAP.md](../presentation/SLIDE_DECK_MAP.md) | `[x]` |
+| `PRES-06` | **Use-Case Diagram** | Valid Mermaid diagram with **3 actors** (`executive`, `analyst`, `admin`) and **11 use cases**. | [USE_CASE_DIAGRAM.md](../architecture/USE_CASE_DIAGRAM.md) | `[x]` |
+| `PRES-07` | **ER Diagram** | Valid Mermaid `erDiagram` with **11 entities** and explicit **PK** and **FK** annotations synced with SQLAlchemy models. | [ER_DIAGRAM.md](../architecture/ER_DIAGRAM.md) | `[x]` |
 
 ---
 
@@ -37,14 +37,14 @@ Must run reliably in an **offline / local classroom setup** without external net
 
 | ID | Criterion | Points | Acceptance Gate (Pass / Fail) | Repo Evidence Link | Status |
 | :--- | :--- | :---: | :--- | :--- | :---: |
-| `DEMO-01` | **More than 5 Functionalities** | **10** | **>= 6 distinct, end-to-end working functionalities** (e.g., Auth, User Profile, Messaging, File Upload, Notifications, AI Assistant, Payment flow, Progress Tracking). Stub/mock-only buttons fail. | [PRD.md](../specs/PRD.md), [STATUS.md](../handoff/STATUS.md) | `[ ]` |
-| `DEMO-02` | **Multilanguage Support** | **5** | **>= 2 languages** (e.g., `en` + `ru` or `kk`), working runtime language switcher, **0 hardcoded UI strings**, 100% locale key parity (`check-i18n-parity.py`), persistent layout integrity. | [PRD.md](../specs/PRD.md) | `[ ]` |
-| `DEMO-03` | **Search Functionality** | **5** | Accurate real-time or query-based search returning results across **2–3 distinct entity types** with clean filtering/grouping UI and seeded multilingual test records. | [PRD.md](../specs/PRD.md) | `[ ]` |
-| `DEMO-04` | **Admin Panel** | **5** | Working **CRUD** (Create, Read, Update, Delete), strict **Role-Based Access Control (RBAC)** enforced on both UI and backend/API (`403`/redirect for non-admin roles), clean layout. | [RBAC_MATRIX.md](../architecture/RBAC_MATRIX.md) | `[ ]` |
+| `DEMO-01` | **More than 5 Functionalities** | **10** | 11 planned end-to-end features: Auth/RBAC (`Phase 1`), KPI Dashboard & Drill-down + Competitor/Macro (`WP-01`), Anomaly Detection & Triage + Reports/CSV (`WP-02`), ML Forecasting + What-If Simulator + Decision Advisor (`WP-03`). | [PRD.md](../specs/PRD.md), [TASK_BOARD.md](../plans/TASK_BOARD.md) | `[ ]` |
+| `DEMO-02` | **Multilanguage Support** | **5** | English (`en`) + Russian (`ru`) via modular `frontend/locales/{en,ru}/*.json`, runtime language switcher, `0` hardcoded UI strings, 100% key parity (`check-i18n-parity.py`). | [PRD.md](../specs/PRD.md) | `[ ]` |
+| `DEMO-03` | **Search Functionality** | **5** | Accurate global search across **4 entity types** (`Companies`, `Anomalies`, `Scenarios`, `Reports`) with entity filters and direct jump links (`WP-04`). | [WP-04-search-admin-rbac.md](../plans/WP-04-search-admin-rbac.md) | `[ ]` |
+| `DEMO-04` | **Admin Panel** | **5** | Full CRUD across 4 tabs (Users/Roles, Companies, Macro/Thresholds, Audit Log + 1-Click DB Reset), strict backend `403` + UI guard for non-admins (`WP-04`). | [RBAC_MATRIX.md](../architecture/RBAC_MATRIX.md), [WP-04-search-admin-rbac.md](../plans/WP-04-search-admin-rbac.md) | `[ ]` |
 
 ---
 
 ## Operational Defense Invariants (Offline Exam Readiness)
 
-- **Offline Boot & Seed:** Project boots locally and resets/seeds realistic demo records + quick-login accounts for all `>= 3` actors in one deterministic command (`demo-seed-ops` skill).
-- **Zero Runtime Errors:** All `DEMO-01..04` flows pass headless browser verification (`e2e-demo-verifier` skill) with `0` uncaught JS exceptions and `0` HTTP `5xx` responses.
+- **Offline Boot & Seed:** `make seed-reset` restores 6 years of financial data, bundled FRED macro CSV, anomalies, scenarios, reports, and 3 demo accounts in `< 2 seconds` locally.
+- **Zero Runtime Errors:** Final `WP-05` Playwright E2E smoke test verifies `DEMO-01..04` with `0` console errors and `0` HTTP `5xx` responses.

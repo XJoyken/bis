@@ -12,6 +12,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 CANDIDATE_DIRS = [
+    "frontend/locales",
     "locales",
     "messages",
     "i18n/locales",

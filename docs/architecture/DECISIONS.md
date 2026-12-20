@@ -16,10 +16,13 @@ Keep entries concise (10–15 lines each): **Date**, **Status**, **Context**, **
 
 ---
 
-## ADR-002: Application Technology Stack
+## ADR-002: StratOS Application Stack, ML Portability & Modular i18n
 
-- **Date:** `TBD`
-- **Status:** `PENDING`
-- **Context:** Stack must support `>= 6` interactive features, `>= 2` UI locales with key parity, 2–3 entity search, RBAC Admin CRUD, relational DB (`>= 5` entities with PK/FK), and 100% offline local startup.
-- **Decision:** `[TBD after topic approval]`
-- **Consequences:** `[TBD — wire lint/typecheck/tests/build into scripts/verify_app.py once chosen]`
+- **Date:** 2026-12-20
+- **Status:** `ACCEPTED`
+- **Context:** StratOS requires 100% offline local boot without Docker across macOS ARM and Fedora Linux, real ML forecasting & anomaly detection, bilingual UI (`en`/`ru`), 4-entity search, and zero-conflict parallel feature development across `WP-01..WP-04`.
+- **Decision:**
+  1. **Backend (`backend/`):** Python 3.12 via `uv`, FastAPI, Uvicorn, SQLAlchemy 2.0, Pydantic v2, PyJWT, PBKDF2-SHA256 password hashing (stdlib `hashlib`, zero C-extension build issues), SQLite (`backend/data/stratos.db`, `PRAGMA foreign_keys=ON`, PostgreSQL-ready via `DATABASE_URL`), `pandas`, `numpy`, and pure-wheel `scikit-learn` (`HistGradientBoostingRegressor`, `Ridge`, `IsolationForest` — avoiding `xgboost`/`libomp`).
+  2. **Decision Advisor:** Generic `httpx` client (`LLM_BASE_URL`/`LLM_API_KEY`/`LLM_MODEL`) with automatic deterministic data-driven offline fallback when unconfigured or offline.
+  3. **Frontend (`frontend/`):** React 19 + TypeScript + Vite (`npm`), Tailwind CSS, Lucide icons, Recharts, TanStack Query, React Router, and modular per-feature locale files (`frontend/locales/{en,ru}/*.json`) pre-wired into `App.tsx` and `router.py` during Phase 1.
+- **Consequences:** Instant `uv sync` and `npm ci` on both macOS ARM and Fedora, zero Docker overhead on exam day, and zero overlapping files across parallel Work Packages `WP-01..WP-04`.

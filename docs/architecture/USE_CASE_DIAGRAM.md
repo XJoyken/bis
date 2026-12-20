@@ -1,51 +1,75 @@
-# Use-Case Diagram (`PRES-06`)
+# Use-Case Diagram (`PRES-06`) — StratOS
 
-- **Document Status:** `TEMPLATE` *(switch to `ACTIVE` once domain actors and flows are finalized; `check-rubric-links.py` enforces invariants when `ACTIVE`)*
-- **Exam Invariant:** Minimum **3 distinct actors** (`ACT_*`) and **5+ use cases** (`UC_*`), rendered in valid Mermaid `flowchart LR` syntax.
+- **Document Status:** `ACTIVE`
+- **Exam Invariant:** **3 distinct actors** (`ACT_*`) and **11 use cases** (`UC_*`), rendered in valid Mermaid `flowchart LR` syntax.
 
 ## Mermaid Use-Case Diagram
 
 ```mermaid
 flowchart LR
-    subgraph Actors["Actors (>= 3)"]
-        ACT_GUEST["Guest Visitor"]
-        ACT_USER["Authenticated User"]
-        ACT_STAFF["Domain Specialist / Moderator"]
-        ACT_ADMIN["Administrator"]
+    subgraph Actors["Actors (3 Roles)"]
+        ACT_EXECUTIVE["Executive (CEO / Decision-Maker)"]
+        ACT_ANALYST["Financial / Business Analyst"]
+        ACT_ADMIN["System Administrator"]
     end
 
-    subgraph System["Information System Boundary (>= 5 Use Cases)"]
-        UC_SWITCH_LANG(["UC-01: Switch UI Language (EN / RU / KK)"])
-        UC_SEARCH(["UC-02: Search Across 2-3 Entity Types"])
-        UC_AUTH_PROFILE(["UC-03: Authenticate & Manage Profile"])
-        UC_CORE_WORKFLOW(["UC-04: Execute Core Domain Workflow"])
-        UC_STAFF_REVIEW(["UC-05: Review / Process Domain Records"])
-        UC_ADMIN_CRUD(["UC-06: Manage Entities & Roles (Admin CRUD)"])
+    subgraph System["StratOS ESS/DSS Boundary (11 Use Cases)"]
+        UC_AUTH_PROFILE(["UC-01: Authenticate, Quick Demo Login & Edit Profile"])
+        UC_SWITCH_LANG(["UC-02: Switch UI Language (EN / RU)"])
+        UC_KPI_DRILLDOWN(["UC-03: Monitor Executive KPIs & Multi-Level Drill-Down"])
+        UC_COMPETITOR_MACRO(["UC-04: Compare Competitors & FRED Macro Trends"])
+        UC_ANOMALY_TRIAGE(["UC-05: Detect Anomalies & Triage Business Risks"])
+        UC_ML_FORECAST(["UC-06: Run ML Financial & Market Share Forecasts"])
+        UC_WHATIF_SCENARIO(["UC-07: Simulate, Save & Compare What-If Scenarios"])
+        UC_DECISION_ADVISOR(["UC-08: Request Executive Decision Brief & Grounded Q&A"])
+        UC_REPORTS_CSV(["UC-09: Author/Export Strategic Reports & Import CSV Data"])
+        UC_GLOBAL_SEARCH(["UC-10: Search Across 4 Entity Types"])
+        UC_ADMIN_CRUD(["UC-11: Administer Users, Companies, Macro/Thresholds & Reset DB"])
     end
 
-    ACT_GUEST --> UC_SWITCH_LANG
-    ACT_GUEST --> UC_SEARCH
-    ACT_USER --> UC_SWITCH_LANG
-    ACT_USER --> UC_SEARCH
-    ACT_USER --> UC_AUTH_PROFILE
-    ACT_USER --> UC_CORE_WORKFLOW
-    ACT_STAFF --> UC_AUTH_PROFILE
-    ACT_STAFF --> UC_STAFF_REVIEW
+    ACT_EXECUTIVE --> UC_AUTH_PROFILE
+    ACT_EXECUTIVE --> UC_SWITCH_LANG
+    ACT_EXECUTIVE --> UC_KPI_DRILLDOWN
+    ACT_EXECUTIVE --> UC_COMPETITOR_MACRO
+    ACT_EXECUTIVE --> UC_ML_FORECAST
+    ACT_EXECUTIVE --> UC_WHATIF_SCENARIO
+    ACT_EXECUTIVE --> UC_DECISION_ADVISOR
+    ACT_EXECUTIVE --> UC_GLOBAL_SEARCH
+
+    ACT_ANALYST --> UC_AUTH_PROFILE
+    ACT_ANALYST --> UC_SWITCH_LANG
+    ACT_ANALYST --> UC_KPI_DRILLDOWN
+    ACT_ANALYST --> UC_COMPETITOR_MACRO
+    ACT_ANALYST --> UC_ANOMALY_TRIAGE
+    ACT_ANALYST --> UC_ML_FORECAST
+    ACT_ANALYST --> UC_WHATIF_SCENARIO
+    ACT_ANALYST --> UC_DECISION_ADVISOR
+    ACT_ANALYST --> UC_REPORTS_CSV
+    ACT_ANALYST --> UC_GLOBAL_SEARCH
+
     ACT_ADMIN --> UC_AUTH_PROFILE
+    ACT_ADMIN --> UC_SWITCH_LANG
+    ACT_ADMIN --> UC_ANOMALY_TRIAGE
+    ACT_ADMIN --> UC_REPORTS_CSV
+    ACT_ADMIN --> UC_GLOBAL_SEARCH
     ACT_ADMIN --> UC_ADMIN_CRUD
 ```
 
 ## Actor-to-Use-Case Traceability
 
-| Node ID | Type | Label | Mapped Feature / Rubric Gate |
+| Node ID | Type | Label | Rubric Mapping |
 | :--- | :--- | :--- | :--- |
-| `ACT_GUEST` | Actor | Guest Visitor | Public browsing, i18n, public search |
-| `ACT_USER` | Actor | Authenticated User | Core domain functionalities (`DEMO-01`) |
-| `ACT_STAFF` | Actor | Domain Specialist / Moderator | Role-differentiated workflow (`DEMO-01`, `DEMO-04`) |
-| `ACT_ADMIN` | Actor | Administrator | Admin Panel CRUD & RBAC (`DEMO-04`) |
-| `UC_SWITCH_LANG` | Use Case | Switch UI Language | `DEMO-02` |
-| `UC_SEARCH` | Use Case | Multi-Entity Search | `DEMO-03` |
-| `UC_AUTH_PROFILE` | Use Case | Authenticate & Manage Profile | `DEMO-01` |
-| `UC_CORE_WORKFLOW` | Use Case | Core Domain Workflow | `DEMO-01` |
-| `UC_STAFF_REVIEW` | Use Case | Specialist Review Flow | `DEMO-01` |
-| `UC_ADMIN_CRUD` | Use Case | Admin Panel CRUD & RBAC | `DEMO-04` |
+| `ACT_EXECUTIVE` | Actor | Executive (`executive`) | `PRES-06`, `DEMO-01`, `DEMO-04` |
+| `ACT_ANALYST` | Actor | Analyst (`analyst`) | `PRES-06`, `DEMO-01`, `DEMO-04` |
+| `ACT_ADMIN` | Actor | System Administrator (`admin`) | `PRES-06`, `DEMO-04` |
+| `UC_AUTH_PROFILE` | Use Case | Auth, Quick Demo Login & Profile | `DEMO-01` |
+| `UC_SWITCH_LANG` | Use Case | Bilingual UI Switcher (`EN` / `RU`) | `DEMO-02` |
+| `UC_KPI_DRILLDOWN` | Use Case | KPI Dashboard, Plan vs Actual & Drill-Down | `DEMO-01` |
+| `UC_COMPETITOR_MACRO` | Use Case | Competitor Benchmarks & FRED Macro Overlay | `DEMO-01` |
+| `UC_ANOMALY_TRIAGE` | Use Case | ML Anomaly Detection & Risk Triage | `DEMO-01` |
+| `UC_ML_FORECAST` | Use Case | `scikit-learn` Forecasting Engine | `DEMO-01` |
+| `UC_WHATIF_SCENARIO` | Use Case | Interactive What-If Scenario Simulator | `DEMO-01` |
+| `UC_DECISION_ADVISOR` | Use Case | Executive Decision Brief & Grounded Q&A | `DEMO-01` |
+| `UC_REPORTS_CSV` | Use Case | Analytical Reports Export & CSV Ingestion | `DEMO-01` |
+| `UC_GLOBAL_SEARCH` | Use Case | Global Search (Companies, Anomalies, Scenarios, Reports) | `DEMO-03` |
+| `UC_ADMIN_CRUD` | Use Case | Admin Panel CRUD, Audit Log & Demo DB Reset | `DEMO-04` |

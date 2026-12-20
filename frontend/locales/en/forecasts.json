@@ -1,0 +1,4 @@
+{
+  "title": "ML Forecasting Engine",
+  "subtitle": "Train scikit-learn time-series models (HistGradientBoosting & Ridge) with confidence bands and backtest accuracy."
+}

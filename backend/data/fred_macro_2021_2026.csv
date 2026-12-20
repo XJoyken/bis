@@ -1,0 +1,289 @@
+period_date,series_code,indicator_name,value,unit,source
+2021-01-01,CPI_YOY,US CPI Inflation (YoY),1.40,%,FRED
+2021-01-01,FED_FUNDS,Effective Federal Funds Rate,0.09,%,FRED
+2021-01-01,GDP_GROWTH,US Real GDP Growth (YoY),5.20,%,FRED
+2021-01-01,INDPRO,Industrial Production Index (2017=100),98.10,index,FRED
+2021-02-01,CPI_YOY,US CPI Inflation (YoY),1.70,%,FRED
+2021-02-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2021-02-01,GDP_GROWTH,US Real GDP Growth (YoY),5.50,%,FRED
+2021-02-01,INDPRO,Industrial Production Index (2017=100),95.40,index,FRED
+2021-03-01,CPI_YOY,US CPI Inflation (YoY),2.60,%,FRED
+2021-03-01,FED_FUNDS,Effective Federal Funds Rate,0.07,%,FRED
+2021-03-01,GDP_GROWTH,US Real GDP Growth (YoY),5.80,%,FRED
+2021-03-01,INDPRO,Industrial Production Index (2017=100),98.20,index,FRED
+2021-04-01,CPI_YOY,US CPI Inflation (YoY),4.20,%,FRED
+2021-04-01,FED_FUNDS,Effective Federal Funds Rate,0.07,%,FRED
+2021-04-01,GDP_GROWTH,US Real GDP Growth (YoY),6.20,%,FRED
+2021-04-01,INDPRO,Industrial Production Index (2017=100),98.40,index,FRED
+2021-05-01,CPI_YOY,US CPI Inflation (YoY),5.00,%,FRED
+2021-05-01,FED_FUNDS,Effective Federal Funds Rate,0.06,%,FRED
+2021-05-01,GDP_GROWTH,US Real GDP Growth (YoY),6.40,%,FRED
+2021-05-01,INDPRO,Industrial Production Index (2017=100),99.10,index,FRED
+2021-06-01,CPI_YOY,US CPI Inflation (YoY),5.40,%,FRED
+2021-06-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2021-06-01,GDP_GROWTH,US Real GDP Growth (YoY),6.50,%,FRED
+2021-06-01,INDPRO,Industrial Production Index (2017=100),99.60,index,FRED
+2021-07-01,CPI_YOY,US CPI Inflation (YoY),5.40,%,FRED
+2021-07-01,FED_FUNDS,Effective Federal Funds Rate,0.10,%,FRED
+2021-07-01,GDP_GROWTH,US Real GDP Growth (YoY),5.80,%,FRED
+2021-07-01,INDPRO,Industrial Production Index (2017=100),100.10,index,FRED
+2021-08-01,CPI_YOY,US CPI Inflation (YoY),5.30,%,FRED
+2021-08-01,FED_FUNDS,Effective Federal Funds Rate,0.09,%,FRED
+2021-08-01,GDP_GROWTH,US Real GDP Growth (YoY),5.40,%,FRED
+2021-08-01,INDPRO,Industrial Production Index (2017=100),100.20,index,FRED
+2021-09-01,CPI_YOY,US CPI Inflation (YoY),5.40,%,FRED
+2021-09-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2021-09-01,GDP_GROWTH,US Real GDP Growth (YoY),5.00,%,FRED
+2021-09-01,INDPRO,Industrial Production Index (2017=100),99.20,index,FRED
+2021-10-01,CPI_YOY,US CPI Inflation (YoY),6.20,%,FRED
+2021-10-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2021-10-01,GDP_GROWTH,US Real GDP Growth (YoY),5.20,%,FRED
+2021-10-01,INDPRO,Industrial Production Index (2017=100),100.50,index,FRED
+2021-11-01,CPI_YOY,US CPI Inflation (YoY),6.80,%,FRED
+2021-11-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2021-11-01,GDP_GROWTH,US Real GDP Growth (YoY),5.50,%,FRED
+2021-11-01,INDPRO,Industrial Production Index (2017=100),101.40,index,FRED
+2021-12-01,CPI_YOY,US CPI Inflation (YoY),7.00,%,FRED
+2021-12-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2021-12-01,GDP_GROWTH,US Real GDP Growth (YoY),5.70,%,FRED
+2021-12-01,INDPRO,Industrial Production Index (2017=100),101.10,index,FRED
+2022-01-01,CPI_YOY,US CPI Inflation (YoY),7.50,%,FRED
+2022-01-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2022-01-01,GDP_GROWTH,US Real GDP Growth (YoY),3.60,%,FRED
+2022-01-01,INDPRO,Industrial Production Index (2017=100),101.30,index,FRED
+2022-02-01,CPI_YOY,US CPI Inflation (YoY),7.90,%,FRED
+2022-02-01,FED_FUNDS,Effective Federal Funds Rate,0.08,%,FRED
+2022-02-01,GDP_GROWTH,US Real GDP Growth (YoY),3.20,%,FRED
+2022-02-01,INDPRO,Industrial Production Index (2017=100),101.90,index,FRED
+2022-03-01,CPI_YOY,US CPI Inflation (YoY),8.50,%,FRED
+2022-03-01,FED_FUNDS,Effective Federal Funds Rate,0.20,%,FRED
+2022-03-01,GDP_GROWTH,US Real GDP Growth (YoY),2.90,%,FRED
+2022-03-01,INDPRO,Industrial Production Index (2017=100),102.60,index,FRED
+2022-04-01,CPI_YOY,US CPI Inflation (YoY),8.30,%,FRED
+2022-04-01,FED_FUNDS,Effective Federal Funds Rate,0.33,%,FRED
+2022-04-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2022-04-01,INDPRO,Industrial Production Index (2017=100),102.90,index,FRED
+2022-05-01,CPI_YOY,US CPI Inflation (YoY),8.60,%,FRED
+2022-05-01,FED_FUNDS,Effective Federal Funds Rate,0.77,%,FRED
+2022-05-01,GDP_GROWTH,US Real GDP Growth (YoY),2.10,%,FRED
+2022-05-01,INDPRO,Industrial Production Index (2017=100),102.80,index,FRED
+2022-06-01,CPI_YOY,US CPI Inflation (YoY),9.10,%,FRED
+2022-06-01,FED_FUNDS,Effective Federal Funds Rate,1.21,%,FRED
+2022-06-01,GDP_GROWTH,US Real GDP Growth (YoY),1.90,%,FRED
+2022-06-01,INDPRO,Industrial Production Index (2017=100),102.70,index,FRED
+2022-07-01,CPI_YOY,US CPI Inflation (YoY),8.50,%,FRED
+2022-07-01,FED_FUNDS,Effective Federal Funds Rate,1.68,%,FRED
+2022-07-01,GDP_GROWTH,US Real GDP Growth (YoY),1.80,%,FRED
+2022-07-01,INDPRO,Industrial Production Index (2017=100),103.10,index,FRED
+2022-08-01,CPI_YOY,US CPI Inflation (YoY),8.30,%,FRED
+2022-08-01,FED_FUNDS,Effective Federal Funds Rate,2.33,%,FRED
+2022-08-01,GDP_GROWTH,US Real GDP Growth (YoY),1.90,%,FRED
+2022-08-01,INDPRO,Industrial Production Index (2017=100),103.20,index,FRED
+2022-09-01,CPI_YOY,US CPI Inflation (YoY),8.20,%,FRED
+2022-09-01,FED_FUNDS,Effective Federal Funds Rate,2.56,%,FRED
+2022-09-01,GDP_GROWTH,US Real GDP Growth (YoY),2.00,%,FRED
+2022-09-01,INDPRO,Industrial Production Index (2017=100),103.50,index,FRED
+2022-10-01,CPI_YOY,US CPI Inflation (YoY),7.70,%,FRED
+2022-10-01,FED_FUNDS,Effective Federal Funds Rate,3.08,%,FRED
+2022-10-01,GDP_GROWTH,US Real GDP Growth (YoY),1.80,%,FRED
+2022-10-01,INDPRO,Industrial Production Index (2017=100),103.40,index,FRED
+2022-11-01,CPI_YOY,US CPI Inflation (YoY),7.10,%,FRED
+2022-11-01,FED_FUNDS,Effective Federal Funds Rate,3.78,%,FRED
+2022-11-01,GDP_GROWTH,US Real GDP Growth (YoY),1.60,%,FRED
+2022-11-01,INDPRO,Industrial Production Index (2017=100),103.10,index,FRED
+2022-12-01,CPI_YOY,US CPI Inflation (YoY),6.50,%,FRED
+2022-12-01,FED_FUNDS,Effective Federal Funds Rate,4.10,%,FRED
+2022-12-01,GDP_GROWTH,US Real GDP Growth (YoY),1.30,%,FRED
+2022-12-01,INDPRO,Industrial Production Index (2017=100),101.50,index,FRED
+2023-01-01,CPI_YOY,US CPI Inflation (YoY),6.40,%,FRED
+2023-01-01,FED_FUNDS,Effective Federal Funds Rate,4.33,%,FRED
+2023-01-01,GDP_GROWTH,US Real GDP Growth (YoY),1.70,%,FRED
+2023-01-01,INDPRO,Industrial Production Index (2017=100),102.50,index,FRED
+2023-02-01,CPI_YOY,US CPI Inflation (YoY),6.00,%,FRED
+2023-02-01,FED_FUNDS,Effective Federal Funds Rate,4.57,%,FRED
+2023-02-01,GDP_GROWTH,US Real GDP Growth (YoY),2.00,%,FRED
+2023-02-01,INDPRO,Industrial Production Index (2017=100),102.60,index,FRED
+2023-03-01,CPI_YOY,US CPI Inflation (YoY),5.00,%,FRED
+2023-03-01,FED_FUNDS,Effective Federal Funds Rate,4.65,%,FRED
+2023-03-01,GDP_GROWTH,US Real GDP Growth (YoY),2.20,%,FRED
+2023-03-01,INDPRO,Industrial Production Index (2017=100),102.70,index,FRED
+2023-04-01,CPI_YOY,US CPI Inflation (YoY),4.90,%,FRED
+2023-04-01,FED_FUNDS,Effective Federal Funds Rate,4.83,%,FRED
+2023-04-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2023-04-01,INDPRO,Industrial Production Index (2017=100),103.10,index,FRED
+2023-05-01,CPI_YOY,US CPI Inflation (YoY),4.00,%,FRED
+2023-05-01,FED_FUNDS,Effective Federal Funds Rate,5.06,%,FRED
+2023-05-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2023-05-01,INDPRO,Industrial Production Index (2017=100),102.90,index,FRED
+2023-06-01,CPI_YOY,US CPI Inflation (YoY),3.00,%,FRED
+2023-06-01,FED_FUNDS,Effective Federal Funds Rate,5.08,%,FRED
+2023-06-01,GDP_GROWTH,US Real GDP Growth (YoY),2.60,%,FRED
+2023-06-01,INDPRO,Industrial Production Index (2017=100),102.30,index,FRED
+2023-07-01,CPI_YOY,US CPI Inflation (YoY),3.20,%,FRED
+2023-07-01,FED_FUNDS,Effective Federal Funds Rate,5.12,%,FRED
+2023-07-01,GDP_GROWTH,US Real GDP Growth (YoY),2.80,%,FRED
+2023-07-01,INDPRO,Industrial Production Index (2017=100),103.20,index,FRED
+2023-08-01,CPI_YOY,US CPI Inflation (YoY),3.70,%,FRED
+2023-08-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2023-08-01,GDP_GROWTH,US Real GDP Growth (YoY),3.00,%,FRED
+2023-08-01,INDPRO,Industrial Production Index (2017=100),103.20,index,FRED
+2023-09-01,CPI_YOY,US CPI Inflation (YoY),3.70,%,FRED
+2023-09-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2023-09-01,GDP_GROWTH,US Real GDP Growth (YoY),3.20,%,FRED
+2023-09-01,INDPRO,Industrial Production Index (2017=100),103.40,index,FRED
+2023-10-01,CPI_YOY,US CPI Inflation (YoY),3.20,%,FRED
+2023-10-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2023-10-01,GDP_GROWTH,US Real GDP Growth (YoY),3.10,%,FRED
+2023-10-01,INDPRO,Industrial Production Index (2017=100),102.60,index,FRED
+2023-11-01,CPI_YOY,US CPI Inflation (YoY),3.10,%,FRED
+2023-11-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2023-11-01,GDP_GROWTH,US Real GDP Growth (YoY),3.00,%,FRED
+2023-11-01,INDPRO,Industrial Production Index (2017=100),102.90,index,FRED
+2023-12-01,CPI_YOY,US CPI Inflation (YoY),3.40,%,FRED
+2023-12-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2023-12-01,GDP_GROWTH,US Real GDP Growth (YoY),3.10,%,FRED
+2023-12-01,INDPRO,Industrial Production Index (2017=100),102.60,index,FRED
+2024-01-01,CPI_YOY,US CPI Inflation (YoY),3.10,%,FRED
+2024-01-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-01-01,GDP_GROWTH,US Real GDP Growth (YoY),2.90,%,FRED
+2024-01-01,INDPRO,Industrial Production Index (2017=100),101.50,index,FRED
+2024-02-01,CPI_YOY,US CPI Inflation (YoY),3.20,%,FRED
+2024-02-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-02-01,GDP_GROWTH,US Real GDP Growth (YoY),2.80,%,FRED
+2024-02-01,INDPRO,Industrial Production Index (2017=100),102.70,index,FRED
+2024-03-01,CPI_YOY,US CPI Inflation (YoY),3.50,%,FRED
+2024-03-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-03-01,GDP_GROWTH,US Real GDP Growth (YoY),2.80,%,FRED
+2024-03-01,INDPRO,Industrial Production Index (2017=100),102.50,index,FRED
+2024-04-01,CPI_YOY,US CPI Inflation (YoY),3.40,%,FRED
+2024-04-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-04-01,GDP_GROWTH,US Real GDP Growth (YoY),2.90,%,FRED
+2024-04-01,INDPRO,Industrial Production Index (2017=100),102.40,index,FRED
+2024-05-01,CPI_YOY,US CPI Inflation (YoY),3.30,%,FRED
+2024-05-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-05-01,GDP_GROWTH,US Real GDP Growth (YoY),3.00,%,FRED
+2024-05-01,INDPRO,Industrial Production Index (2017=100),103.20,index,FRED
+2024-06-01,CPI_YOY,US CPI Inflation (YoY),3.00,%,FRED
+2024-06-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-06-01,GDP_GROWTH,US Real GDP Growth (YoY),3.00,%,FRED
+2024-06-01,INDPRO,Industrial Production Index (2017=100),103.50,index,FRED
+2024-07-01,CPI_YOY,US CPI Inflation (YoY),2.90,%,FRED
+2024-07-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-07-01,GDP_GROWTH,US Real GDP Growth (YoY),2.80,%,FRED
+2024-07-01,INDPRO,Industrial Production Index (2017=100),102.80,index,FRED
+2024-08-01,CPI_YOY,US CPI Inflation (YoY),2.50,%,FRED
+2024-08-01,FED_FUNDS,Effective Federal Funds Rate,5.33,%,FRED
+2024-08-01,GDP_GROWTH,US Real GDP Growth (YoY),2.70,%,FRED
+2024-08-01,INDPRO,Industrial Production Index (2017=100),103.10,index,FRED
+2024-09-01,CPI_YOY,US CPI Inflation (YoY),2.40,%,FRED
+2024-09-01,FED_FUNDS,Effective Federal Funds Rate,5.13,%,FRED
+2024-09-01,GDP_GROWTH,US Real GDP Growth (YoY),2.70,%,FRED
+2024-09-01,INDPRO,Industrial Production Index (2017=100),102.60,index,FRED
+2024-10-01,CPI_YOY,US CPI Inflation (YoY),2.60,%,FRED
+2024-10-01,FED_FUNDS,Effective Federal Funds Rate,4.83,%,FRED
+2024-10-01,GDP_GROWTH,US Real GDP Growth (YoY),2.60,%,FRED
+2024-10-01,INDPRO,Industrial Production Index (2017=100),102.30,index,FRED
+2024-11-01,CPI_YOY,US CPI Inflation (YoY),2.70,%,FRED
+2024-11-01,FED_FUNDS,Effective Federal Funds Rate,4.64,%,FRED
+2024-11-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2024-11-01,INDPRO,Industrial Production Index (2017=100),102.40,index,FRED
+2024-12-01,CPI_YOY,US CPI Inflation (YoY),2.90,%,FRED
+2024-12-01,FED_FUNDS,Effective Federal Funds Rate,4.48,%,FRED
+2024-12-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2024-12-01,INDPRO,Industrial Production Index (2017=100),103.20,index,FRED
+2025-01-01,CPI_YOY,US CPI Inflation (YoY),3.00,%,FRED
+2025-01-01,FED_FUNDS,Effective Federal Funds Rate,4.33,%,FRED
+2025-01-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2025-01-01,INDPRO,Industrial Production Index (2017=100),103.50,index,FRED
+2025-02-01,CPI_YOY,US CPI Inflation (YoY),2.80,%,FRED
+2025-02-01,FED_FUNDS,Effective Federal Funds Rate,4.33,%,FRED
+2025-02-01,GDP_GROWTH,US Real GDP Growth (YoY),2.30,%,FRED
+2025-02-01,INDPRO,Industrial Production Index (2017=100),103.70,index,FRED
+2025-03-01,CPI_YOY,US CPI Inflation (YoY),2.60,%,FRED
+2025-03-01,FED_FUNDS,Effective Federal Funds Rate,4.33,%,FRED
+2025-03-01,GDP_GROWTH,US Real GDP Growth (YoY),2.20,%,FRED
+2025-03-01,INDPRO,Industrial Production Index (2017=100),103.60,index,FRED
+2025-04-01,CPI_YOY,US CPI Inflation (YoY),2.50,%,FRED
+2025-04-01,FED_FUNDS,Effective Federal Funds Rate,4.33,%,FRED
+2025-04-01,GDP_GROWTH,US Real GDP Growth (YoY),2.20,%,FRED
+2025-04-01,INDPRO,Industrial Production Index (2017=100),103.80,index,FRED
+2025-05-01,CPI_YOY,US CPI Inflation (YoY),2.40,%,FRED
+2025-05-01,FED_FUNDS,Effective Federal Funds Rate,4.33,%,FRED
+2025-05-01,GDP_GROWTH,US Real GDP Growth (YoY),2.30,%,FRED
+2025-05-01,INDPRO,Industrial Production Index (2017=100),104.00,index,FRED
+2025-06-01,CPI_YOY,US CPI Inflation (YoY),2.60,%,FRED
+2025-06-01,FED_FUNDS,Effective Federal Funds Rate,4.10,%,FRED
+2025-06-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2025-06-01,INDPRO,Industrial Production Index (2017=100),104.20,index,FRED
+2025-07-01,CPI_YOY,US CPI Inflation (YoY),2.70,%,FRED
+2025-07-01,FED_FUNDS,Effective Federal Funds Rate,4.08,%,FRED
+2025-07-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2025-07-01,INDPRO,Industrial Production Index (2017=100),104.10,index,FRED
+2025-08-01,CPI_YOY,US CPI Inflation (YoY),2.60,%,FRED
+2025-08-01,FED_FUNDS,Effective Federal Funds Rate,4.08,%,FRED
+2025-08-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2025-08-01,INDPRO,Industrial Production Index (2017=100),104.40,index,FRED
+2025-09-01,CPI_YOY,US CPI Inflation (YoY),2.50,%,FRED
+2025-09-01,FED_FUNDS,Effective Federal Funds Rate,3.83,%,FRED
+2025-09-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2025-09-01,INDPRO,Industrial Production Index (2017=100),104.50,index,FRED
+2025-10-01,CPI_YOY,US CPI Inflation (YoY),2.40,%,FRED
+2025-10-01,FED_FUNDS,Effective Federal Funds Rate,3.83,%,FRED
+2025-10-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2025-10-01,INDPRO,Industrial Production Index (2017=100),104.70,index,FRED
+2025-11-01,CPI_YOY,US CPI Inflation (YoY),2.50,%,FRED
+2025-11-01,FED_FUNDS,Effective Federal Funds Rate,3.60,%,FRED
+2025-11-01,GDP_GROWTH,US Real GDP Growth (YoY),2.30,%,FRED
+2025-11-01,INDPRO,Industrial Production Index (2017=100),104.90,index,FRED
+2025-12-01,CPI_YOY,US CPI Inflation (YoY),2.60,%,FRED
+2025-12-01,FED_FUNDS,Effective Federal Funds Rate,3.58,%,FRED
+2025-12-01,GDP_GROWTH,US Real GDP Growth (YoY),2.30,%,FRED
+2025-12-01,INDPRO,Industrial Production Index (2017=100),105.10,index,FRED
+2026-01-01,CPI_YOY,US CPI Inflation (YoY),2.50,%,FRED
+2026-01-01,FED_FUNDS,Effective Federal Funds Rate,3.58,%,FRED
+2026-01-01,GDP_GROWTH,US Real GDP Growth (YoY),2.30,%,FRED
+2026-01-01,INDPRO,Industrial Production Index (2017=100),105.20,index,FRED
+2026-02-01,CPI_YOY,US CPI Inflation (YoY),2.40,%,FRED
+2026-02-01,FED_FUNDS,Effective Federal Funds Rate,3.58,%,FRED
+2026-02-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2026-02-01,INDPRO,Industrial Production Index (2017=100),105.40,index,FRED
+2026-03-01,CPI_YOY,US CPI Inflation (YoY),2.40,%,FRED
+2026-03-01,FED_FUNDS,Effective Federal Funds Rate,3.35,%,FRED
+2026-03-01,GDP_GROWTH,US Real GDP Growth (YoY),2.40,%,FRED
+2026-03-01,INDPRO,Industrial Production Index (2017=100),105.60,index,FRED
+2026-04-01,CPI_YOY,US CPI Inflation (YoY),2.30,%,FRED
+2026-04-01,FED_FUNDS,Effective Federal Funds Rate,3.33,%,FRED
+2026-04-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2026-04-01,INDPRO,Industrial Production Index (2017=100),105.70,index,FRED
+2026-05-01,CPI_YOY,US CPI Inflation (YoY),2.30,%,FRED
+2026-05-01,FED_FUNDS,Effective Federal Funds Rate,3.33,%,FRED
+2026-05-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2026-05-01,INDPRO,Industrial Production Index (2017=100),105.90,index,FRED
+2026-06-01,CPI_YOY,US CPI Inflation (YoY),2.20,%,FRED
+2026-06-01,FED_FUNDS,Effective Federal Funds Rate,3.33,%,FRED
+2026-06-01,GDP_GROWTH,US Real GDP Growth (YoY),2.60,%,FRED
+2026-06-01,INDPRO,Industrial Production Index (2017=100),106.20,index,FRED
+2026-07-01,CPI_YOY,US CPI Inflation (YoY),2.30,%,FRED
+2026-07-01,FED_FUNDS,Effective Federal Funds Rate,3.10,%,FRED
+2026-07-01,GDP_GROWTH,US Real GDP Growth (YoY),2.60,%,FRED
+2026-07-01,INDPRO,Industrial Production Index (2017=100),106.30,index,FRED
+2026-08-01,CPI_YOY,US CPI Inflation (YoY),2.40,%,FRED
+2026-08-01,FED_FUNDS,Effective Federal Funds Rate,3.08,%,FRED
+2026-08-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2026-08-01,INDPRO,Industrial Production Index (2017=100),106.50,index,FRED
+2026-09-01,CPI_YOY,US CPI Inflation (YoY),2.30,%,FRED
+2026-09-01,FED_FUNDS,Effective Federal Funds Rate,3.08,%,FRED
+2026-09-01,GDP_GROWTH,US Real GDP Growth (YoY),2.50,%,FRED
+2026-09-01,INDPRO,Industrial Production Index (2017=100),106.70,index,FRED
+2026-10-01,CPI_YOY,US CPI Inflation (YoY),2.20,%,FRED
+2026-10-01,FED_FUNDS,Effective Federal Funds Rate,3.08,%,FRED
+2026-10-01,GDP_GROWTH,US Real GDP Growth (YoY),2.60,%,FRED
+2026-10-01,INDPRO,Industrial Production Index (2017=100),106.90,index,FRED
+2026-11-01,CPI_YOY,US CPI Inflation (YoY),2.20,%,FRED
+2026-11-01,FED_FUNDS,Effective Federal Funds Rate,3.08,%,FRED
+2026-11-01,GDP_GROWTH,US Real GDP Growth (YoY),2.60,%,FRED
+2026-11-01,INDPRO,Industrial Production Index (2017=100),107.10,index,FRED
+2026-12-01,CPI_YOY,US CPI Inflation (YoY),2.10,%,FRED
+2026-12-01,FED_FUNDS,Effective Federal Funds Rate,3.08,%,FRED
+2026-12-01,GDP_GROWTH,US Real GDP Growth (YoY),2.70,%,FRED
+2026-12-01,INDPRO,Industrial Production Index (2017=100),107.40,index,FRED

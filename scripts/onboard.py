@@ -17,6 +17,7 @@ EXECUTABLE_PATHS = [
     ".githooks/pre-commit",
     ".githooks/commit-msg",
     "scripts/verify.py",
+    "scripts/verify_app.py",
     "scripts/verify.sh",
     "scripts/onboard.py",
     "scripts/github/protect_main.py",
