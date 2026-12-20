@@ -1,4 +1,58 @@
 {
   "title": "Global Multi-Entity Search",
-  "subtitle": "Instant unified discovery across Companies, Anomalies & Risks, Saved Scenarios, and Strategic Reports."
+  "subtitle": "Instant unified discovery across Companies, Anomalies & Risks, Saved Scenarios, and Strategic Reports.",
+  "inputPlaceholder": "Search by company, ticker, anomaly, region, scenario, or report...",
+  "inputAriaLabel": "Global multi-entity search query",
+  "clearQuery": "Clear search query",
+  "suggestionsLabel": "Quick queries:",
+  "suggestions": {
+    "apex": "Apex",
+    "europe": "Europe",
+    "recession": "Recession",
+    "fred": "FRED"
+  },
+  "filters": {
+    "all": "All",
+    "companies": "Companies",
+    "anomalies": "Anomalies",
+    "scenarios": "Scenarios",
+    "reports": "Reports"
+  },
+  "status": {
+    "loading": "Searching across workspace entities...",
+    "browseSummary": "Showing curated records across all 4 entities ({count} total)",
+    "resultsSummary": "Found {count} matches for \"{query}\"",
+    "showingSubset": "Showing {shown} of {total}",
+    "error": "Unable to complete search request. Please try again."
+  },
+  "entityLabels": {
+    "companies": "Company",
+    "anomalies": "Anomaly",
+    "scenarios": "Scenario",
+    "reports": "Report"
+  },
+  "badges": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "moderate": "Moderate",
+    "elevated": "Elevated",
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "actions": {
+    "openTarget": "Open in {module}",
+    "resetFilters": "Reset search & filters"
+  },
+  "modules": {
+    "companies": "KPI Dashboard",
+    "anomalies": "Anomalies",
+    "scenarios": "Scenarios",
+    "reports": "Reports"
+  },
+  "empty": {
+    "title": "No matching records found",
+    "description": "Try broadening your search keywords or switching the entity type filter back to All."
+  }
 }
