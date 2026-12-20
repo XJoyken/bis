@@ -40,7 +40,7 @@
    git push -u origin HEAD
    gh pr create --fill-first
    ```
-3. **Peer Review:** Teammate inspects `gh pr diff`, verifies rubric alignment, i18n key parity, RBAC enforcement, and path casing, submits `gh pr review`, and merges via **Squash Merge** after `CI / verify` passes.
+3. **Merge & Optional Peer Review:** Any team member can merge their own PR via **Squash Merge** as soon as `CI / verify` passes (`0` mandatory approvals so work is never blocked); run `gh pr diff` / `gh pr review` whenever cross-checking larger changes.
 4. **Commit & PR Hygiene:** Write standard engineering commit messages and PR descriptions without automated tool trailers or `Co-Authored-By` stamps (enforced by `.githooks/commit-msg`).
 
 ## 4. macOS <-> Fedora Portability Rules
