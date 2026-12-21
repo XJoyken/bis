@@ -7,6 +7,7 @@
     "horizon": "Simulation Horizon",
     "horizonOption": "{months} months",
     "reset": "Reset Baseline",
+    "recalculate": "Recalculate",
     "saveOpen": "Save Scenario",
     "presets": {
       "label": "Quick Presets",
@@ -93,6 +94,8 @@
   },
   "states": {
     "loading": "Running initial scenario simulation...",
-    "error": "Unable to calculate scenario projection. Please try again."
+    "error": "Unable to calculate scenario projection. Please try again.",
+    "errorDetail": "Details: {detail}",
+    "retry": "Retry Simulation"
   }
 }

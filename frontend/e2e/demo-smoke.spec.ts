@@ -239,4 +239,61 @@ test.describe("StratOS Offline Exam Demo E2E Suite (DEMO-01..04)", () => {
 
     guards.assertClean();
   });
+
+  test("Gate 5: Login full-name visibility, header/mobile logout UX, and What-If reload stability", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page);
+
+    // 1. Login page quick demo cards show full names without ellipsis truncation in EN and RU
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/login");
+
+    for (const localeBtn of ["EN", "RU"] as const) {
+      await page.getByRole("button", { name: localeBtn, exact: true }).click();
+      for (const fullName of ["Elena Vance", "Timur Kassymov", "Daniel Kim"]) {
+        const nameEl = page.getByText(fullName, { exact: true });
+        await expect(nameEl).toBeVisible();
+        const truncated = await nameEl.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+        expect(truncated, `Demo name "${fullName}" was truncated in ${localeBtn}`).toBe(false);
+      }
+    }
+
+    // 2. Sign in and verify visible labeled Logout button in top header on desktop + mobile
+    await page.getByRole("button", { name: "EN", exact: true }).click();
+    await page.getByRole("button", { name: /Enter as Executive/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    const header = page.locator("header");
+    await expect(header.getByRole("button", { name: /Sign out/i })).toBeVisible();
+
+    // Direct navigation & hard reload on What-If Simulator must not show false error state
+    await page.goto("/scenarios");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Interactive What-If Scenario Simulator" })).toBeVisible();
+    await expect(page.getByText(/Unable to calculate scenario projection/i)).toHaveCount(0);
+    await expect(page.getByText("Projected Revenue").first()).toBeVisible();
+
+    // Apply Recession Stress preset and trigger explicit Recalculate button
+    await page.getByRole("button", { name: "Recession Stress" }).click();
+    await page.getByRole("button", { name: /Recalculate/i }).click();
+    await expect(page.getByText(/Elevated Risk|Critical Risk/i).first()).toBeVisible();
+    await expect(page.getByText(/Unable to calculate scenario projection/i)).toHaveCount(0);
+
+    // Verify narrow/mobile viewport keeps header Logout visible and mobile navigation drawer works
+    await page.setViewportSize({ width: 640, height: 720 });
+    await expect(header.getByRole("button", { name: /Sign out/i })).toBeVisible();
+    await header.getByRole("button", { name: /Open navigation menu/i }).click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("button", { name: /Close navigation menu/i }).click();
+
+    // Click top-right Logout button -> clears token and redirects to /login
+    await header.getByRole("button", { name: /Sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    const tokenAfterLogout = await page.evaluate(() => localStorage.getItem("stratos_access_token"));
+    expect(tokenAfterLogout).toBeNull();
+
+    guards.assertClean();
+  });
 });
