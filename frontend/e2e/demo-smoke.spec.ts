@@ -196,8 +196,9 @@ test.describe("StratOS Offline Exam Demo E2E Suite (DEMO-01..04)", () => {
     await quickLogin(page, "Analyst");
     await expect(page.getByRole("link", { name: "Admin Panel" })).toHaveCount(0);
 
+    const apiBase = `http://127.0.0.1:${process.env.E2E_API_PORT || 8000}`;
     const token = await page.evaluate(() => localStorage.getItem("stratos_access_token"));
-    const adminProbe = await request.get("http://127.0.0.1:8000/api/v1/admin/users", {
+    const adminProbe = await request.get(`${apiBase}/api/v1/admin/users`, {
       headers: { Authorization: `Bearer ${token ?? ""}` },
     });
     expect(adminProbe.status()).toBe(403);
@@ -293,6 +294,80 @@ test.describe("StratOS Offline Exam Demo E2E Suite (DEMO-01..04)", () => {
     await expect(page).toHaveURL(/\/login$/);
     const tokenAfterLogout = await page.evaluate(() => localStorage.getItem("stratos_access_token"));
     expect(tokenAfterLogout).toBeNull();
+
+    guards.assertClean();
+  });
+
+  test("Gate 6: Login theme toggle, dark-mode chart contrast, and full RU content localization", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page);
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "EN", exact: true }).click();
+
+    // 1. Toggle Dark Mode directly on /login and confirm persistence across reload and sign-in
+    const loginThemeBtn = page.getByRole("button", { name: /Toggle theme|Переключить тему/i });
+    await expect(loginThemeBtn).toBeVisible();
+    await loginThemeBtn.click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
+      .toBe(true);
+
+    await page.reload();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
+      .toBe(true);
+
+    await page.getByRole("button", { name: /Enter as Executive/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.locator("main").getByRole("heading", { name: "Executive KPI Dashboard" })).toBeVisible();
+
+    // Verify Recharts axis ticks in dark mode do NOT use illegible #666666 and Plan line is NOT #0f172a
+    const tickEl = page.locator(".recharts-cartesian-axis-tick-value").first();
+    await expect(tickEl).toBeVisible();
+    const tickFill = await tickEl.evaluate((el) => getComputedStyle(el).fill);
+    expect(tickFill).not.toBe("rgb(102, 102, 102)");
+
+    const planCurve = page.locator(".recharts-line-curve").first();
+    await expect(planCurve).toBeVisible();
+    const planStroke = await planCurve.evaluate((el) => getComputedStyle(el).stroke);
+    expect(planStroke).not.toBe("rgb(15, 23, 42)");
+
+    // Sign out back to /login and verify user can switch back to Light Mode on /login
+    await page.locator("header").getByRole("button", { name: /Sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
+      .toBe(true);
+    await page.getByRole("button", { name: /Toggle theme|Переключить тему/i }).click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
+      .toBe(false);
+
+    // 2. Switch to Russian and verify Anomalies & Risks + connected pages have full RU content
+    await page.getByRole("button", { name: "RU", exact: true }).click();
+    await page.getByRole("button", { name: /Войти как Руководитель/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    await page.getByRole("link", { name: "Аномалии и риски" }).click();
+    await expect(page).toHaveURL(/\/anomalies$/);
+    await expect(page.getByRole("heading", { name: "Детекция аномалий и управление рисками" })).toBeVisible();
+    await expect(page.getByText(/Европа/i).first()).toBeVisible();
+    await expect(page.getByText(/Периферийные устройства/i).first()).toBeVisible();
+    await expect(page.getByText(/COGS surged/i)).toHaveCount(0);
+    await expect(page.locator("main").getByText("North America", { exact: true })).toHaveCount(0);
+    await assertNoRawI18nKeys(page);
+
+    // Verify Global Search works with Russian query "Европа"
+    await page.goto("/search?q=%D0%95%D0%B2%D1%80%D0%BE%D0%BF%D0%B0");
+    await expect(page.getByRole("heading", { name: "Глобальный поиск по сущностям" })).toBeVisible();
+    await expect(page.locator("main").getByText(/Европ/i).first()).toBeVisible();
+    await assertNoRawI18nKeys(page);
+
+    // Restore EN locale for clean state
+    await page.getByRole("button", { name: "EN", exact: true }).click();
 
     guards.assertClean();
   });
