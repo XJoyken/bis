@@ -21,7 +21,7 @@ from app.db.base import Base
 
 
 def utcnow() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+    return datetime.now(UTC)
 
 
 class Role(Base):
@@ -48,7 +48,7 @@ class User(Base):
     department: Mapped[str] = mapped_column(String(100), default="Executive", nullable=False)
     preferred_locale: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     role: Mapped[Role] = relationship("Role", back_populates="users")
 
@@ -64,7 +64,7 @@ class Company(Base):
     headquarters: Mapped[str] = mapped_column(String(100), default="Global", nullable=False)
     is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     brand_color: Mapped[str] = mapped_column(String(16), default="#2563eb", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     financial_records: Mapped[list[FinancialRecord]] = relationship(
         "FinancialRecord", back_populates="company", cascade="all, delete-orphan"
@@ -97,7 +97,7 @@ class FinancialRecord(Base):
     operating_cash_flow: Mapped[float] = mapped_column(Float, nullable=False)
     sales_volume: Mapped[int] = mapped_column(Integer, nullable=False)
     market_share_pct: Mapped[float] = mapped_column(Float, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     company: Mapped[Company] = relationship("Company", back_populates="financial_records")
 
@@ -129,7 +129,9 @@ class AlertThreshold(Base):
     metric_key: Mapped[str] = mapped_column(String(64), nullable=False)
     warn_value: Mapped[float] = mapped_column(Float, nullable=False)
     critical_value: Mapped[float] = mapped_column(Float, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
 
 
 class Anomaly(Base):
@@ -158,8 +160,10 @@ class Anomaly(Base):
     title: Mapped[str] = mapped_column(String(180), nullable=False)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
     resolution_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    detected_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+    detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
 
 
 class ForecastRun(Base):
@@ -180,7 +184,7 @@ class ForecastRun(Base):
     r2_score: Mapped[float] = mapped_column(Float, nullable=False)
     feature_importances_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     predictions_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
 class Scenario(Base):
@@ -205,8 +209,10 @@ class Scenario(Base):
     baseline_totals_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     projected_totals_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     breakeven_risk_level: Mapped[str] = mapped_column(String(24), default="low", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
 
 
 class Report(Base):
@@ -224,8 +230,10 @@ class Report(Base):
     executive_summary: Mapped[str] = mapped_column(Text, nullable=False)
     content_markdown: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(24), default="published", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
 
 
 class AuditLog(Base):
@@ -237,4 +245,6 @@ class AuditLog(Base):
     entity_type: Mapped[str] = mapped_column(String(64), nullable=False)
     entity_id: Mapped[str] = mapped_column(String(64), default="", nullable=False)
     details_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False, index=True
+    )

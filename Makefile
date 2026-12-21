@@ -1,4 +1,4 @@
-.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs verify e2e protect-main
+.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs db-migrate seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs verify e2e protect-main
 
 onboard:
 	python3 scripts/onboard.py
@@ -25,6 +25,9 @@ db-status:
 
 db-logs:
 	python3 scripts/db_ctl.py logs
+
+db-migrate:
+	python3 scripts/db_ctl.py up && uv run --directory backend alembic upgrade head
 
 seed:
 	python3 scripts/db_ctl.py up && uv run --directory backend python -m app.db.seed

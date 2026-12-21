@@ -20,6 +20,7 @@ from starlette.types import Scope
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.db.migrations import upgrade_db_to_head
 from app.db.seed import seed_if_empty
 from app.db.session import SessionLocal, engine, ensure_database_exists, get_db, wait_for_db
 
@@ -109,6 +110,7 @@ def mount_frontend_spa(target_app: FastAPI, dist_dir: str | Path) -> bool:
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     ensure_database_exists(settings.database_url)
     wait_for_db(engine)
+    upgrade_db_to_head(engine)
     with SessionLocal() as db:
         seed_if_empty(db)
     yield
