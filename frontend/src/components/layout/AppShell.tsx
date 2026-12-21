@@ -19,7 +19,6 @@ import {
   X,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type RoleCode, useAuth } from "@/lib/auth-context";
@@ -108,8 +107,12 @@ export function AppShell() {
     logout();
   };
 
-  const roleBadgeVariant =
-    user?.role_code === "admin" ? "destructive" : user?.role_code === "analyst" ? "warning" : "default";
+  const roleSelectTone =
+    user?.role_code === "admin"
+      ? "border-destructive/35 bg-destructive/10 text-destructive dark:border-destructive/50 dark:bg-destructive/20 dark:text-red-300"
+      : user?.role_code === "analyst"
+        ? "border-amber-500/35 bg-amber-500/10 text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
+        : "border-primary/30 bg-primary/10 text-primary";
 
   const roleLabel = user ? t(`common.roles.${user.role_code}`) : "";
 
@@ -149,7 +152,7 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:sticky md:top-0 md:flex md:h-screen">
         <div className="flex h-16 items-center gap-2.5 border-b px-5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
             S
@@ -163,39 +166,6 @@ export function AppShell() {
         <nav aria-label={t("common.topbar.navigation")} className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
           {renderNavGroups()}
         </nav>
-
-        <div className="space-y-2.5 border-t p-3">
-          <div className="space-y-1 px-1">
-            <div className="break-words text-xs font-semibold leading-snug">{user?.full_name}</div>
-            {user && (
-              <div>
-                <Badge variant={roleBadgeVariant}>{roleLabel}</Badge>
-              </div>
-            )}
-            <div className="truncate text-[11px] text-muted-foreground">{user?.email}</div>
-          </div>
-          <div className="space-y-2">
-            <select
-              aria-label={t("common.topbar.switchRole")}
-              value={user?.role_code ?? "executive"}
-              onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
-              className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
-            >
-              <option value="executive">{t("common.roles.executive")}</option>
-              <option value="analyst">{t("common.roles.analyst")}</option>
-              <option value="admin">{t("common.roles.admin")}</option>
-            </select>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full justify-center gap-1.5 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-3.5 w-3.5 shrink-0" />
-              <span>{t("common.topbar.logout")}</span>
-            </Button>
-          </div>
-        </div>
       </aside>
 
       {mobileMenuOpen && (
@@ -236,39 +206,6 @@ export function AppShell() {
             <nav aria-label={t("common.topbar.navigation")} className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
               {renderNavGroups(() => setMobileMenuOpen(false))}
             </nav>
-
-            <div className="space-y-2.5 border-t p-3">
-              <div className="space-y-1 px-1">
-                <div className="break-words text-xs font-semibold leading-snug">{user?.full_name}</div>
-                {user && (
-                  <div>
-                    <Badge variant={roleBadgeVariant}>{roleLabel}</Badge>
-                  </div>
-                )}
-                <div className="truncate text-[11px] text-muted-foreground">{user?.email}</div>
-              </div>
-              <div className="space-y-2">
-                <select
-                  aria-label={t("common.topbar.switchRole")}
-                  value={user?.role_code ?? "executive"}
-                  onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
-                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
-                >
-                  <option value="executive">{t("common.roles.executive")}</option>
-                  <option value="analyst">{t("common.roles.analyst")}</option>
-                  <option value="admin">{t("common.roles.admin")}</option>
-                </select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-center gap-1.5 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t("common.topbar.logout")}</span>
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
       )}
@@ -304,7 +241,7 @@ export function AppShell() {
               </select>
             </div>
 
-            <form onSubmit={handleQuickSearch} className="hidden min-w-0 max-w-md flex-1 lg:flex">
+            <form onSubmit={handleQuickSearch} className="hidden min-w-0 max-w-xs flex-1 lg:flex xl:max-w-sm">
               <div className="relative w-full">
                 <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -320,12 +257,25 @@ export function AppShell() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {user && (
               <div
-                className="hidden items-center gap-2 rounded-md border bg-background px-2.5 py-1 xl:flex"
-                title={t("common.topbar.signedInAs", { name: user.full_name, role: roleLabel })}
-                aria-label={t("common.topbar.signedInAs", { name: user.full_name, role: roleLabel })}
+                className="flex items-center gap-2 rounded-md border bg-background px-2 py-1"
+                title={`${t("common.topbar.signedInAs", { name: user.full_name, role: roleLabel })} · ${user.email}`}
               >
-                <span className="max-w-[125px] truncate text-xs font-medium">{user.full_name}</span>
-                <Badge variant={roleBadgeVariant}>{roleLabel}</Badge>
+                <span className="hidden max-w-[115px] truncate text-xs font-semibold xl:inline">
+                  {user.full_name}
+                </span>
+                <select
+                  aria-label={t("common.topbar.switchRole")}
+                  value={user.role_code}
+                  onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
+                  className={cn(
+                    "h-7 rounded border px-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring",
+                    roleSelectTone
+                  )}
+                >
+                  <option value="executive">{t("common.roles.executive")}</option>
+                  <option value="analyst">{t("common.roles.analyst")}</option>
+                  <option value="admin">{t("common.roles.admin")}</option>
+                </select>
               </div>
             )}
 
