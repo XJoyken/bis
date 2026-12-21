@@ -1,4 +1,4 @@
-.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs seed seed-reset dev-backend dev-frontend dev verify e2e protect-main
+.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs verify e2e protect-main
 
 onboard:
 	python3 scripts/onboard.py
@@ -45,6 +45,18 @@ dev:
 	  BACK_PID=$$!; \
 	  trap 'kill $$BACK_PID 2>/dev/null || true' INT TERM EXIT; \
 	  npm --prefix frontend run dev)
+
+host-up:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+host-local:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build db app
+
+host-down:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml down
+
+host-logs:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f --tail=100
 
 verify:
 	python3 scripts/verify.py
