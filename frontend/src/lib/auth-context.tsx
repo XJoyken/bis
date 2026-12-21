@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiRequest, getStoredToken, setStoredToken } from "./api";
+import { ApiError, apiRequest, getStoredToken, setStoredToken } from "./api";
 import { type Locale, useI18n } from "./i18n";
 
 export type RoleCode = "executive" | "analyst" | "admin";
@@ -53,7 +53,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(false);
       return;
     }
-    apiRequest<UserProfile>("/auth/me")
+    const controller = new AbortController();
+    apiRequest<UserProfile>("/auth/me", { signal: controller.signal })
       .then((profile) => {
         setUser(profile);
         const savedLocal = localStorage.getItem("stratos_locale");
@@ -61,11 +62,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setLocale(profile.preferred_locale);
         }
       })
-      .catch(() => {
-        setStoredToken(null);
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          setStoredToken(null);
+        }
         setUser(null);
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
+    return () => controller.abort();
   }, [setLocale]);
 
   const syncActiveLocaleToProfile = useCallback(
