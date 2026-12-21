@@ -484,7 +484,7 @@ const ER_HTML = `<!doctype html>
   </div>
 
   <div class="legend">
-    <span>StratOS Relational Schema — 11 Entities (SQLAlchemy 2.0 • SQLite PRAGMA foreign_keys=ON • PostgreSQL-Ready)</span>
+    <span>StratOS Relational Schema — 11 Entities (SQLAlchemy 2.0 • PostgreSQL 16 (psycopg3) • Native Foreign Keys • 100% Offline Docker)</span>
     <div class="legend-items">
       <span><span class="dot" style="background:#1e3a8a"></span>Core Financial &amp; Macro (3)</span>
       <span><span class="dot" style="background:#5b21b6"></span>ML, Risks, Scenarios &amp; Reports (4)</span>

@@ -1,39 +1,64 @@
-"""Shared pytest fixtures providing an isolated seeded SQLite test database and FastAPI client."""
+"""Shared pytest fixtures providing an isolated seeded PostgreSQL test database and FastAPI client."""
 
 from __future__ import annotations
 
+import os
 from collections.abc import Generator
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session, sessionmaker
 
+from app import main as app_main
+from app.core.config import settings
 from app.db.base import Base
 from app.db.seed import reset_and_seed_db
-from app.db.session import create_db_engine, get_db
+from app.db.session import create_db_engine, ensure_database_exists, get_db, wait_for_db
 from app.main import app
 
 
-@pytest.fixture(scope="session")
-def test_db_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    return tmp_path_factory.mktemp("stratos_db") / "test_stratos.db"
+def _resolve_test_database_url() -> str:
+    explicit = os.getenv("TEST_DATABASE_URL", "").strip() or settings.test_database_url.strip()
+    if explicit:
+        return explicit
+    base_url = make_url(settings.database_url)
+    db_name = base_url.database or "stratos"
+    test_db_name = db_name if db_name.endswith("_test") else f"{db_name}_test"
+    return base_url.set(database=test_db_name).render_as_string(hide_password=False)
 
 
 @pytest.fixture(scope="session")
-def test_engine(test_db_path: Path):
-    eng = create_db_engine(f"sqlite:///{test_db_path.as_posix()}")
+def test_engine() -> Generator[Engine, None, None]:
+    test_url = _resolve_test_database_url()
+    ensure_database_exists(test_url)
+    eng = create_db_engine(test_url)
+    wait_for_db(eng)
+    Base.metadata.drop_all(bind=eng)
     Base.metadata.create_all(bind=eng)
-    TestSession = sessionmaker(bind=eng, autocommit=False, autoflush=False, class_=Session)
-    with TestSession() as db:
+    test_session_factory = sessionmaker(bind=eng, autocommit=False, autoflush=False, class_=Session)
+    with test_session_factory() as db:
         reset_and_seed_db(db, drop_tables=True)
-    return eng
+
+    orig_url = settings.database_url
+    orig_engine = app_main.engine
+    orig_session_local = app_main.SessionLocal
+    settings.database_url = test_url
+    app_main.engine = eng
+    app_main.SessionLocal = test_session_factory
+    try:
+        yield eng
+    finally:
+        settings.database_url = orig_url
+        app_main.engine = orig_engine
+        app_main.SessionLocal = orig_session_local
+        eng.dispose()
 
 
 @pytest.fixture()
-def db_session(test_engine) -> Generator[Session, None, None]:
-    TestSession = sessionmaker(bind=test_engine, autocommit=False, autoflush=False, class_=Session)
-    db = TestSession()
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
+    test_session_factory = sessionmaker(bind=test_engine, autocommit=False, autoflush=False, class_=Session)
+    db = test_session_factory()
     try:
         yield db
     finally:

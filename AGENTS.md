@@ -14,12 +14,12 @@ Keep this file **<= 120 lines**. Load detailed docs and skills strictly on deman
 - Skills Registry: `.agents/skills/<skill-name>/SKILL.md` (`/<skill>` in Antigravity, `$<skill>` in Codex)
 - Verification & Onboarding: `python3 scripts/verify.py` (`make verify`) and `python3 scripts/onboard.py`
 
-## 2. StratOS Tech Stack & Local Commands (No Docker Required)
+## 2. StratOS Tech Stack & Local Commands
 
-- **Backend (`backend/`):** Python 3.12 via `uv`, FastAPI, SQLAlchemy 2.0, SQLite (`backend/data/stratos.db`, `PRAGMA foreign_keys=ON`), `pandas`, `numpy`, `scikit-learn` (no `xgboost`/`libomp`), `ruff`, `pytest`.
+- **Backend (`backend/`):** Python 3.12 via `uv`, FastAPI, SQLAlchemy 2.0, PostgreSQL 16 (`postgresql+psycopg`, containerized via portable `docker-compose.yml` for OrbStack CLI on macOS & Docker Engine/Podman on Fedora Linux; `stratos` / `stratos_test` DBs), `pandas`, `numpy`, `scikit-learn` (no `xgboost`/`libomp`), `ruff`, `pytest`.
 - **Frontend (`frontend/`):** React 19 + TypeScript + Vite (`npm`), Tailwind CSS, Lucide, Recharts, TanStack Query, React Router.
 - **Modular Locales:** `frontend/locales/en/*.json` & `frontend/locales/ru/*.json` (10 isolated namespaces verified by `check-i18n-parity.py`).
-- **Commands:** `make install` | `make seed-reset` | `make dev` (API `:8000`, Web `:5173`) | `python3 scripts/verify.py` (runs workspace checks + `scripts/verify_app.py`).
+- **Commands:** `make install` | `make db-up` | `make seed-reset` | `make dev` (API `:8000`, Web `:5173`) | `make db-down` | `python3 scripts/verify.py` (runs workspace checks + `scripts/verify_app.py`).
 
 ## 3. Non-Negotiable Exam & Engineering Invariants
 

@@ -277,7 +277,7 @@ def _try_external_llm(
     )
     user_prompt = (
         f"Company: {company_name}\n"
-        f"Live SQLite Financial Snapshot: {json.dumps(snapshot.model_dump())}\n"
+        f"Live PostgreSQL Financial Snapshot: {json.dumps(snapshot.model_dump())}\n"
         f"Executive Question: {question or 'Generate a comprehensive executive decision brief.'}\n"
         f"{lang_instruction}\n"
         "Return strict JSON with keys: executive_summary (string), "

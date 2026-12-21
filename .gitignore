@@ -47,6 +47,7 @@ __pycache__/
 *.sqlite-*
 *.db
 *.db-*
+backend/data/*.db
 
 # Test & Browser Verification Outputs
 coverage/

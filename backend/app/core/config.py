@@ -2,12 +2,7 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-BACKEND_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DB_PATH = BACKEND_ROOT / "data" / "stratos.db"
 
 
 class Settings(BaseSettings):
@@ -15,7 +10,8 @@ class Settings(BaseSettings):
 
     app_name: str = "StratOS ESS/DSS"
     api_v1_prefix: str = "/api/v1"
-    database_url: str = f"sqlite:///{DEFAULT_DB_PATH.as_posix()}"
+    database_url: str = "postgresql+psycopg://stratos:stratos@127.0.0.1:5432/stratos"
+    test_database_url: str = ""
 
     jwt_secret: str = "stratos-local-dev-jwt-secret-change-in-prod-2026"
     jwt_algorithm: str = "HS256"

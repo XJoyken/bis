@@ -268,7 +268,7 @@ def build_deck() -> None:
         1.05,
         "Course: Basics of Information Systems  (School of Information Technologies and Engineering)\n"
         "Instructor: Smaiyl Assel Maralbaikyzy  •  Academic Year: Fall 2026–2027 (Bachelor's)\n"
-        "Stack: FastAPI + SQLAlchemy 2.0 + SQLite + scikit-learn  |  React 19 + TypeScript + Recharts",
+        "Stack: FastAPI + SQLAlchemy 2.0 + PostgreSQL 16 + scikit-learn  |  React 19 + TypeScript + Recharts",
         size=11.5,
         color=RGBColor(0xE2, 0xE8, 0xF0),
     )
@@ -278,7 +278,7 @@ def build_deck() -> None:
         ("11", "Working Functionalities", "Auth/RBAC, KPI Drill-Down, Competitors, FRED Macro, Anomalies, ML Forecast, What-If, Advisor, Reports/CSV, Search, Admin"),
         ("11", "Normalized DB Entities", "SQLAlchemy 2.0 relational schema with strict PK/FK enforcement & 2,592 multi-company rows (2021–2026)"),
         ("703", "Bilingual Keys (EN / RU)", "10 modular locale namespaces with 100% CI-enforced key parity and zero hardcoded UI strings"),
-        ("100%", "Offline Defense Ready", "Bundled FRED macro CSV, deterministic SQLite seed (<1.5s), and automatic offline Decision Advisor"),
+        ("100%", "Offline Defense Ready", "Containerized PostgreSQL 16, bundled FRED macro CSV, deterministic seed (<1s), and offline Advisor"),
     ]
     for i, (num, label, desc) in enumerate(hero_metrics):
         y = 0.82 + i * 1.54
@@ -469,7 +469,7 @@ def build_deck() -> None:
         ("Executive KPI & Plan-vs-Actual Drill-Down", "Yes", "Yes", "Yes", "Yes (Multi-Level)"),
         ("Built-in scikit-learn ML Forecast + MAPE / R²", "Limited (External)", "Paid Add-on", "Partial", "Yes (Native Local)"),
         ("What-If + Anomaly Triage + Decision Advisor", "No (Separate Tools)", "Partial (Cloud Only)", "Planning Only", "Yes (Unified Suite)"),
-        ("100% Offline Local Execution (No Cloud Lock-in)", "Desktop Only", "Partial", "No (SaaS Only)", "Yes (SQLite + FRED)"),
+        ("100% Offline Local Execution (No Cloud Lock-in)", "Desktop Only", "Partial", "No (SaaS Only)", "Yes (Postgres 16 + FRED)"),
         ("Bilingual UI (EN + RU) with CI Key Parity", "Yes", "Yes", "Limited", "Yes (703 Keys, CI)"),
         ("Deployment Footprint & Seat Cost", "High License Cost", "Per-Seat Cloud Fee", "Enterprise Contract", "Self-Hosted / $0"),
     ]
@@ -556,7 +556,7 @@ def build_deck() -> None:
             EMERALD_SOFT,
             [
                 ("All-in-One ESS/DSS:", "Combines KPI drill-down, FRED macro overlay, ML forecasting, anomaly triage, What-If, and advisor."),
-                ("100% Offline Determinism:", "Local SQLite, bundled FRED CSV, pure scikit-learn wheels, and deterministic offline Decision Advisor."),
+                ("100% Offline Determinism:", "Local PostgreSQL 16 ACID container, bundled FRED CSV, pure scikit-learn ML, and deterministic offline Advisor."),
                 ("Verified Engineering Rigor:", "Server-enforced 403 RBAC, 703-key EN/RU parity, 53 pytest tests, and automated Playwright E2E."),
             ],
             0.55,
@@ -567,8 +567,8 @@ def build_deck() -> None:
             AMBER,
             AMBER_SOFT,
             [
-                ("Single-Node Default DB:", "SQLite is ideal for SME scale and offline exams, not multi-terabyte enterprise data warehouses."),
-                ("Structured Offline Prose:", "Without an external LLM_API_KEY, the offline advisor uses deterministic analytical templates rather than free-form chat."),
+                ("Single-Node OLTP DB:", "Local PostgreSQL 16 suits mid-market and demo workloads, not petabyte cloud OLAP warehouses (Snowflake/BigQuery)."),
+                ("Structured Offline Heuristics:", "Without an external LLM_API_KEY, the offline advisor uses structured analytical heuristics rather than free-form prose."),
                 ("Manual CSV Ingestion:", "Relies on analyst CSV uploads rather than live ERP connectors (SAP/NetSuite) in MVP."),
             ],
             6.83,
@@ -580,7 +580,7 @@ def build_deck() -> None:
             BLUE_SOFT,
             [
                 ("Mid-Market Demand:", "Growing demand from CFOs for lightweight, self-hosted decision intelligence without high per-seat cloud fees."),
-                ("Seamless Scale Path:", "Drop-in PostgreSQL upgrade via SQLAlchemy DATABASE_URL and pluggable LLM endpoints via LLM_BASE_URL."),
+                ("Horizontal Scale & SSO:", "Scale via PostgreSQL read replicas / TimescaleDB hypertables, enterprise SSO, and pluggable LLM_BASE_URL."),
                 ("Regional Localization:", "Modular namespace i18n architecture allows adding Kazakh (kk) or additional languages in hours."),
             ],
             0.55,
@@ -609,8 +609,8 @@ def build_deck() -> None:
 
     set_notes(
         s5,
-        "Slide 5 (PRES-05): Walk through each SWOT quadrant candidly—highlight offline determinism and RBAC rigor "
-        "as core strengths, acknowledge single-node SQLite honestly as an MVP boundary, and point to PostgreSQL + kk locale expansion.",
+        "Slide 5 (PRES-05): Walk through each SWOT quadrant candidly—highlight local PostgreSQL 16 ACID persistence, offline determinism, and RBAC rigor "
+        "as core strengths, acknowledge single-node OLTP PostgreSQL vs petabyte cloud OLAP warehouses honestly, and point to read replicas/TimescaleDB, SSO, and kk locale expansion.",
     )
 
     # ------------------------------------------------------------------
@@ -643,7 +643,7 @@ def build_deck() -> None:
         s7,
         "PRES-07",
         "Entity-Relationship Diagram (11 Entities with PK & FK)",
-        "Normalized SQLAlchemy 2.0 schema enforced via SQLite PRAGMA foreign_keys=ON (synchronized with ER_DIAGRAM.md).",
+        "Normalized SQLAlchemy 2.0 schema on PostgreSQL 16 (psycopg3) with native foreign keys (synchronized with ER_DIAGRAM.md).",
         7,
     )
     er_img = ASSETS_DIR / "er_diagram.png"

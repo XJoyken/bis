@@ -1,6 +1,7 @@
 # Entity-Relationship Diagram (`PRES-07`) — StratOS
 
 - **Document Status:** `ACTIVE`
+- **Database Engine:** PostgreSQL 16 (`postgres:16-alpine`, `psycopg[binary]`, SQLAlchemy 2.0) with native foreign key constraints (`SERIAL` PKs, `ON DELETE CASCADE` / `RESTRICT` / `SET NULL`).
 - **Exam Invariant:** **11 normalized entities** (exceeds minimum 5) with explicit **`PK`**, **`FK`**, and **`UK`** annotations, 100% synchronized with `backend/app/models/entities.py`.
 
 ## Mermaid ER Diagram
@@ -191,3 +192,9 @@ erDiagram
 | 9 | `scenarios` | `id` | `company_id -> companies.id`, `created_by_id -> users.id` | **Yes** | Read/Delete |
 | 10 | `reports` | `id` | `company_id -> companies.id`, `scenario_id -> scenarios.id`, `author_id -> users.id` | **Yes** | Read/Delete |
 | 11 | `audit_logs` | `id` | `actor_id -> users.id` | No | Read + Reset |
+
+## PostgreSQL 16 Storage & Integrity Notes
+
+- **Native Foreign Key Constraints:** All 11 tables use PostgreSQL `SERIAL` primary keys and database-enforced foreign keys (`ON DELETE CASCADE`, `ON DELETE RESTRICT`, and `ON DELETE SET NULL` matching `backend/app/models/entities.py`).
+- **Unicode & Cyrillic Search:** Initialized with `--locale-provider=icu` (`UTF-8`) so bilingual `en`/`ru` `ILIKE` queries across `companies`, `anomalies`, `scenarios`, and `reports` behave consistently across macOS and Linux.
+- **Deterministic Reset:** Admin 1-click DB reset and `make seed-reset` clear all tables cleanly via `TRUNCATE ... RESTART IDENTITY CASCADE` before re-seeding the 2021–2026 financial records and bundled FRED macro series.

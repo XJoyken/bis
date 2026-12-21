@@ -6,7 +6,8 @@
 
 - **Current Phase:** `M5 — Defense Ready (All 11 Features Verified Offline)`
 - **Project Topic (`PRES-01`):** `StratOS — Executive & Decision Support System (ESS/DSS)`
-- **Tech Stack (`ADR-002`):** `FastAPI + SQLAlchemy 2.0 + SQLite + scikit-learn (uv) | React 19 + TS + Vite + Tailwind + Recharts (npm)`
+- **Tech Stack (`ADR-002`, `ADR-005`):** `FastAPI + SQLAlchemy 2.0 + PostgreSQL 16 (psycopg3, Docker/OrbStack) + scikit-learn (uv) | React 19 + TS + Vite + Tailwind + Recharts (npm)`
+- **Rollback Baseline:** Tag `v1.0-sqlite-stable` (immutable pre-PostgreSQL SQLite fallback)
 - **Supported Locales (`DEMO-02`):** `en, ru` (`frontend/locales/{en,ru}/*.json`, 10 namespaces, **703 keys in 100% parity**)
 - **Verified Rubric Score:** `40 / 40 pts` (`Presentation: 15/15`, `Live Demo: 25/25`)
 
@@ -21,6 +22,6 @@
 
 ## Exam Day Commands
 
-1. Reset deterministic demo data: `make seed-reset`
+1. Boot PostgreSQL 16 & reset deterministic demo data: `make db-up && make seed-reset`
 2. Verify all gates offline: `python3 scripts/verify.py && make e2e`
 3. Launch local demo (`:8000` + `:5173`): `make dev`

@@ -20,6 +20,7 @@ EXECUTABLE_PATHS = [
     "scripts/verify_app.py",
     "scripts/verify.sh",
     "scripts/onboard.py",
+    "scripts/db_ctl.py",
     "scripts/github/protect_main.py",
     "scripts/hooks/agy_pre_tool_guard.py",
     "scripts/checks/check-secrets.py",
@@ -88,6 +89,43 @@ def check_playwright_cache(is_fedora: bool) -> None:
             )
 
 
+def check_container_runtime(is_fedora: bool) -> None:
+    docker_bin = shutil.which("docker")
+    podman_bin = shutil.which("podman")
+    orb_bin = shutil.which("orb")
+
+    if docker_bin:
+        check_tool("docker", required=False)
+    if podman_bin:
+        check_tool("podman", required=False)
+    if platform.system() == "Darwin" and orb_bin:
+        print(f"[OK] {'orb':<8} -> {orb_bin} (OrbStack CLI detected)")
+
+    if not docker_bin and not podman_bin:
+        print("[WARN] container -> neither 'docker' nor 'podman' found in PATH (needed for PostgreSQL 16).")
+        if platform.system() == "Darwin":
+            print("       macOS hint: brew install --cask orbstack && orb start")
+        elif is_fedora:
+            print("       Fedora hint: sudo dnf install -y docker-cli docker-compose (or podman podman-compose)")
+            print("                    sudo systemctl enable --now docker")
+        else:
+            print("       Linux hint: install Docker Engine or Podman with Compose support.")
+        return
+
+    runtime = "docker" if docker_bin else "podman"
+    info = subprocess.run([runtime, "info"], capture_output=True, text=True)
+    if info.returncode == 0:
+        print(f"[OK] Container runtime ({runtime}) is active for PostgreSQL 16 (make db-up).")
+    else:
+        print(f"[INFO] Container runtime ({runtime}) is installed but not currently running.")
+        if platform.system() == "Darwin":
+            print("       macOS hint: orb start   (or run 'make db-up' to auto-start OrbStack)")
+        elif is_fedora:
+            print("       Fedora hint: sudo systemctl start docker   (or use 'podman compose up -d db')")
+        else:
+            print("       Start your container daemon, then run: make db-up")
+
+
 def check_gh_auth() -> None:
     if not shutil.which("gh"):
         return
@@ -111,6 +149,7 @@ def main() -> int:
     check_tool("rg", required=False)
     check_tool("gh", required=False)
 
+    check_container_runtime(is_fedora)
     check_gh_auth()
     check_playwright_cache(is_fedora)
 

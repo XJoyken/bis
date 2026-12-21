@@ -6,8 +6,19 @@
    ```bash
    python3 scripts/onboard.py
    ```
-2. Authenticate GitHub CLI (`gh auth login`) for creating and reviewing pull requests from the terminal.
-3. **Headless Browser Dependencies (E2E Verification):**
+2. **PostgreSQL 16 Container Runtime (`docker compose`):**
+   - **macOS:** Install and start OrbStack CLI (`brew install orbstack && orb start`) or Docker CLI.
+   - **Fedora Linux:** Install Docker Engine (`sudo dnf install -y docker-cli docker-compose-plugin && sudo systemctl enable --now docker`) or Podman (`sudo dnf install -y podman podman-compose`).
+   - Install dependencies, boot PostgreSQL 16, seed demo data, and launch local servers:
+     ```bash
+     make install
+     make db-up
+     make seed-reset
+     make dev
+     ```
+   - Stop the database container when finished with `make db-down`.
+3. Authenticate GitHub CLI (`gh auth login`) for creating and reviewing pull requests from the terminal.
+4. **Headless Browser Dependencies (E2E Verification):**
    - **macOS:** `npx playwright install chromium`
    - **Fedora Linux:**
      ```bash
@@ -46,4 +57,5 @@
 ## 4. macOS <-> Fedora Portability Rules
 
 - **Case Sensitivity:** macOS APFS is case-insensitive by default; Fedora (`ext4`/`btrfs`) and Linux CI are case-sensitive. `check-fs-portability.py` blocks mismatched casing automatically.
+- **Container Storage & SELinux:** `docker-compose.yml` uses a named volume (`stratos_pgdata`) bound to `127.0.0.1:5432` rather than a host bind mount so PostgreSQL 16 runs identically on macOS OrbStack and SELinux-enforcing Fedora Linux.
 - **Line Endings & Scripts:** `.gitattributes` enforces `LF`. Write shell scripts in strict POSIX `sh` or Python 3 stdlib.
