@@ -72,6 +72,7 @@ export function AdvisorPage() {
 
   const handleGenerateBrief = () => {
     setQaResponse(null);
+    askMutation.reset();
     void briefQuery.refetch();
   };
 
@@ -207,7 +208,8 @@ export function AdvisorPage() {
         </CardContent>
       </Card>
 
-      {briefQuery.isLoading && !activeResponse ? (
+      {(selectedCompanyId === null || briefQuery.isPending || briefQuery.isFetching) &&
+      !activeResponse ? (
         <Card>
           <CardContent className="flex h-44 items-center justify-center text-sm text-muted-foreground">
             {t("advisor.states.loading")}

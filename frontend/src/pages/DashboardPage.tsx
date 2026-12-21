@@ -57,6 +57,7 @@ export function DashboardPage() {
   const brandColor = selectedCompany?.brand_color ?? "#2563eb";
 
   const handleRefresh = () => {
+    if (selectedCompanyId === null) return;
     void summaryQuery.refetch();
     void drilldownQuery.refetch();
   };
@@ -102,14 +103,22 @@ export function DashboardPage() {
             </select>
           </label>
 
-          <Button type="button" variant="outline" size="sm" onClick={handleRefresh}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={selectedCompanyId === null}
+          >
             <RefreshCw className="h-3.5 w-3.5" />
             {t("dashboard.controls.refresh")}
           </Button>
         </div>
       </div>
 
-      {summaryQuery.isLoading ? (
+      {selectedCompanyId === null ||
+      summaryQuery.isPending ||
+      (!summaryQuery.data && summaryQuery.isFetching) ? (
         <Card>
           <CardContent className="flex h-40 items-center justify-center text-sm text-muted-foreground">
             {t("dashboard.states.loading")}
@@ -134,7 +143,7 @@ export function DashboardPage() {
 
           <DrilldownExplorer
             data={drilldownQuery.data}
-            isLoading={drilldownQuery.isLoading}
+            isLoading={selectedCompanyId === null || drilldownQuery.isPending}
             state={drilldown}
             brandColor={brandColor}
             onChange={setDrilldown}

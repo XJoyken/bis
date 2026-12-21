@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus, RotateCcw, ShieldAlert, Sliders, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  BookmarkPlus,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  ShieldAlert,
+  Sliders,
+  Trash2,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,7 +70,7 @@ export function ScenariosPage() {
         }),
       }),
     enabled: selectedCompanyId !== null,
-    placeholderData: (prev) => prev,
+    placeholderData: (prev) => (prev?.company_id === selectedCompanyId ? prev : undefined),
   });
 
   const savedQuery = useQuery<ScenarioResponse[]>({
@@ -121,6 +130,27 @@ export function ScenariosPage() {
     setLevers((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleRecalculate = () => {
+    if (selectedCompanyId === null) return;
+    const leversChanged =
+      debouncedLevers.horizon_months !== levers.horizon_months ||
+      debouncedLevers.price_change_pct !== levers.price_change_pct ||
+      debouncedLevers.marketing_change_pct !== levers.marketing_change_pct ||
+      debouncedLevers.cost_efficiency_pct !== levers.cost_efficiency_pct ||
+      debouncedLevers.rate_shock_bps !== levers.rate_shock_bps ||
+      debouncedLevers.inflation_shock_pct !== levers.inflation_shock_pct ||
+      debouncedLevers.competitor_aggression_pct !== levers.competitor_aggression_pct;
+
+    setDebouncedLevers(levers);
+    if (leversChanged) {
+      void queryClient.invalidateQueries({
+        queryKey: ["scenario-simulate", selectedCompanyId, levers],
+      });
+    } else {
+      void simQuery.refetch();
+    }
+  };
+
   const handleLoadSaved = (sc: ScenarioResponse) => {
     setLevers({
       horizon_months: sc.horizon_months,
@@ -155,7 +185,11 @@ export function ScenariosPage() {
   );
 
   const brandColor = selectedCompany?.brand_color ?? "#2563eb";
-  const sim = simQuery.data;
+  const sim = simQuery.data?.company_id === selectedCompanyId ? simQuery.data : undefined;
+  const isSimLoading =
+    selectedCompanyId === null || (!sim && (simQuery.isPending || simQuery.isFetching));
+  const simErrorDetail =
+    simQuery.error instanceof ApiError && simQuery.error.detail ? simQuery.error.detail : null;
 
   return (
     <div className="space-y-6">
@@ -181,6 +215,16 @@ export function ScenariosPage() {
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {t("scenarios.controls.reset")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRecalculate}
+            disabled={selectedCompanyId === null || simQuery.isFetching}
+          >
+            <Play className="h-3.5 w-3.5" />
+            {t("scenarios.controls.recalculate")}
           </Button>
           <Button type="button" size="sm" onClick={() => setSaveOpen((prev) => !prev)}>
             <BookmarkPlus className="h-3.5 w-3.5" />
@@ -328,16 +372,34 @@ export function ScenariosPage() {
         </Card>
 
         <div className="space-y-6 xl:col-span-7">
-          {!sim && simQuery.isLoading ? (
+          {isSimLoading ? (
             <Card>
               <CardContent className="flex h-48 items-center justify-center text-sm text-muted-foreground">
                 {t("scenarios.states.loading")}
               </CardContent>
             </Card>
-          ) : !sim ? (
-            <Card>
-              <CardContent className="flex h-48 items-center justify-center text-sm text-destructive">
-                {t("scenarios.states.error")}
+          ) : simQuery.isError || !sim ? (
+            <Card className="border-destructive/40">
+              <CardContent className="flex min-h-48 flex-col items-center justify-center gap-3 py-6 text-center">
+                <div className="flex items-center gap-2 text-sm font-medium text-destructive">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{t("scenarios.states.error")}</span>
+                </div>
+                {simErrorDetail && (
+                  <p className="max-w-md text-xs text-muted-foreground">
+                    {t("scenarios.states.errorDetail", { detail: simErrorDetail })}
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void simQuery.refetch()}
+                  disabled={simQuery.isFetching}
+                >
+                  <RefreshCw className={cn("h-3.5 w-3.5", simQuery.isFetching && "animate-spin")} />
+                  {t("scenarios.states.retry")}
+                </Button>
               </CardContent>
             </Card>
           ) : (
