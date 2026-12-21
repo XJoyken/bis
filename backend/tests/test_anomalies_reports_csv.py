@@ -189,10 +189,45 @@ def test_reports_crud_autogenerate_export_and_rbac(client: TestClient, db_sessio
     exec_headers = auth_headers(client, "executive")
     analyst_headers = auth_headers(client, "analyst")
 
-    # Executive can list and read reports, but cannot create/update/delete
+    # Executive sees only published reports (zero draft/archived), and cannot create/update/delete
     list_res = client.get(f"/api/v1/reports?company_id={apex.id}", headers=exec_headers)
     assert list_res.status_code == 200
-    assert len(list_res.json()) >= 3
+    exec_reports = list_res.json()
+    assert len(exec_reports) >= 2
+    assert all(r["status"] == "published" for r in exec_reports)
+
+    analyst_list_res = client.get(f"/api/v1/reports?company_id={apex.id}", headers=analyst_headers)
+    assert analyst_list_res.status_code == 200
+    analyst_reports = analyst_list_res.json()
+    assert len(analyst_reports) >= 3
+    seeded_draft = next(r for r in analyst_reports if r["status"] == "draft")
+
+    draft_get_res = client.get(f"/api/v1/reports/{seeded_draft['id']}", headers=exec_headers)
+    assert draft_get_res.status_code == 403
+    assert (
+        draft_get_res.json()["detail"]
+        == "Draft and archived reports are restricted to analysts and administrators."
+    )
+
+    draft_export_md = client.get(
+        f"/api/v1/reports/{seeded_draft['id']}/export?format=md",
+        headers=exec_headers,
+    )
+    assert draft_export_md.status_code == 403
+    assert (
+        draft_export_md.json()["detail"]
+        == "Draft and archived reports are restricted to analysts and administrators."
+    )
+
+    draft_export_html = client.get(
+        f"/api/v1/reports/{seeded_draft['id']}/export?format=html",
+        headers=exec_headers,
+    )
+    assert draft_export_html.status_code == 403
+    assert (
+        draft_export_html.json()["detail"]
+        == "Draft and archived reports are restricted to analysts and administrators."
+    )
 
     exec_create = client.post(
         "/api/v1/reports",
@@ -219,6 +254,13 @@ def test_reports_crud_autogenerate_export_and_rbac(client: TestClient, db_sessio
     assert created["scenario_id"] == scenario.id
     assert "Executive KPI Summary" in created["content_markdown"]
     assert scenario.name in created["content_markdown"]
+
+    # Executive cannot read or export the newly created draft until it is published
+    assert client.get(f"/api/v1/reports/{report_id}", headers=exec_headers).status_code == 403
+    assert (
+        client.get(f"/api/v1/reports/{report_id}/export?format=md", headers=exec_headers).status_code
+        == 403
+    )
 
     # Analyst updates report with potential XSS payload to verify HTML escaping on export
     upd_res = client.put(
@@ -256,6 +298,73 @@ def test_reports_crud_autogenerate_export_and_rbac(client: TestClient, db_sessio
     del_res = client.delete(f"/api/v1/reports/{report_id}", headers=analyst_headers)
     assert del_res.status_code == 204
     assert client.get(f"/api/v1/reports/{report_id}", headers=analyst_headers).status_code == 404
+
+
+def test_report_delete_enforces_author_or_admin_ownership(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    apex = _get_company(db_session, "apex-dynamics")
+    analyst1_headers = auth_headers(client, "analyst")
+    admin_headers = auth_headers(client, "admin")
+
+    # Analyst 1 creates a report
+    create_res = client.post(
+        "/api/v1/reports",
+        json={
+            "company_id": apex.id,
+            "title": "Analyst 1 Ownership Memo",
+            "executive_summary": "Ownership enforcement test summary.",
+            "content_markdown": "# Ownership Check\n\n- Author-only delete test.\n",
+            "status": "draft",
+            "auto_generate": False,
+        },
+        headers=analyst1_headers,
+    )
+    assert create_res.status_code == 201, create_res.text
+    report_id = create_res.json()["id"]
+
+    # Admin creates a temporary Analyst 2 user
+    user_res = client.post(
+        "/api/v1/admin/users",
+        json={
+            "email": "analyst2.ownership@stratos.local",
+            "password": "TempAnalyst2026!",
+            "full_name": "Temporary Analyst Two",
+            "department": "Strategy",
+            "role_code": "analyst",
+        },
+        headers=admin_headers,
+    )
+    assert user_res.status_code == 201, user_res.text
+    analyst2_id = user_res.json()["id"]
+
+    try:
+        login_res = client.post(
+            "/api/v1/auth/login",
+            json={"email": "analyst2.ownership@stratos.local", "password": "TempAnalyst2026!"},
+        )
+        assert login_res.status_code == 200, login_res.text
+        analyst2_headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+        # Analyst 2 must receive 403 Forbidden with exact ownership error message
+        forbidden_del = client.delete(f"/api/v1/reports/{report_id}", headers=analyst2_headers)
+        assert forbidden_del.status_code == 403
+        assert (
+            forbidden_del.json()["detail"]
+            == "Only the report author or an administrator can delete this report."
+        )
+
+        # Report still exists
+        assert client.get(f"/api/v1/reports/{report_id}", headers=analyst1_headers).status_code == 200
+
+        # Admin can delete another author's report -> 204
+        admin_del = client.delete(f"/api/v1/reports/{report_id}", headers=admin_headers)
+        assert admin_del.status_code == 204
+        assert client.get(f"/api/v1/reports/{report_id}", headers=admin_headers).status_code == 404
+    finally:
+        cleanup_res = client.delete(f"/api/v1/admin/users/{analyst2_id}", headers=admin_headers)
+        assert cleanup_res.status_code == 204
 
 
 def test_csv_import_validation_upsert_and_rbac(client: TestClient, db_session: Session) -> None:

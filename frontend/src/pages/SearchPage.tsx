@@ -50,6 +50,7 @@ const KNOWN_BADGE_KEYS = new Set([
   "elevated",
   "published",
   "draft",
+  "archived",
 ]);
 
 function getBadgeVariant(
@@ -59,7 +60,7 @@ function getBadgeVariant(
   if (lower === "critical" || lower === "elevated") return "destructive";
   if (lower === "high" || lower === "moderate" || lower === "medium") return "warning";
   if (lower === "published" || lower === "low") return "success";
-  if (lower === "draft") return "secondary";
+  if (lower === "draft" || lower === "archived") return "secondary";
   return "outline";
 }
 
@@ -139,7 +140,7 @@ export function SearchPage() {
       fetchGlobalSearch({
         q: debouncedQuery,
         entityType: activeType,
-        limit: 30,
+        limit: 40,
         locale,
       }),
     placeholderData: (prev) => prev,
@@ -152,6 +153,19 @@ export function SearchPage() {
       0
     );
   }, [data]);
+
+  const groupedSections = useMemo(() => {
+    if (!data) return [];
+    const typesToShow: SearchEntityType[] =
+      activeType === "all" ? SEARCH_ENTITY_TYPES : [activeType];
+    return typesToShow
+      .map((entityType) => ({
+        entityType,
+        hits: data.results.filter((hit) => hit.entity_type === entityType),
+        totalCount: data.counts_by_type[entityType] ?? 0,
+      }))
+      .filter((section) => section.hits.length > 0);
+  }, [data, activeType]);
 
   const handleSelectType = (nextType: FilterOption) => {
     const next = new URLSearchParams(searchParams);
@@ -180,6 +194,16 @@ export function SearchPage() {
   const handleHitClick = (hit: SearchHit) => {
     if (hit.entity_type === "companies") {
       setSelectedCompanyId(hit.entity_id);
+      return;
+    }
+    const queryIdx = hit.route_path.indexOf("?");
+    if (queryIdx !== -1) {
+      const qs = new URLSearchParams(hit.route_path.slice(queryIdx + 1));
+      const companyIdRaw = qs.get("company_id");
+      const parsedId = companyIdRaw ? Number(companyIdRaw) : NaN;
+      if (Number.isInteger(parsedId) && parsedId > 0) {
+        setSelectedCompanyId(parsedId);
+      }
     }
   };
 
@@ -335,64 +359,115 @@ export function SearchPage() {
         </Card>
       )}
 
-      {data && data.results.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-2">
-          {data.results.map((hit) => {
-            const Icon = ENTITY_ICONS[hit.entity_type];
-            const lowerBadge = hit.badge.toLowerCase();
-            const badgeText = KNOWN_BADGE_KEYS.has(lowerBadge)
-              ? t(`search.badges.${lowerBadge}`)
-              : hit.badge;
-
+      {groupedSections.length > 0 && (
+        <div className="space-y-6">
+          {groupedSections.map((section) => {
+            const GroupIcon = ENTITY_ICONS[section.entityType];
             return (
-              <Card
-                key={`${hit.entity_type}-${hit.entity_id}`}
-                className="transition-colors hover:border-primary/40"
+              <section
+                key={section.entityType}
+                data-search-group={section.entityType}
+                className="space-y-3"
               >
-                <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-                          ENTITY_PILL_STYLES[hit.entity_type]
-                        )}
-                      >
-                        <Icon className="h-3 w-3" />
-                        <span>{t(`search.entityLabels.${hit.entity_type}`)}</span>
-                      </span>
-                      <Badge variant={getBadgeVariant(hit.badge)}>{badgeText}</Badge>
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-semibold leading-snug text-foreground">
-                        <HighlightText text={hit.title} query={debouncedQuery} />
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                        <HighlightText text={hit.subtitle} query={debouncedQuery} />
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 border-t pt-2.5">
-                    <span className="truncate text-[11px] text-muted-foreground">
-                      {hit.meta}
-                    </span>
-                    <Link
-                      to={hit.route_path}
-                      onClick={() => handleHitClick(hit)}
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        "inline-flex h-7 w-7 items-center justify-center rounded-md border",
+                        ENTITY_PILL_STYLES[section.entityType]
+                      )}
                     >
-                      <span>
-                        {t("search.actions.openTarget", {
-                          module: t(`search.modules.${hit.entity_type}`),
-                        })}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
+                      <GroupIcon className="h-4 w-4" />
+                    </span>
+                    <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                      {t(`search.filters.${section.entityType}`)}
+                    </h2>
+                    <Badge variant="secondary" className="font-mono text-xs">
+                      {section.totalCount}
+                    </Badge>
                   </div>
-                </CardContent>
-              </Card>
+
+                  {activeType === "all" ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectType(section.entityType)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <span>{t("search.groups.viewAll", { count: section.totalCount })}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectType("all")}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
+                    >
+                      <span>{t("search.groups.backToAll")}</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2">
+                  {section.hits.map((hit) => {
+                    const Icon = ENTITY_ICONS[hit.entity_type];
+                    const lowerBadge = hit.badge.toLowerCase();
+                    const badgeText = KNOWN_BADGE_KEYS.has(lowerBadge)
+                      ? t(`search.badges.${lowerBadge}`)
+                      : hit.badge;
+
+                    return (
+                      <Card
+                        key={`${hit.entity_type}-${hit.entity_id}`}
+                        className="transition-colors hover:border-primary/40"
+                      >
+                        <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={cn(
+                                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                                  ENTITY_PILL_STYLES[hit.entity_type]
+                                )}
+                              >
+                                <Icon className="h-3 w-3" />
+                                <span>{t(`search.entityLabels.${hit.entity_type}`)}</span>
+                              </span>
+                              <Badge variant={getBadgeVariant(hit.badge)}>{badgeText}</Badge>
+                            </div>
+
+                            <div>
+                              <h3 className="text-sm font-semibold leading-snug text-foreground">
+                                <HighlightText text={hit.title} query={debouncedQuery} />
+                              </h3>
+                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                                <HighlightText text={hit.subtitle} query={debouncedQuery} />
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 border-t pt-2.5">
+                            <span className="truncate text-[11px] text-muted-foreground">
+                              {hit.meta}
+                            </span>
+                            <Link
+                              to={hit.route_path}
+                              onClick={() => handleHitClick(hit)}
+                              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            >
+                              <span>
+                                {t("search.actions.openTarget", {
+                                  module: t(`search.modules.${hit.entity_type}`),
+                                })}
+                              </span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </div>

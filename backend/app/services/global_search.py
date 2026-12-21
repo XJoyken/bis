@@ -164,7 +164,7 @@ def _search_companies(db: Session, pattern: str | None) -> list[SearchHit]:
             title=c.name,
             subtitle=f"{c.ticker} · {c.sector} · {c.headquarters}",
             badge=c.ticker,
-            route_path="/dashboard",
+            route_path=f"/dashboard?company_id={c.id}",
             meta=c.headquarters,
         )
         for c in rows
@@ -203,7 +203,7 @@ def _search_anomalies(
                 title=a.title,
                 subtitle=_truncate(a.summary),
                 badge=a.severity,
-                route_path="/anomalies",
+                route_path=f"/anomalies?company_id={a.company_id}&anomaly_id={a.id}",
                 meta=f"{company_name} · {a.region} · {a.product_line} · {a.period_date.isoformat()}",
             )
             for a, company_name, _ticker in rows
@@ -250,7 +250,7 @@ def _search_anomalies(
                 title=loc_title,
                 subtitle=_truncate(loc_summary),
                 badge=a.severity,
-                route_path="/anomalies",
+                route_path=f"/anomalies?company_id={a.company_id}&anomaly_id={a.id}",
                 meta=f"{company_name} · {loc_region} · {loc_product} · {a.period_date.isoformat()}",
             )
         )
@@ -284,7 +284,7 @@ def _search_scenarios(
                 title=s.name,
                 subtitle=_truncate(s.description) if s.description else f"{company_name} · {s.horizon_months}m",
                 badge=s.breakeven_risk_level,
-                route_path="/scenarios",
+                route_path=f"/scenarios?company_id={s.company_id}&scenario_id={s.id}",
                 meta=f"{company_name} · {s.horizon_months}m",
             )
             for s, company_name, _ticker in rows
@@ -315,7 +315,7 @@ def _search_scenarios(
                 title=loc_name,
                 subtitle=_truncate(loc_desc) if loc_desc else f"{company_name} · {s.horizon_months} мес.",
                 badge=s.breakeven_risk_level,
-                route_path="/scenarios",
+                route_path=f"/scenarios?company_id={s.company_id}&scenario_id={s.id}",
                 meta=f"{company_name} · {s.horizon_months} мес.",
             )
         )
@@ -328,8 +328,11 @@ def _search_reports(
     *,
     cleaned_query: str = "",
     locale: SupportedLocale = "en",
+    viewer_role: str = "executive",
 ) -> list[SearchHit]:
     query = db.query(Report, Company.name, Company.ticker).join(Company, Report.company_id == Company.id)
+    if viewer_role == "executive":
+        query = query.filter(Report.status == "published")
     if locale != "ru":
         if pattern:
             query = query.filter(
@@ -350,7 +353,7 @@ def _search_reports(
                 title=r.title,
                 subtitle=_truncate(r.executive_summary),
                 badge=r.status,
-                route_path="/reports",
+                route_path=f"/reports?company_id={r.company_id}&report_id={r.id}",
                 meta=f"{company_name} · {r.updated_at.strftime('%Y-%m-%d')}",
             )
             for r, company_name, _ticker in rows
@@ -388,7 +391,7 @@ def _search_reports(
                 title=loc_title,
                 subtitle=_truncate(loc_summary),
                 badge=r.status,
-                route_path="/reports",
+                route_path=f"/reports?company_id={r.company_id}&report_id={r.id}",
                 meta=f"{company_name} · {r.updated_at.strftime('%Y-%m-%d')}",
             )
         )
@@ -402,6 +405,7 @@ def execute_global_search(
     types_param: str | None = None,
     limit: int = 20,
     locale: SupportedLocale = "en",
+    viewer_role: str = "executive",
 ) -> GlobalSearchResponse:
     selected_types = parse_entity_types(types_param)
     cleaned_query = q.strip()
@@ -411,7 +415,13 @@ def execute_global_search(
         "companies": _search_companies(db, pattern),
         "anomalies": _search_anomalies(db, pattern, cleaned_query=cleaned_query, locale=locale),
         "scenarios": _search_scenarios(db, pattern, cleaned_query=cleaned_query, locale=locale),
-        "reports": _search_reports(db, pattern, cleaned_query=cleaned_query, locale=locale),
+        "reports": _search_reports(
+            db,
+            pattern,
+            cleaned_query=cleaned_query,
+            locale=locale,
+            viewer_role=viewer_role,
+        ),
     }
 
     counts_by_type: dict[str, int] = {

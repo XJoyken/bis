@@ -7,9 +7,10 @@
   },
   "rbac": {
     "executiveNoticeTitle": "Executive Read & Export Access",
-    "executiveNoticeBody": "Executives can read and export all strategic reports to Markdown or print-ready PDF. Authoring, editing, deleting reports, and importing CSV datasets require Analyst or Administrator privileges.",
+    "executiveNoticeBody": "Executives can read and export published strategic reports to Markdown or print-ready PDF. Draft and archived reports, authoring, editing, deleting, and importing CSV datasets require Analyst or Administrator privileges.",
     "csvExecutiveTitle": "Analyst or Administrator Role Required",
-    "csvExecutiveBody": "Financial CSV ingestion modifies core company performance records and is restricted to Analyst and Administrator roles (enforced with HTTP 403 on the server)."
+    "csvExecutiveBody": "Financial CSV ingestion modifies core company performance records and is restricted to Analyst and Administrator roles (enforced with HTTP 403 on the server).",
+    "deleteAuthorOrAdminOnly": "Only the report author or an administrator can delete this report."
   },
   "actions": {
     "autoGenerate": "Auto-Generate Board Report",

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertOctagon,
@@ -48,9 +49,16 @@ const STATUSES: Array<AnomalyStatus | ""> = ["", "open", "investigating", "mitig
 
 export function AnomaliesPage() {
   const { user } = useAuth();
-  const { selectedCompanyId, selectedCompany } = useCompany();
+  const { companies, selectedCompanyId, selectedCompany, setSelectedCompanyId } = useCompany();
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const companyIdParam = searchParams.get("company_id");
+  const anomalyIdParam = searchParams.get("anomaly_id");
+  const appliedCompanyParamRef = useRef<string | null>(null);
+  const appliedAnomalyParamRef = useRef<string | null>(null);
+  const rowRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const canManage = user?.role_code === "analyst" || user?.role_code === "admin";
 
@@ -59,10 +67,42 @@ export function AnomaliesPage() {
   const [statusFilter, setStatusFilter] = useState<AnomalyStatus | "">("");
   const [searchText, setSearchText] = useState("");
   const [activeAnomaly, setActiveAnomaly] = useState<AnomalyItem | null>(null);
+  const [highlightedAnomalyId, setHighlightedAnomalyId] = useState<number | null>(null);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [triageError, setTriageError] = useState<string | null>(null);
 
   const effectiveCompanyId = scopeAll ? null : selectedCompanyId;
+
+  const clearAnomalyParam = () => {
+    if (!searchParams.has("anomaly_id")) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("anomaly_id");
+    setSearchParams(next, { replace: true });
+  };
+
+  useEffect(() => {
+    if (!companyIdParam) {
+      appliedCompanyParamRef.current = null;
+      return;
+    }
+    if (companies.length === 0 || appliedCompanyParamRef.current === companyIdParam) {
+      return;
+    }
+    const parsedCompanyId = Number(companyIdParam);
+    if (Number.isInteger(parsedCompanyId) && companies.some((c) => c.id === parsedCompanyId)) {
+      appliedCompanyParamRef.current = companyIdParam;
+      setScopeAll(false);
+      setSelectedCompanyId(parsedCompanyId);
+    }
+  }, [companyIdParam, companies, setSelectedCompanyId]);
+
+  useEffect(() => {
+    if (anomalyIdParam && appliedAnomalyParamRef.current !== anomalyIdParam) {
+      setSeverityFilter("");
+      setStatusFilter("");
+      setSearchText("");
+    }
+  }, [anomalyIdParam]);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["anomalies", effectiveCompanyId, severityFilter, statusFilter, locale],
@@ -75,6 +115,55 @@ export function AnomaliesPage() {
       }),
     enabled: scopeAll || selectedCompanyId !== null,
   });
+
+  useEffect(() => {
+    if (!anomalyIdParam) {
+      appliedAnomalyParamRef.current = null;
+      return;
+    }
+    if (appliedAnomalyParamRef.current === anomalyIdParam) {
+      return;
+    }
+    const parsedAnomalyId = Number(anomalyIdParam);
+    if (!Number.isInteger(parsedAnomalyId)) {
+      return;
+    }
+    if (companyIdParam) {
+      const expectedCompanyId = Number(companyIdParam);
+      if (
+        !scopeAll &&
+        Number.isInteger(expectedCompanyId) &&
+        companies.some((c) => c.id === expectedCompanyId) &&
+        effectiveCompanyId !== expectedCompanyId
+      ) {
+        return;
+      }
+    }
+    if (isLoading || !data) {
+      return;
+    }
+    const target = data.items.find((item) => item.id === parsedAnomalyId);
+    if (target) {
+      appliedAnomalyParamRef.current = anomalyIdParam;
+      setHighlightedAnomalyId(target.id);
+      setTriageError(null);
+      setActiveAnomaly(target);
+      window.requestAnimationFrame(() => {
+        rowRefs.current[target.id]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    } else if (!scopeAll && !isFetching) {
+      setScopeAll(true);
+    }
+  }, [
+    anomalyIdParam,
+    companyIdParam,
+    companies,
+    data,
+    effectiveCompanyId,
+    isFetching,
+    isLoading,
+    scopeAll,
+  ]);
 
   const scanMutation = useMutation({
     mutationFn: () => runAnomalyScan(effectiveCompanyId),
@@ -102,6 +191,7 @@ export function AnomaliesPage() {
     onSuccess: () => {
       setTriageError(null);
       setActiveAnomaly(null);
+      clearAnomalyParam();
       setBanner({ kind: "success", text: t("anomalies.triage.savedSuccess") });
       void queryClient.invalidateQueries({ queryKey: ["anomalies"] });
     },
@@ -410,7 +500,14 @@ export function AnomaliesPage() {
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-4 p-4 transition-colors hover:bg-muted/30 lg:flex-row lg:items-start lg:justify-between"
+                  ref={(el) => {
+                    rowRefs.current[item.id] = el;
+                  }}
+                  data-anomaly-id={item.id}
+                  className={cn(
+                    "flex flex-col gap-4 p-4 transition-colors hover:bg-muted/30 lg:flex-row lg:items-start lg:justify-between",
+                    highlightedAnomalyId === item.id && "ring-2 ring-primary ring-inset bg-primary/5"
+                  )}
                 >
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -511,6 +608,7 @@ export function AnomaliesPage() {
         onClose={() => {
           setTriageError(null);
           setActiveAnomaly(null);
+          clearAnomalyParam();
         }}
         onSave={(id, payload) => triageMutation.mutate({ id, payload })}
       />

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Download,
@@ -41,19 +42,42 @@ const REPORT_STATUSES: ReportStatus[] = ["draft", "published", "archived"];
 
 export function ReportsPage() {
   const { user } = useAuth();
-  const { selectedCompanyId, selectedCompany } = useCompany();
+  const { companies, selectedCompanyId, selectedCompany, setSelectedCompanyId } = useCompany();
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+
+  const companyIdParam = searchParams.get("company_id");
+  const reportIdParam = searchParams.get("report_id");
+  const appliedCompanyParamRef = useRef<string | null>(null);
+  const appliedReportParamRef = useRef<string | null>(null);
+  const reportItemRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const canManage = user?.role_code === "analyst" || user?.role_code === "admin";
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("reports");
   const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const [highlightedReportId, setHighlightedReportId] = useState<number | null>(null);
   const [editorMode, setEditorMode] = useState<EditorMode>("view");
   const [splitPreview, setSplitPreview] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [exportingFormat, setExportingFormat] = useState<"md" | "html" | null>(null);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!companyIdParam) {
+      appliedCompanyParamRef.current = null;
+      return;
+    }
+    if (companies.length === 0 || appliedCompanyParamRef.current === companyIdParam) {
+      return;
+    }
+    const parsedCompanyId = Number(companyIdParam);
+    if (Number.isInteger(parsedCompanyId) && companies.some((c) => c.id === parsedCompanyId)) {
+      appliedCompanyParamRef.current = companyIdParam;
+      setSelectedCompanyId(parsedCompanyId);
+    }
+  }, [companyIdParam, companies, setSelectedCompanyId]);
 
   // Editor form state
   const [formTitle, setFormTitle] = useState("");
@@ -79,6 +103,11 @@ export function ReportsPage() {
     [reports, selectedReportId]
   );
 
+  const canDeleteSelected = Boolean(
+    selectedReport &&
+      (user?.role_code === "admin" || selectedReport.author_id === user?.id)
+  );
+
   useEffect(() => {
     if (editorMode === "create") return;
     if (reports.length === 0) {
@@ -91,6 +120,43 @@ export function ReportsPage() {
       setConfirmDelete(false);
     }
   }, [reports, selectedReportId, editorMode]);
+
+  useEffect(() => {
+    if (!reportIdParam) {
+      appliedReportParamRef.current = null;
+      return;
+    }
+    if (appliedReportParamRef.current === reportIdParam) {
+      return;
+    }
+    if (companyIdParam) {
+      const expectedCompanyId = Number(companyIdParam);
+      if (
+        Number.isInteger(expectedCompanyId) &&
+        companies.some((c) => c.id === expectedCompanyId) &&
+        selectedCompanyId !== expectedCompanyId
+      ) {
+        return;
+      }
+    }
+    const parsedReportId = Number(reportIdParam);
+    if (!Number.isInteger(parsedReportId)) {
+      return;
+    }
+    const target = reports.find((r) => r.id === parsedReportId);
+    if (!target) {
+      return;
+    }
+    appliedReportParamRef.current = reportIdParam;
+    setActiveTab("reports");
+    setSelectedReportId(target.id);
+    setEditorMode("view");
+    setConfirmDelete(false);
+    setHighlightedReportId(target.id);
+    window.requestAnimationFrame(() => {
+      reportItemRefs.current[target.id]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }, [reportIdParam, companyIdParam, companies, selectedCompanyId, reports]);
 
   const populateFormFromReport = (report: ReportItem) => {
     setFormTitle(report.title);
@@ -365,9 +431,14 @@ export function ReportsPage() {
                     return (
                       <button
                         key={report.id}
+                        ref={(el) => {
+                          reportItemRefs.current[report.id] = el;
+                        }}
+                        data-report-id={report.id}
                         type="button"
                         onClick={() => {
                           setSelectedReportId(report.id);
+                          setHighlightedReportId(null);
                           setEditorMode("view");
                           setConfirmDelete(false);
                         }}
@@ -375,7 +446,8 @@ export function ReportsPage() {
                           "w-full rounded-lg border p-3 text-left transition-colors",
                           isSelected
                             ? "border-primary bg-primary/5"
-                            : "border-border bg-background hover:bg-muted/40"
+                            : "border-border bg-background hover:bg-muted/40",
+                          highlightedReportId === report.id && "ring-2 ring-primary"
                         )}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -544,6 +616,11 @@ export function ReportsPage() {
                         {selectedReport.author_name ?? t("reports.list.unknownAuthor")} •{" "}
                         {t("reports.list.updatedAt")}: {formatDate(selectedReport.updated_at)}
                       </CardDescription>
+                      {canManage && !canDeleteSelected && (
+                        <p className="text-xs text-muted-foreground">
+                          {t("reports.rbac.deleteAuthorOrAdminOnly")}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -583,7 +660,7 @@ export function ReportsPage() {
                             <Edit3 className="h-3.5 w-3.5" />
                             {t("reports.actions.edit")}
                           </Button>
-                          {confirmDelete ? (
+                          {canDeleteSelected && confirmDelete ? (
                             <div className="flex items-center gap-1.5">
                               <Button
                                 type="button"
@@ -610,10 +687,19 @@ export function ReportsPage() {
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              className="h-8 w-8 text-destructive hover:text-destructive disabled:opacity-40"
+                              disabled={!canDeleteSelected}
                               onClick={() => setConfirmDelete(true)}
-                              aria-label={t("reports.actions.delete")}
-                              title={t("reports.actions.delete")}
+                              aria-label={
+                                canDeleteSelected
+                                  ? t("reports.actions.delete")
+                                  : t("reports.rbac.deleteAuthorOrAdminOnly")
+                              }
+                              title={
+                                canDeleteSelected
+                                  ? t("reports.actions.delete")
+                                  : t("reports.rbac.deleteAuthorOrAdminOnly")
+                              }
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
