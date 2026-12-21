@@ -25,7 +25,11 @@
     "switchTheme": "Переключить тему",
     "language": "Язык",
     "logout": "Выйти",
-    "switchRole": "Сменить демо-роль"
+    "switchRole": "Сменить демо-роль",
+    "openMenu": "Открыть меню навигации",
+    "closeMenu": "Закрыть меню навигации",
+    "navigation": "Навигация",
+    "signedInAs": "Вход выполнен: {name} ({role})"
   },
   "roles": {
     "executive": "Руководитель",

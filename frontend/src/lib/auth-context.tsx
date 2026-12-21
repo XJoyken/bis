@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { apiRequest, getStoredToken, setStoredToken } from "./api";
 import { type Locale, useI18n } from "./i18n";
 
@@ -44,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
   const { locale, setLocale } = useI18n();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const token = getStoredToken();
@@ -92,8 +94,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setStoredToken(res.access_token);
       const synced = await syncActiveLocaleToProfile(res.user);
       setUser(synced);
+      queryClient.clear();
     },
-    [syncActiveLocaleToProfile]
+    [queryClient, syncActiveLocaleToProfile]
   );
 
   const demoLogin = useCallback(
@@ -105,14 +108,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setStoredToken(res.access_token);
       const synced = await syncActiveLocaleToProfile(res.user);
       setUser(synced);
+      queryClient.clear();
     },
-    [syncActiveLocaleToProfile]
+    [queryClient, syncActiveLocaleToProfile]
   );
 
   const logout = useCallback(() => {
     setStoredToken(null);
     setUser(null);
-  }, []);
+    queryClient.clear();
+  }, [queryClient]);
 
   const updatePreferredLocale = useCallback(
     async (nextLocale: Locale) => {

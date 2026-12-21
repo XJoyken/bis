@@ -25,7 +25,11 @@
     "switchTheme": "Toggle theme",
     "language": "Language",
     "logout": "Sign out",
-    "switchRole": "Switch demo role"
+    "switchRole": "Switch demo role",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "navigation": "Navigation",
+    "signedInAs": "Signed in as {name} ({role})"
   },
   "roles": {
     "executive": "Executive",
