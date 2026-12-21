@@ -87,7 +87,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="mb-6 flex w-full max-w-4xl items-center justify-between">
+      <div className="mb-6 flex w-full max-w-5xl items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
             S
@@ -123,7 +123,7 @@ export function LoginPage() {
         </div>
       </div>
 
-      <div className="grid w-full max-w-4xl gap-6 md:grid-cols-2">
+      <div className="grid w-full max-w-5xl gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">{t("common.auth.title")}</CardTitle>
@@ -192,39 +192,48 @@ export function LoginPage() {
             {demoAccounts.map((acct) => (
               <div
                 key={acct.role_code}
-                className="flex items-center justify-between gap-3 rounded-lg border bg-background/60 p-3"
+                className="flex flex-col gap-2.5 rounded-lg border bg-background/60 p-3.5"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-semibold">{acct.full_name}</span>
-                    <Badge
-                      variant={
-                        acct.role_code === "admin"
-                          ? "destructive"
-                          : acct.role_code === "analyst"
-                            ? "warning"
-                            : "default"
-                      }
-                    >
-                      {t(`common.roles.${acct.role_code}`)}
-                    </Badge>
-                  </div>
-                  <div className="truncate text-xs text-muted-foreground">{acct.email}</div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-foreground">{acct.full_name}</span>
+                  <Badge
+                    className="shrink-0"
+                    variant={
+                      acct.role_code === "admin"
+                        ? "destructive"
+                        : acct.role_code === "analyst"
+                          ? "warning"
+                          : "default"
+                    }
+                  >
+                    {t(`common.roles.${acct.role_code}`)}
+                  </Badge>
                 </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={submitting}
-                  onClick={() => void handleQuickDemo(acct.role_code)}
-                >
-                  {acct.role_code === "admin" ? (
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                  ) : (
-                    <UserCheck className="h-3.5 w-3.5" />
-                  )}
-                  <span>{t("common.auth.loginAs", { role: t(`common.roles.${acct.role_code}`) })}</span>
-                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-xs text-muted-foreground">{acct.email}</div>
+                    {acct.department && (
+                      <div className="truncate text-[11px] text-muted-foreground/80">
+                        {acct.department}
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0"
+                    disabled={submitting}
+                    onClick={() => void handleQuickDemo(acct.role_code)}
+                  >
+                    {acct.role_code === "admin" ? (
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                    ) : (
+                      <UserCheck className="h-3.5 w-3.5" />
+                    )}
+                    <span>{t("common.auth.loginAs", { role: t(`common.roles.${acct.role_code}`) })}</span>
+                  </Button>
+                </div>
               </div>
             ))}
           </CardContent>
