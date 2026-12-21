@@ -1,11 +1,11 @@
 {
   "title": "Executive Decision Advisor",
-  "subtitle": "Grounded strategic briefs and interactive Q&A backed by live SQLite financial metrics, FRED macro data, and deterministic offline analysis.",
+  "subtitle": "Grounded strategic briefs and interactive Q&A backed by live PostgreSQL financial metrics, FRED macro data, and deterministic offline analysis.",
   "mode": {
     "offline_analytical_engine": "Offline Analytical Engine",
     "llm": "LLM Connected",
     "offlineHint": "100% deterministic offline grounding — zero external network dependency.",
-    "llmHint": "Connected to configured external LLM endpoint with live SQLite grounding."
+    "llmHint": "Connected to configured external LLM endpoint with live PostgreSQL grounding."
   },
   "controls": {
     "scenarioLabel": "Ground with What-If Scenario",

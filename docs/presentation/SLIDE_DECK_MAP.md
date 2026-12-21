@@ -11,9 +11,9 @@
 | **2** | `PRES-02` | **Aim of the Project** | [PRD.md](../specs/PRD.md) §1 | Build a self-contained, offline-capable ESS/DSS uniting KPI drill-downs, macroeconomic context, ML forecasting, anomaly triage, What-If simulation, and grounded advisory under strict RBAC. |
 | **3** | `PRES-03` | **Objectives** (`5` items) | [PRD.md](../specs/PRD.md) §2 | Highlight `OBJ-1` (6-year KPI & Plan-vs-Actual drill-down), `OBJ-2` (FRED macro + `scikit-learn` forecasting + `IsolationForest` anomalies), `OBJ-3` (What-If + offline Decision Advisor), `OBJ-4` (4-entity search + Admin CRUD RBAC), `OBJ-5` (EN/RU 703-key parity). |
 | **4** | `PRES-04` | **Competitive Analysis** (`3` competitors) | [PRD.md](../specs/PRD.md) §3 | Contrast **Tableau**, **Microsoft Power BI**, and **Anaplan** vs **StratOS**: emphasize unified ML + What-If + Anomaly Triage + 100% offline local execution without enterprise seat lock-in. |
-| **5** | `PRES-05` | **SWOT Analysis** | [PRD.md](../specs/PRD.md) §4 | Present concrete architectural strengths (local SQLite/ML, strict RBAC, bilingual CI parity), honest MVP weaknesses (single-node SQLite), opportunities (PostgreSQL via `DATABASE_URL`), and threats (incumbent BI suites). |
+| **5** | `PRES-05` | **SWOT Analysis** | [PRD.md](../specs/PRD.md) §4 | Present concrete architectural strengths (local containerized PostgreSQL 16 ACID persistence, bundled FRED macro CSV, pure `scikit-learn` ML, strict RBAC, CI-verified EN/RU parity), honest weaknesses (single-node OLTP PostgreSQL vs petabyte cloud OLAP warehouses like Snowflake/BigQuery; structured offline advisor heuristics), opportunities (PostgreSQL read replicas / TimescaleDB hypertables, enterprise SSO, additional locales like `kk`), and threats (incumbent BI suites). |
 | **6** | `PRES-06` | **Use-Case Diagram** | [USE_CASE_DIAGRAM.md](../architecture/USE_CASE_DIAGRAM.md) | Export high-contrast diagram showing **3 actors** (`Executive`, `Financial Analyst`, `System Administrator`) mapped to **11 use cases** across `/dashboard`..`/admin`. |
-| **7** | `PRES-07` | **ER Diagram** | [ER_DIAGRAM.md](../architecture/ER_DIAGRAM.md) | Export high-contrast diagram showing **11 normalized tables** (`roles`, `users`, `companies`, `financial_records`, `macro_indicators`, `alert_thresholds`, `anomalies`, `forecast_runs`, `scenarios`, `reports`, `audit_logs`) with explicit `PK`/`FK` badges. |
+| **7** | `PRES-07` | **ER Diagram** | [ER_DIAGRAM.md](../architecture/ER_DIAGRAM.md) | Export high-contrast PostgreSQL 16 diagram showing **11 normalized tables** (`roles`, `users`, `companies`, `financial_records`, `macro_indicators`, `alert_thresholds`, `anomalies`, `forecast_runs`, `scenarios`, `reports`, `audit_logs`) with native `SERIAL` PKs and foreign key constraints. |
 
 ## Part 2: 5-Minute Live Offline Demo Script (`25 Points`)
 
@@ -28,5 +28,5 @@
 
 ## Pre-Defense Offline Checklist
 
-- [x] Verified `make seed-reset && make e2e` passes 100% locally offline (`4/4` gates, `0` console/5xx errors, `1280x720` projector layout clean).
+- [x] Verified `make db-up && make seed-reset && make e2e` passes 100% locally offline (`4/4` gates, `0` console/5xx errors, `1280x720` projector layout clean).
 - [x] Exported presentation slides (Slides 1–8) to local [StratOS_Defense_Presentation.pptx](StratOS_Defense_Presentation.pptx) and [StratOS_Defense_Presentation.pdf](StratOS_Defense_Presentation.pdf) with embedded speaker notes and high-DPI diagrams.

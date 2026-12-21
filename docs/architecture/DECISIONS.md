@@ -26,3 +26,16 @@ Keep entries concise (10–15 lines each): **Date**, **Status**, **Context**, **
   2. **Decision Advisor:** Generic `httpx` client (`LLM_BASE_URL`/`LLM_API_KEY`/`LLM_MODEL`) with automatic deterministic data-driven offline fallback when unconfigured or offline.
   3. **Frontend (`frontend/`):** React 19 + TypeScript + Vite (`npm`), Tailwind CSS, Lucide icons, Recharts, TanStack Query, React Router, and modular per-feature locale files (`frontend/locales/{en,ru}/*.json`) pre-wired into `App.tsx` and `router.py` during Phase 1.
 - **Consequences:** Instant `uv sync` and `npm ci` on both macOS ARM and Fedora, zero Docker overhead on exam day, and zero overlapping files across parallel Work Packages `WP-01..WP-04`.
+
+---
+
+## ADR-005: Migration from SQLite to Containerized PostgreSQL 16
+
+- **Date:** 2026-12-21
+- **Status:** `ACCEPTED`
+- **Context:** While SQLite enabled rapid initial prototyping, StratOS benefits from full PostgreSQL 16 ACID concurrency, native foreign-key constraint enforcement, accurate Cyrillic case-insensitive search collation, and clean database isolation across dev, unit tests, and E2E verification—without sacrificing 100% offline local portability on macOS ARM and Fedora Linux.
+- **Decision:**
+  1. **Portable CLI Container (`docker-compose.yml`):** Run `postgres:16-alpine` via `docker compose` (compatible with OrbStack CLI on macOS and Docker Engine / Podman on Fedora), bound strictly to `127.0.0.1:5432`, using a named volume (`stratos_pgdata`) for Fedora SELinux compatibility and ICU UTF-8 locale (`--locale-provider=icu`) for reliable Cyrillic case-insensitive search.
+  2. **Driver & Engine Configuration:** Adopt `psycopg[binary]` (Psycopg 3) with SQLAlchemy 2.0 (`postgresql+psycopg://`, `pool_pre_ping=True`), preserving the exact 11-entity relational schema and bundled FRED macro CSV without changing API contracts.
+  3. **Reset, Test Isolation & Rollback:** Execute deadlock-free `TRUNCATE ... RESTART IDENTITY CASCADE` for 1-click Demo DB reset (`<1s`), isolate automated suites in dedicated `stratos_test` and `stratos_e2e` databases, and preserve the pre-migration SQLite state under Git tag `v1.0-sqlite-stable`.
+- **Consequences:** Native PostgreSQL 16 durability, concurrent multi-client safety, deterministic test/E2E isolation, and instant rollback via `git checkout v1.0-sqlite-stable`; requires running `make db-up` before local development or verification.

@@ -23,16 +23,16 @@
 | Executive KPI & Plan-vs-Actual Drill-Down | Yes | Yes | Yes | **Yes** |
 | Built-in `scikit-learn` Forecasting + `MAPE`/`R2` | Limited | Add-on / Paid | Partial | **Yes (Native)** |
 | Interactive What-If + Anomaly Triage + Decision Advisor | No (separate tools) | Partial (Copilot cloud) | Planning only | **Yes (Unified)** |
-| 100% Offline Local Execution (Zero Cloud Lock-in) | Desktop only | Partial | No (SaaS only) | **Yes (SQLite + Local ML)** |
+| 100% Offline Local Execution (Zero Cloud Lock-in) | Desktop only | Partial | No (SaaS only) | **Yes (PostgreSQL 16 + Local ML)** |
 | Bilingual UI (`EN` + `RU`) with Strict Key Parity | Yes | Yes | Limited | **Yes (CI-Enforced)** |
 
 ## 4. SWOT Analysis (`PRES-05`)
 
 | **Strengths (Internal +)** | **Weaknesses (Internal -)** |
 | :--- | :--- |
-| - Unifies BI drill-down, ML forecasting, anomaly detection, What-If simulation, and executive advisory in one clean stack.<br>- Runs 100% offline with bundled FRED macro data, SQLite persistence, and deterministic advisor fallback.<br>- Strict RBAC (`403` enforced server-side) and CI-verified bilingual UI (`en`/`ru`). | - Single-node SQLite default is optimized for SME/demo scale rather than multi-terabyte warehouse ingestion.<br>- Offline advisor uses structured analytical heuristics instead of unconstrained open-ended prose when no LLM key is provided. |
+| - Unifies BI drill-down, ML forecasting, anomaly detection, What-If simulation, and executive advisory in one clean stack.<br>- Local containerized PostgreSQL 16 ACID persistence + bundled FRED macro CSV + pure `scikit-learn` ML + deterministic offline advisor fallback.<br>- Strict RBAC (`403` enforced server-side) and CI-verified bilingual EN/RU parity. | - Single-node OLTP PostgreSQL instance is suited for mid-market and demo workloads rather than petabyte cloud OLAP warehouses (e.g., Snowflake/BigQuery).<br>- Offline advisor uses structured heuristics when no external LLM key is configured. |
 | **Opportunities (External +)** | **Threats (External -)** |
-| - High demand among mid-market CFOs and executive teams for lightweight, self-hosted decision intelligence without enterprise seat licensing.<br>- Drop-in PostgreSQL migration via SQLAlchemy `DATABASE_URL` and pluggable LLM endpoint via `LLM_BASE_URL`. | - Entrenched enterprise BI suites (Power BI, Tableau) bundling cloud analytics features.<br>- Poor financial data hygiene during manual CSV uploads if strict schema validation is bypassed. |
+| - High demand among mid-market CFOs and executive teams for lightweight, self-hosted decision intelligence without enterprise seat licensing.<br>- Horizontal scaling via PostgreSQL read replicas / TimescaleDB hypertables, enterprise SSO, pluggable LLM endpoints (`LLM_BASE_URL`), and additional locales (`kk`). | - Entrenched enterprise BI suites (Power BI, Tableau) bundling cloud analytics features.<br>- Poor financial data hygiene during manual CSV uploads if strict schema validation is bypassed. |
 
 ## 5. Actors & Roles (`PRES-06`, `DEMO-04` — 3 Actors)
 
