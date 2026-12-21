@@ -266,7 +266,11 @@ test.describe("StratOS Offline Exam Demo E2E Suite (DEMO-01..04)", () => {
     await expect(page).toHaveURL(/\/dashboard$/);
 
     const header = page.locator("header");
+    const sidebar = page.locator("aside");
     await expect(header.getByRole("button", { name: /Sign out/i })).toBeVisible();
+    await expect(header.getByLabel("Switch demo role")).toBeVisible();
+    await expect(sidebar.getByRole("button", { name: /Sign out/i })).toHaveCount(0);
+    await expect(sidebar.getByLabel("Switch demo role")).toHaveCount(0);
 
     // Direct navigation & hard reload on What-If Simulator must not show false error state
     await page.goto("/scenarios");
