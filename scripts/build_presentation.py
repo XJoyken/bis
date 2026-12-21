@@ -247,18 +247,29 @@ def build_deck() -> None:
         color=RGBColor(0xCB, 0xD5, 0xE1),
     )
 
-    # Course Metadata Box
-    add_rect(s1, 0.85, 5.45, 7.6, 1.35, fill_color=RGBColor(0x1E, 0x29, 0x3B), line_color=RGBColor(0x33, 0x41, 0x55), rounded=True)
+    # Team & Course Metadata Box
+    add_rect(s1, 0.85, 5.18, 7.6, 1.64, fill_color=RGBColor(0x1E, 0x29, 0x3B), line_color=RGBColor(0x33, 0x41, 0x55), rounded=True)
     add_textbox(
         s1,
         1.08,
-        5.60,
+        5.30,
         7.15,
+        0.34,
+        "Presented by:  Abdurakhmanov Daniyel  •  Kirillov Grigoriy",
+        size=13.5,
+        bold=True,
+        color=RGBColor(0x60, 0xA5, 0xFA),
+    )
+    add_textbox(
+        s1,
         1.08,
+        5.68,
+        7.15,
+        1.05,
         "Course: Basics of Information Systems  (School of Information Technologies and Engineering)\n"
         "Instructor: Smaiyl Assel Maralbaikyzy  •  Academic Year: Fall 2026–2027 (Bachelor's)\n"
         "Stack: FastAPI + SQLAlchemy 2.0 + SQLite + scikit-learn  |  React 19 + TypeScript + Recharts",
-        size=12,
+        size=11.5,
         color=RGBColor(0xE2, 0xE8, 0xF0),
     )
 
