@@ -4,7 +4,13 @@ import { AlertTriangle, ShieldAlert, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { formatMethodLabel, formatMetricLabel, formatMetricValue } from "./formatters";
+import {
+  formatMethodLabel,
+  formatMetricLabel,
+  formatMetricValue,
+  formatProductLineLabel,
+  formatRegionLabel,
+} from "./formatters";
 import type {
   AnomalyItem,
   AnomalyStatus,
@@ -108,10 +114,18 @@ export function TriageDialog({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 border-t pt-2.5 text-xs sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 border-t pt-2.5 text-xs sm:grid-cols-3">
               <div>
                 <div className="text-muted-foreground">{t("anomalies.list.period")}</div>
                 <div className="font-medium">{anomaly.period_date}</div>
+              </div>
+              <div>
+                <div className="text-muted-foreground">{t("anomalies.list.region")}</div>
+                <div className="font-medium">{formatRegionLabel(t, anomaly.region)}</div>
+              </div>
+              <div>
+                <div className="text-muted-foreground">{t("anomalies.list.productLine")}</div>
+                <div className="font-medium">{formatProductLineLabel(t, anomaly.product_line)}</div>
               </div>
               <div>
                 <div className="text-muted-foreground">{t("anomalies.triage.metricContext")}</div>

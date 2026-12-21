@@ -63,14 +63,14 @@ export function ReportsPage() {
   const [formScenarioId, setFormScenarioId] = useState<string>("");
 
   const { data: reports = [], isLoading } = useQuery({
-    queryKey: ["reports", selectedCompanyId],
-    queryFn: () => fetchReports(selectedCompanyId),
+    queryKey: ["reports", selectedCompanyId, locale],
+    queryFn: () => fetchReports(selectedCompanyId, locale),
     enabled: selectedCompanyId !== null,
   });
 
   const { data: scenarios = [] } = useQuery({
-    queryKey: ["report-scenarios", selectedCompanyId],
-    queryFn: () => fetchReportScenarios(selectedCompanyId),
+    queryKey: ["report-scenarios", selectedCompanyId, locale],
+    queryFn: () => fetchReportScenarios(selectedCompanyId, locale),
     enabled: selectedCompanyId !== null,
   });
 
@@ -111,6 +111,7 @@ export function ReportsPage() {
         scenario_id: defaultScenarioId,
         status: "draft",
         auto_generate: true,
+        locale,
       });
     },
     onSuccess: (created) => {
@@ -211,7 +212,7 @@ export function ReportsPage() {
   const handleExport = async (reportId: number, format: "md" | "html") => {
     setExportingFormat(format);
     try {
-      const { openedWindow } = await exportReportFile(reportId, format);
+      const { openedWindow } = await exportReportFile(reportId, format, locale);
       if (format === "md") {
         setBanner({ kind: "success", text: t("reports.feedback.exportedMd") });
       } else if (openedWindow) {

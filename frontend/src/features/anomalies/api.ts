@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api";
+import type { Locale } from "@/lib/i18n";
 import type {
   AnomalyItem,
   AnomalyListResponse,
@@ -12,6 +13,7 @@ export interface ListAnomaliesParams {
   companyId?: number | null;
   severity?: SeverityLevel | "";
   status?: AnomalyStatus | "";
+  locale?: Locale;
 }
 
 export async function fetchAnomalies(params: ListAnomaliesParams): Promise<AnomalyListResponse> {
@@ -24,6 +26,9 @@ export async function fetchAnomalies(params: ListAnomaliesParams): Promise<Anoma
   }
   if (params.status) {
     qs.set("status", params.status);
+  }
+  if (params.locale) {
+    qs.set("locale", params.locale);
   }
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return apiRequest<AnomalyListResponse>(`/anomalies${suffix}`);
@@ -38,9 +43,11 @@ export async function runAnomalyScan(companyId?: number | null): Promise<Anomaly
 
 export async function updateAnomalyTriage(
   anomalyId: number,
-  payload: AnomalyUpdatePayload
+  payload: AnomalyUpdatePayload,
+  locale?: Locale
 ): Promise<AnomalyItem> {
-  return apiRequest<AnomalyItem>(`/anomalies/${anomalyId}`, {
+  const suffix = locale ? `?locale=${encodeURIComponent(locale)}` : "";
+  return apiRequest<AnomalyItem>(`/anomalies/${anomalyId}${suffix}`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });

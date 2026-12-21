@@ -18,6 +18,11 @@ from app.schemas.reports import (
     ReportScenarioOption,
     ReportUpdateRequest,
 )
+from app.services.content_i18n import (
+    SupportedLocale,
+    localize_report_fields,
+    localize_scenario_name,
+)
 from app.services.csv_importer import import_financial_csv
 from app.services.report_exporter import (
     build_safe_filename,
@@ -33,29 +38,40 @@ def _serialize_report(
     companies_by_id: dict[int, Company],
     scenarios_by_id: dict[int, Scenario],
     users_by_id: dict[int, User],
+    locale: SupportedLocale = "en",
 ) -> ReportItem:
     company = companies_by_id.get(report.company_id)
     scenario = scenarios_by_id.get(report.scenario_id) if report.scenario_id is not None else None
     author = users_by_id.get(report.author_id) if report.author_id is not None else None
+    loc_title, loc_summary, loc_markdown = localize_report_fields(
+        report.title,
+        report.executive_summary,
+        report.content_markdown,
+        locale,
+    )
     return ReportItem(
         id=report.id,
         company_id=report.company_id,
         company_name=company.name if company else "Unknown",
         company_ticker=company.ticker if company else "N/A",
         scenario_id=report.scenario_id,
-        scenario_name=scenario.name if scenario else None,
+        scenario_name=localize_scenario_name(scenario.name, locale) if scenario else None,
         author_id=report.author_id,
         author_name=author.full_name if author else None,
-        title=report.title,
-        executive_summary=report.executive_summary,
-        content_markdown=report.content_markdown,
+        title=loc_title,
+        executive_summary=loc_summary,
+        content_markdown=loc_markdown,
         status=report.status,  # type: ignore[arg-type]
         created_at=report.created_at,
         updated_at=report.updated_at,
     )
 
 
-def _hydrate_single_report(db: Session, report: Report) -> ReportItem:
+def _hydrate_single_report(
+    db: Session,
+    report: Report,
+    locale: SupportedLocale = "en",
+) -> ReportItem:
     companies = {c.id: c for c in db.query(Company).filter(Company.id == report.company_id).all()}
     scenarios: dict[int, Scenario] = {}
     if report.scenario_id is not None:
@@ -67,7 +83,7 @@ def _hydrate_single_report(db: Session, report: Report) -> ReportItem:
         author = db.query(User).filter(User.id == report.author_id).first()
         if author is not None:
             users[author.id] = author
-    return _serialize_report(report, companies, scenarios, users)
+    return _serialize_report(report, companies, scenarios, users, locale=locale)
 
 
 @router.get("/status")
@@ -78,6 +94,7 @@ def reports_module_status(_current_user: User = Depends(get_current_user)) -> di
 @router.get("/scenarios", response_model=list[ReportScenarioOption])
 def list_linkable_scenarios(
     company_id: int | None = Query(default=None),
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> list[ReportScenarioOption]:
@@ -89,7 +106,7 @@ def list_linkable_scenarios(
         ReportScenarioOption(
             id=sc.id,
             company_id=sc.company_id,
-            name=sc.name,
+            name=localize_scenario_name(sc.name, locale),
             horizon_months=sc.horizon_months,
             breakeven_risk_level=sc.breakeven_risk_level,
         )
@@ -116,6 +133,7 @@ async def upload_financial_csv(
 @router.get("", response_model=list[ReportItem])
 def list_reports(
     company_id: int | None = Query(default=None),
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> list[ReportItem]:
@@ -127,7 +145,10 @@ def list_reports(
     companies_by_id = {c.id: c for c in db.query(Company).all()}
     scenarios_by_id = {s.id: s for s in db.query(Scenario).all()}
     users_by_id = {u.id: u for u in db.query(User).all()}
-    return [_serialize_report(r, companies_by_id, scenarios_by_id, users_by_id) for r in reports]
+    return [
+        _serialize_report(r, companies_by_id, scenarios_by_id, users_by_id, locale=locale)
+        for r in reports
+    ]
 
 
 @router.post("", response_model=ReportItem, status_code=status.HTTP_201_CREATED)
@@ -157,6 +178,7 @@ def create_report(
             db,
             company=company,
             scenario=scenario,
+            locale=payload.locale,
         )
         title = (payload.title or "").strip() or auto_title
         executive_summary = (payload.executive_summary or "").strip() or auto_summary
@@ -200,12 +222,13 @@ def create_report(
     )
     db.commit()
     db.refresh(report)
-    return _hydrate_single_report(db, report)
+    return _hydrate_single_report(db, report, locale=payload.locale)
 
 
 @router.get("/{report_id}", response_model=ReportItem)
 def get_report(
     report_id: int,
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> ReportItem:
@@ -215,7 +238,7 @@ def get_report(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Report {report_id} not found.",
         )
-    return _hydrate_single_report(db, report)
+    return _hydrate_single_report(db, report, locale=locale)
 
 
 @router.put("/{report_id}", response_model=ReportItem)
@@ -296,6 +319,7 @@ def delete_report(
 def export_report(
     report_id: int,
     export_format: Literal["md", "html"] = Query(default="md", alias="format"),
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> Response:
@@ -325,15 +349,22 @@ def export_report(
     )
 
     if export_format == "md":
-        filename = build_safe_filename(report.title, "md")
+        loc_title, loc_summary, loc_markdown = localize_report_fields(
+            report.title,
+            report.executive_summary,
+            report.content_markdown,
+            locale,
+        )
+        filename = build_safe_filename(loc_title, "md")
+        summary_heading = "Резюме для руководства" if locale == "ru" else "Executive Summary"
         md_content = (
             f"---\n"
-            f"title: {report.title}\n"
+            f"title: {loc_title}\n"
             f"company: {company.name} ({company.ticker})\n"
             f"status: {report.status}\n"
             f"---\n\n"
-            f"> **Executive Summary:** {report.executive_summary}\n\n"
-            f"{report.content_markdown.strip()}\n"
+            f"> **{summary_heading}:** {loc_summary}\n\n"
+            f"{loc_markdown.strip()}\n"
         )
         return Response(
             content=md_content,
@@ -346,6 +377,7 @@ def export_report(
         company=company,
         author_name=author.full_name if author else None,
         scenario=scenario,
+        locale=locale,
     )
     return Response(
         content=html_content,

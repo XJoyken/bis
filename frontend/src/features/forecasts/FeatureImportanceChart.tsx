@@ -11,6 +11,15 @@ import {
 } from "recharts";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CHART_AXIS_LINE,
+  CHART_BAR_CURSOR,
+  CHART_GRID_PROPS,
+  CHART_TICK_SM,
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_ITEM_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+} from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import { formatNumber, type FeatureImportanceItem } from "./types";
 
@@ -50,27 +59,27 @@ export function FeatureImportanceChart({ items, brandColor }: FeatureImportanceC
               layout="vertical"
               margin={{ top: 4, right: 24, left: 16, bottom: 4 }}
             >
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.5} />
+              <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
                 type="number"
-                tick={{ fontSize: 11 }}
+                tick={CHART_TICK_SM}
+                axisLine={CHART_AXIS_LINE}
+                tickLine={CHART_AXIS_LINE}
                 unit="%"
-                className="fill-muted-foreground"
               />
               <YAxis
                 type="category"
                 dataKey="label"
                 width={170}
-                tick={{ fontSize: 11 }}
-                className="fill-muted-foreground"
+                tick={CHART_TICK_SM}
+                axisLine={CHART_AXIS_LINE}
+                tickLine={CHART_AXIS_LINE}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--card))",
-                  borderColor: "hsl(var(--border))",
-                  borderRadius: "0.5rem",
-                  color: "hsl(var(--card-foreground))",
-                }}
+                cursor={CHART_BAR_CURSOR}
+                contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                itemStyle={CHART_TOOLTIP_ITEM_STYLE}
                 formatter={(val: number | string) => [
                   `${formatNumber(Number(val), locale, 1)}%`,
                   t("forecasts.features.importanceLegend"),
@@ -80,7 +89,7 @@ export function FeatureImportanceChart({ items, brandColor }: FeatureImportanceC
                 {data.map((entry, idx) => (
                   <Cell
                     key={entry.feature}
-                    fill={idx === 0 ? brandColor : idx < 3 ? "#0ea5e9" : "#64748b"}
+                    fill={idx === 0 ? brandColor : idx < 3 ? "#0ea5e9" : "#94a3b8"}
                   />
                 ))}
               </Bar>

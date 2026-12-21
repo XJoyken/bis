@@ -74,8 +74,11 @@ export function ScenariosPage() {
   });
 
   const savedQuery = useQuery<ScenarioResponse[]>({
-    queryKey: ["scenarios-list", selectedCompanyId],
-    queryFn: () => apiRequest<ScenarioResponse[]>(`/scenarios?company_id=${selectedCompanyId}`),
+    queryKey: ["scenarios-list", selectedCompanyId, locale],
+    queryFn: () =>
+      apiRequest<ScenarioResponse[]>(
+        `/scenarios?company_id=${selectedCompanyId}&locale=${locale}`
+      ),
     enabled: selectedCompanyId !== null,
   });
 

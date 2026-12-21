@@ -14,6 +14,7 @@ from app.schemas.scenarios import (
     ScenarioSimulateRequest,
     ScenarioSimulationResult,
 )
+from app.services.content_i18n import SupportedLocale
 from app.services.scenario_simulator import (
     create_scenario,
     delete_scenario,
@@ -41,10 +42,11 @@ def run_scenario_simulation(
 @router.get("", response_model=list[ScenarioResponse])
 def get_saved_scenarios(
     company_id: int | None = Query(default=None, ge=1),
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> list[ScenarioResponse]:
-    return list_scenarios(db, company_id=company_id)
+    return list_scenarios(db, company_id=company_id, locale=locale)
 
 
 @router.post("", response_model=ScenarioResponse, status_code=status.HTTP_201_CREATED)

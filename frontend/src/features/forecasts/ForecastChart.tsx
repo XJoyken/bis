@@ -13,6 +13,15 @@ import {
 } from "recharts";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CHART_AXIS_LINE,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_LINE_CURSOR,
+  CHART_TICK_SM,
+  makeActiveDot,
+  makeStaticDot,
+} from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import {
   formatMetricValue,
@@ -50,7 +59,7 @@ function ForecastTooltip({ active, payload, metric }: CustomTooltipProps) {
   const row = payload[0].payload;
 
   return (
-    <div className="rounded-lg border bg-card p-3 text-xs shadow-md space-y-1.5">
+    <div className="rounded-lg border bg-card p-3 text-xs text-card-foreground shadow-md space-y-1.5">
       <div className="font-semibold text-foreground">{row.label}</div>
       {row.actual !== null && (
         <div className="flex items-center justify-between gap-4">
@@ -155,25 +164,30 @@ export function ForecastChart({ run, brandColor }: ForecastChartProps) {
         <div className="h-[340px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 10, right: 20, left: 4, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.6} />
+              <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11 }}
+                tick={CHART_TICK_SM}
+                axisLine={CHART_AXIS_LINE}
+                tickLine={CHART_AXIS_LINE}
                 interval="preserveStartEnd"
                 minTickGap={22}
-                className="fill-muted-foreground"
               />
               <YAxis
-                tick={{ fontSize: 11 }}
-                className="fill-muted-foreground"
+                tick={CHART_TICK_SM}
+                axisLine={CHART_AXIS_LINE}
+                tickLine={CHART_AXIS_LINE}
                 domain={["auto", "auto"]}
               />
-              <Tooltip content={<ForecastTooltip metric={run.target_metric} />} />
+              <Tooltip
+                cursor={CHART_LINE_CURSOR}
+                content={<ForecastTooltip metric={run.target_metric} />}
+              />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {splitLabel && (
                 <ReferenceLine
                   x={splitLabel}
-                  stroke="#94a3b8"
+                  stroke={CHART_COLORS.baseline}
                   strokeDasharray="4 4"
                   strokeWidth={1.25}
                 />
@@ -204,18 +218,18 @@ export function ForecastChart({ run, brandColor }: ForecastChartProps) {
                 stroke={brandColor}
                 strokeWidth={2.5}
                 dot={false}
-                activeDot={{ r: 5 }}
+                activeDot={makeActiveDot(brandColor, 6)}
                 connectNulls={false}
               />
               <Line
                 type="monotone"
                 dataKey="backtest"
                 name={t("forecasts.chart.backtestLegend")}
-                stroke="#7c3aed"
+                stroke="#8b5cf6"
                 strokeWidth={2}
                 strokeDasharray="5 4"
                 dot={false}
-                activeDot={{ r: 4 }}
+                activeDot={makeActiveDot("#8b5cf6", 5)}
                 connectNulls={false}
               />
               <Line
@@ -224,8 +238,8 @@ export function ForecastChart({ run, brandColor }: ForecastChartProps) {
                 name={t("forecasts.chart.forecastLegend")}
                 stroke="#10b981"
                 strokeWidth={2.75}
-                dot={{ r: 3 }}
-                activeDot={{ r: 5 }}
+                dot={makeStaticDot("#10b981")}
+                activeDot={makeActiveDot("#10b981", 6)}
                 connectNulls={false}
               />
             </ComposedChart>

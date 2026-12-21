@@ -19,6 +19,7 @@ from app.schemas.scenarios import (
     ScenarioSimulationResult,
     ScenarioTotals,
 )
+from app.services.content_i18n import SupportedLocale, localize_scenario_fields
 
 
 def _add_months(dt: date, months: int) -> date:
@@ -251,9 +252,15 @@ def _serialize_scenario(
     scenario: Scenario,
     company_name: str,
     created_by_name: str | None,
+    locale: SupportedLocale = "en",
 ) -> ScenarioResponse:
     base_raw = json.loads(scenario.baseline_totals_json or "{}")
     proj_raw = json.loads(scenario.projected_totals_json or "{}")
+    loc_name, loc_description = localize_scenario_fields(
+        scenario.name,
+        scenario.description,
+        locale,
+    )
 
     baseline = ScenarioTotals(
         revenue=float(base_raw.get("revenue", 0.0)),
@@ -274,8 +281,8 @@ def _serialize_scenario(
         company_name=company_name,
         created_by_id=scenario.created_by_id,
         created_by_name=created_by_name,
-        name=scenario.name,
-        description=scenario.description,
+        name=loc_name,
+        description=loc_description,
         horizon_months=scenario.horizon_months,
         price_change_pct=scenario.price_change_pct,
         marketing_change_pct=scenario.marketing_change_pct,
@@ -291,7 +298,11 @@ def _serialize_scenario(
     )
 
 
-def list_scenarios(db: Session, company_id: int | None = None) -> list[ScenarioResponse]:
+def list_scenarios(
+    db: Session,
+    company_id: int | None = None,
+    locale: SupportedLocale = "en",
+) -> list[ScenarioResponse]:
     query = (
         db.query(Scenario, Company.name, User.full_name)
         .join(Company, Company.id == Scenario.company_id)
@@ -301,7 +312,7 @@ def list_scenarios(db: Session, company_id: int | None = None) -> list[ScenarioR
         query = query.filter(Scenario.company_id == company_id)
 
     rows = query.order_by(Scenario.created_at.desc(), Scenario.id.desc()).all()
-    return [_serialize_scenario(sc, cname, uname) for sc, cname, uname in rows]
+    return [_serialize_scenario(sc, cname, uname, locale=locale) for sc, cname, uname in rows]
 
 
 def create_scenario(

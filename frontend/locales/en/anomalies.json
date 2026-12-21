@@ -61,6 +61,16 @@
     "market_share_pct": "Market Share %",
     "multivariate_risk": "Multivariate Risk"
   },
+  "regions": {
+    "North America": "North America",
+    "Europe": "Europe",
+    "APAC": "APAC"
+  },
+  "products": {
+    "Enterprise Cloud": "Enterprise Cloud",
+    "Analytics Suite": "Analytics Suite",
+    "Edge Devices": "Edge Devices"
+  },
   "list": {
     "emptyTitle": "No anomalies match your active filters",
     "emptyBody": "Adjust severity or status filters, switch company scope, or run an automated scan to evaluate newly imported records.",

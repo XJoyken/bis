@@ -27,6 +27,8 @@ import {
   formatMethodLabel,
   formatMetricLabel,
   formatMetricValue,
+  formatProductLineLabel,
+  formatRegionLabel,
 } from "@/features/anomalies/formatters";
 import { TriageDialog } from "@/features/anomalies/TriageDialog";
 import type {
@@ -63,12 +65,13 @@ export function AnomaliesPage() {
   const effectiveCompanyId = scopeAll ? null : selectedCompanyId;
 
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["anomalies", effectiveCompanyId, severityFilter, statusFilter],
+    queryKey: ["anomalies", effectiveCompanyId, severityFilter, statusFilter, locale],
     queryFn: () =>
       fetchAnomalies({
         companyId: effectiveCompanyId,
         severity: severityFilter,
         status: statusFilter,
+        locale,
       }),
     enabled: scopeAll || selectedCompanyId !== null,
   });
@@ -95,7 +98,7 @@ export function AnomaliesPage() {
 
   const triageMutation = useMutation({
     mutationFn: ({ id, payload }: { id: number; payload: AnomalyUpdatePayload }) =>
-      updateAnomalyTriage(id, payload),
+      updateAnomalyTriage(id, payload, locale),
     onSuccess: () => {
       setTriageError(null);
       setActiveAnomaly(null);
@@ -108,6 +111,11 @@ export function AnomaliesPage() {
     },
   });
 
+  const resolvedActiveAnomaly = useMemo(() => {
+    if (!activeAnomaly) return null;
+    return data?.items.find((item) => item.id === activeAnomaly.id) ?? activeAnomaly;
+  }, [activeAnomaly, data?.items]);
+
   const filteredItems = useMemo(() => {
     const items = data?.items ?? [];
     const q = searchText.trim().toLowerCase();
@@ -117,8 +125,12 @@ export function AnomaliesPage() {
         item.title,
         item.summary,
         item.region,
+        formatRegionLabel(t, item.region),
         item.product_line,
+        formatProductLineLabel(t, item.product_line),
         item.metric_name,
+        formatMetricLabel(t, item.metric_name),
+        formatMethodLabel(t, item.detection_method),
         item.company_name,
         item.company_ticker,
         item.assigned_to_name ?? "",
@@ -127,7 +139,7 @@ export function AnomaliesPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [data?.items, searchText]);
+  }, [data?.items, searchText, t]);
 
   const openRisksCount =
     (data?.counts_by_status.open ?? 0) + (data?.counts_by_status.investigating ?? 0);
@@ -422,11 +434,11 @@ export function AnomaliesPage() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span>
                         <strong className="font-medium text-foreground">{t("anomalies.list.region")}:</strong>{" "}
-                        {item.region}
+                        {formatRegionLabel(t, item.region)}
                       </span>
                       <span>
                         <strong className="font-medium text-foreground">{t("anomalies.list.productLine")}:</strong>{" "}
-                        {item.product_line}
+                        {formatProductLineLabel(t, item.product_line)}
                       </span>
                       <span>
                         <strong className="font-medium text-foreground">
@@ -491,7 +503,7 @@ export function AnomaliesPage() {
       </Card>
 
       <TriageDialog
-        anomaly={activeAnomaly}
+        anomaly={resolvedActiveAnomaly}
         analysts={data?.assignable_analysts ?? []}
         canEdit={canManage}
         isSaving={triageMutation.isPending}

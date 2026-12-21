@@ -13,6 +13,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CHART_AXIS_LINE,
+  CHART_BAR_CURSOR,
+  CHART_GRID_PROPS,
+  CHART_TICK_MD,
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_ITEM_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+} from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
@@ -321,16 +330,23 @@ export function DrilldownExplorer({
           <div className="h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.6} />
-                <XAxis dataKey="label" tick={{ fontSize: 12 }} className="fill-muted-foreground" />
-                <YAxis tick={{ fontSize: 12 }} className="fill-muted-foreground" />
+                <CartesianGrid {...CHART_GRID_PROPS} />
+                <XAxis
+                  dataKey="label"
+                  tick={CHART_TICK_MD}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
+                />
+                <YAxis
+                  tick={CHART_TICK_MD}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
+                />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(var(--card))",
-                    borderColor: "hsl(var(--border))",
-                    borderRadius: "0.5rem",
-                    color: "hsl(var(--card-foreground))",
-                  }}
+                  cursor={CHART_BAR_CURSOR}
+                  contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                  labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                  itemStyle={CHART_TOOLTIP_ITEM_STYLE}
                   formatter={(value: number | string, name: string) => [
                     t("dashboard.units.usdM", { value: formatNumber(Number(value), locale, 2) }),
                     name,

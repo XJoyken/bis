@@ -25,7 +25,7 @@ dev-frontend:
 
 dev:
 	@echo "Starting StratOS backend (:8000) and frontend (:5173)..."
-	@(uv run --directory backend uvicorn app.main:app --host 127.0.0.1 --port 8000 & \
+	@(uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 & \
 	  BACK_PID=$$!; \
 	  trap 'kill $$BACK_PID 2>/dev/null || true' INT TERM EXIT; \
 	  npm --prefix frontend run dev)

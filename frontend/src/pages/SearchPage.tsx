@@ -101,7 +101,7 @@ function parseTypeParam(value: string | null): FilterOption {
 }
 
 export function SearchPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { setSelectedCompanyId } = useCompany();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -134,12 +134,13 @@ export function SearchPage() {
   }, [inputValue, urlQuery, searchParams, setSearchParams]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["global-search", debouncedQuery.trim(), activeType],
+    queryKey: ["global-search", debouncedQuery.trim(), activeType, locale],
     queryFn: () =>
       fetchGlobalSearch({
         q: debouncedQuery,
         entityType: activeType,
         limit: 30,
+        locale,
       }),
     placeholderData: (prev) => prev,
   });

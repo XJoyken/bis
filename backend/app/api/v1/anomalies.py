@@ -20,6 +20,7 @@ from app.schemas.anomalies import (
     AssignableAnalyst,
 )
 from app.services.anomaly_detector import run_anomaly_scan
+from app.services.content_i18n import SupportedLocale, localize_anomaly_fields
 
 router = APIRouter(prefix="/anomalies", tags=["anomalies"])
 
@@ -31,9 +32,16 @@ def _serialize_anomaly(
     anomaly: Anomaly,
     companies_by_id: dict[int, Company],
     users_by_id: dict[int, User],
+    locale: SupportedLocale = "en",
 ) -> AnomalyItem:
     company = companies_by_id.get(anomaly.company_id)
     assignee = users_by_id.get(anomaly.assigned_to_id) if anomaly.assigned_to_id is not None else None
+    title, summary, resolution_notes = localize_anomaly_fields(
+        anomaly.title,
+        anomaly.summary,
+        anomaly.resolution_notes,
+        locale,
+    )
     return AnomalyItem(
         id=anomaly.id,
         company_id=anomaly.company_id,
@@ -52,9 +60,9 @@ def _serialize_anomaly(
         detection_method=anomaly.detection_method,
         severity=anomaly.severity,  # type: ignore[arg-type]
         status=anomaly.status,  # type: ignore[arg-type]
-        title=anomaly.title,
-        summary=anomaly.summary,
-        resolution_notes=anomaly.resolution_notes,
+        title=title,
+        summary=summary,
+        resolution_notes=resolution_notes,
         detected_at=anomaly.detected_at,
         updated_at=anomaly.updated_at,
     )
@@ -72,6 +80,7 @@ def list_anomalies(
     status_filter: Literal["open", "investigating", "mitigated", "dismissed"] | None = Query(
         default=None, alias="status"
     ),
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> AnomalyListResponse:
@@ -119,7 +128,7 @@ def list_anomalies(
     ]
 
     return AnomalyListResponse(
-        items=[_serialize_anomaly(a, companies_by_id, users_by_id) for a in anomalies],
+        items=[_serialize_anomaly(a, companies_by_id, users_by_id, locale) for a in anomalies],
         counts_by_severity=counts_by_severity,
         counts_by_status=counts_by_status,
         assignable_analysts=assignable,
@@ -157,6 +166,7 @@ def scan_anomalies(
 def triage_anomaly(
     anomaly_id: int,
     payload: AnomalyUpdateRequest,
+    locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("analyst", "admin")),
 ) -> AnomalyItem:
@@ -213,4 +223,4 @@ def triage_anomaly(
         if assignee_row:
             users_by_id[assignee_row.id] = assignee_row
 
-    return _serialize_anomaly(anomaly, companies_by_id, users_by_id)
+    return _serialize_anomaly(anomaly, companies_by_id, users_by_id, locale)
