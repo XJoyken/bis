@@ -27,10 +27,39 @@ def run_step(label: str, cmd: list[str], cwd: Path) -> bool:
     return True
 
 
+def ensure_postgres_ready(ci_mode: bool) -> bool:
+    db_ctl = REPO_ROOT / "scripts" / "db_ctl.py"
+    if not db_ctl.is_file():
+        print("[FAIL] backend: missing scripts/db_ctl.py")
+        return False
+
+    if ci_mode:
+        return run_step(
+            "backend: wait for postgres",
+            [sys.executable, str(db_ctl), "wait", "--timeout", "30"],
+            REPO_ROOT,
+        )
+
+    probe = subprocess.run(
+        [sys.executable, str(db_ctl), "wait", "--timeout", "3"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if probe.returncode == 0:
+        print("[PASS] backend: postgres reachable")
+        return True
+
+    if not run_step("backend: start postgres", [sys.executable, str(db_ctl), "up"], REPO_ROOT):
+        print("[FAIL] backend: PostgreSQL is unavailable. Start it with 'make db-up' and retry.")
+        return False
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify StratOS backend and frontend stacks.")
     parser.add_argument("--ci", action="store_true", help="Running in CI mode")
-    parser.parse_args()
+    args = parser.parse_args()
 
     failures = 0
 
@@ -42,7 +71,9 @@ def main() -> int:
         else:
             if not run_step("backend: ruff lint", [uv_bin, "run", "--directory", "backend", "ruff", "check", "."], REPO_ROOT):
                 failures += 1
-            if not run_step("backend: pytest", [uv_bin, "run", "--directory", "backend", "pytest", "-q"], REPO_ROOT):
+            if not ensure_postgres_ready(args.ci):
+                failures += 1
+            elif not run_step("backend: pytest", [uv_bin, "run", "--directory", "backend", "pytest", "-q"], REPO_ROOT):
                 failures += 1
 
     if FRONTEND_DIR.is_dir():

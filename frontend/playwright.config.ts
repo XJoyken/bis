@@ -5,6 +5,11 @@ const webPort = Number(process.env.E2E_WEB_PORT || 5173);
 const apiUrl = `http://127.0.0.1:${apiPort}`;
 const webUrl = `http://127.0.0.1:${webPort}`;
 const isolatedPorts = Boolean(process.env.E2E_API_PORT || process.env.E2E_WEB_PORT);
+const isolatedDatabaseUrl =
+  isolatedPorts || process.env.E2E_DATABASE_URL
+    ? process.env.E2E_DATABASE_URL ||
+      "postgresql+psycopg://stratos:stratos@127.0.0.1:5432/stratos_e2e"
+    : undefined;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,8 +35,16 @@ export default defineConfig({
   webServer: [
     {
       command: `uv run --directory ../backend uvicorn app.main:app --host 127.0.0.1 --port ${apiPort}`,
+      ...(isolatedDatabaseUrl
+        ? {
+            env: {
+              ...process.env,
+              DATABASE_URL: isolatedDatabaseUrl,
+            },
+          }
+        : {}),
       url: `${apiUrl}/health`,
-      reuseExistingServer: !process.env.CI && !isolatedPorts,
+      reuseExistingServer: !process.env.CI && !isolatedPorts && !process.env.E2E_DATABASE_URL,
       timeout: 60_000,
     },
     {

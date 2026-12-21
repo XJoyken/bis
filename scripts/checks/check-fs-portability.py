@@ -22,6 +22,7 @@ REQUIRED_EXECUTABLES = [
     "scripts/verify.py",
     "scripts/verify_app.py",
     "scripts/onboard.py",
+    "scripts/db_ctl.py",
 ]
 HOST_PATH_RE = re.compile(r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/)")
 

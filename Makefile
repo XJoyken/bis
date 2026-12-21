@@ -1,29 +1,45 @@
-.PHONY: onboard setup-hooks install seed seed-reset dev-backend dev-frontend dev verify e2e protect-main
+.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs seed seed-reset dev-backend dev-frontend dev verify e2e protect-main
 
 onboard:
 	python3 scripts/onboard.py
 
 setup-hooks:
 	git config core.hooksPath .githooks
-	chmod 755 .githooks/pre-commit .githooks/commit-msg scripts/verify.sh scripts/verify.py scripts/verify_app.py scripts/onboard.py scripts/github/protect_main.py
+	chmod 755 .githooks/pre-commit .githooks/commit-msg scripts/verify.sh scripts/verify.py scripts/verify_app.py scripts/onboard.py scripts/db_ctl.py scripts/github/protect_main.py
 
 install:
 	uv sync --directory backend
 	npm --prefix frontend install
 
+db-up:
+	python3 scripts/db_ctl.py up
+
+db-down:
+	python3 scripts/db_ctl.py down
+
+db-wait:
+	python3 scripts/db_ctl.py wait
+
+db-status:
+	python3 scripts/db_ctl.py status
+
+db-logs:
+	python3 scripts/db_ctl.py logs
+
 seed:
-	uv run --directory backend python -m app.db.seed
+	python3 scripts/db_ctl.py up && uv run --directory backend python -m app.db.seed
 
 seed-reset:
-	uv run --directory backend python -m app.db.seed --reset
+	python3 scripts/db_ctl.py up && uv run --directory backend python -m app.db.seed --reset
 
 dev-backend:
-	uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+	python3 scripts/db_ctl.py up && uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 dev-frontend:
 	npm --prefix frontend run dev
 
 dev:
+	python3 scripts/db_ctl.py up
 	@echo "Starting StratOS backend (:8000) and frontend (:5173)..."
 	@(uv run --directory backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 & \
 	  BACK_PID=$$!; \
@@ -34,6 +50,7 @@ verify:
 	python3 scripts/verify.py
 
 e2e:
+	python3 scripts/db_ctl.py up
 	uv run --directory backend python -m app.db.seed --reset
 	npm --prefix frontend run e2e
 
