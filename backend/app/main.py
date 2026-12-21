@@ -81,10 +81,14 @@ def mount_frontend_spa(target_app: FastAPI, dist_dir: str | Path) -> bool:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
 
         if rel_path:
-            candidate = (dist_root / rel_path).resolve()
-            if not candidate.is_relative_to(dist_root):
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
-            if candidate.is_file():
+            try:
+                candidate = (dist_root / rel_path).resolve()
+                if not candidate.is_relative_to(dist_root):
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+                is_file = candidate.is_file()
+            except OSError as exc:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found") from exc
+            if is_file:
                 headers = {"Cache-Control": "no-cache"} if candidate == index_file else None
                 return FileResponse(candidate, headers=headers)
 

@@ -122,8 +122,10 @@ def test_path_traversal_and_symlink_escape_blocked(tmp_path: Path) -> None:
     dist_dir, secret_file = _create_dist_fixture(tmp_path)
     escaped_link = dist_dir / "leak.txt"
     escaped_link.symlink_to(secret_file)
+    escaped_asset_link = dist_dir / "assets" / "leak.js"
+    escaped_asset_link.symlink_to(secret_file)
 
-    client = TestClient(_build_spa_app(dist_dir))
+    client = TestClient(_build_spa_app(dist_dir), raise_server_exceptions=False)
 
     for probe in (
         "/%2e%2e/secret.txt",
@@ -131,9 +133,14 @@ def test_path_traversal_and_symlink_escape_blocked(tmp_path: Path) -> None:
         "/assets/%2e%2e/%2e%2e/secret.txt",
         "/foo/..%5c..%5csecret.txt",
         "/leak.txt",
+        "/assets/leak.js",
+        "/a%00b",
+        "/" + "a" * 300,
+        "/" + ("a" * 200 + "/") * 25,
+        "/assets/" + "a" * 300,
     ):
         res = client.get(probe)
-        assert res.status_code == 404, f"probe={probe} got {res.status_code}: {res.text}"
+        assert res.status_code == 404, f"probe={probe[:40]} got {res.status_code}: {res.text}"
         assert "TOP_SECRET_VALUE" not in res.text
 
 

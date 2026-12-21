@@ -70,9 +70,9 @@ Perform these steps once in the **Cloudflare Zero Trust Dashboard** for the `xjo
    Copy-Item .env.example .env
    ```
 
-3. Generate a random `JWT_SECRET` in PowerShell:
+3. Generate a cryptographically random `JWT_SECRET` in PowerShell:
    ```powershell
-   -join ((1..48) | ForEach-Object { '{0:x2}' -f (Get-Random -Minimum 0 -Maximum 256) })
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ([BitConverter]::ToString($b) -replace '-', '').ToLower()
    ```
 
 4. Edit `.env` (for example, `notepad .env`) and set at minimum:
@@ -187,14 +187,18 @@ Cloudflare Tunnel allows reusing the same `CLOUDFLARE_TUNNEL_TOKEN` on your fall
 3. Verify `https://bis.xjoyken.dev/health` returns `{"status":"ok","service":"stratos-backend","database":"postgresql"}`.
 
 ### Database State Note
-Each machine maintains its own local `stratos_pgdata` Docker volume. For demo usage, the fallback host automatically seeds the full demo dataset on startup. If you want to copy exact database state from one machine to the other:
+Each machine maintains its own local `stratos_pgdata` Docker volume. For demo usage, the fallback host automatically seeds the full demo dataset on startup. If you want to copy exact database state from one machine to the other (works identically in **Windows PowerShell** and **macOS/Linux** without shell redirection or UTF-16 encoding issues):
 
 ```bash
-# Export on the source machine
-docker compose exec -T db pg_dump -U stratos -d stratos --clean --if-exists > stratos_backup.sql
+# Export on the source machine (PowerShell or bash/zsh)
+docker compose exec -T db pg_dump -U stratos -d stratos --clean --if-exists -f /tmp/stratos_backup.sql
+docker compose cp db:/tmp/stratos_backup.sql ./stratos_backup.sql
+docker compose exec -T db rm -f /tmp/stratos_backup.sql
 
-# Import on the destination machine (after `db` is running)
-docker compose exec -T db psql -U stratos -d stratos < stratos_backup.sql
+# Import on the destination machine after `db` is running (PowerShell or bash/zsh)
+docker compose cp ./stratos_backup.sql db:/tmp/stratos_backup.sql
+docker compose exec -T db psql -U stratos -d stratos -v ON_ERROR_STOP=1 -f /tmp/stratos_backup.sql
+docker compose exec -T db rm -f /tmp/stratos_backup.sql
 ```
 
 *(Never commit `stratos_backup.sql` or `.env` to Git.)*
@@ -204,6 +208,7 @@ docker compose exec -T db psql -U stratos -d stratos < stratos_backup.sql
 ## 6. Troubleshooting
 
 - **Port `8000` already in use:** Stop `make dev` / `make dev-backend` before running `make host-up` / `make host-local`, or set `STRATOS_APP_PORT=8080` in `.env` (this changes only the host loopback port; the tunnel still targets `http://app:8000` internally).
+- **Port `5432` already in use (for example, local PostgreSQL installed on Windows):** Set `STRATOS_PG_PORT=5433` in `.env` (this changes only the host loopback port; `stratos-app` still connects to `db:5432` over the Docker bridge). If customizing `POSTGRES_PASSWORD`, stick to alphanumeric/hyphen/underscore characters so `DATABASE_URL` does not require URL-encoding.
 - **`502 Bad Gateway` on `https://bis.xjoyken.dev`:**
   1. Confirm the Cloudflare Public Hostname points to `HTTP` -> `app:8000` (not `localhost:8000`).
   2. Check container health with `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` — wait until `stratos-app` reports `(healthy)`.
