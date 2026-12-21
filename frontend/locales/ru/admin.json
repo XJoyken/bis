@@ -101,7 +101,23 @@
   "macro": {
     "thresholdsTitle": "Пороги оповещений об аномалиях",
     "thresholdsDescription": "Настройка предупредительных и критических границ для модуля обнаружения аномалий.",
+    "globalScope": "Глобальный (все компании)",
+    "addThresholdButton": "Добавить порог",
+    "createThresholdTitle": "Добавить порог оповещения",
+    "deleteThresholdTitle": "Удалить порог оповещения",
+    "deleteThresholdConfirm": "Удалить порог оповещения для «{metric}» ({scope})? Действие необратимо.",
+    "thresholdCreated": "Порог оповещения для «{metric}» создан.",
     "thresholdSaved": "Пороги для «{metric}» сохранены.",
+    "thresholdDeleted": "Порог оповещения удалён.",
+    "thresholdInvalidMetricKey": "Ключ метрики должен содержать от 2 до 64 строчных латинских букв, цифр или подчёркиваний (snake_case).",
+    "thresholdFields": {
+      "companyScope": "Область действия (компания)",
+      "metricKey": "Ключ метрики (snake_case)",
+      "metricKeyPlaceholder": "например, opex_ratio_max_pct",
+      "metricPresets": "Быстрый выбор",
+      "warnValue": "Порог предупреждения",
+      "criticalValue": "Критический порог"
+    },
     "thresholdsColumns": {
       "metric": "Метрика",
       "company": "Компания",

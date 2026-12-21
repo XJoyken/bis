@@ -92,6 +92,13 @@ export interface AdminThreshold {
   updated_at: string;
 }
 
+export interface AdminThresholdCreatePayload {
+  company_id: number | null;
+  metric_key: string;
+  warn_value: number;
+  critical_value: number;
+}
+
 export interface AdminThresholdUpdatePayload {
   warn_value: number;
   critical_value: number;

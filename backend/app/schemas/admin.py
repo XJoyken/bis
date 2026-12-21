@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 HEX_COLOR_PATTERN = r"^#[0-9a-fA-F]{6}$"
+METRIC_KEY_PATTERN = r"^[a-z0-9_]{2,64}$"
 
 RoleCodeLiteral = Literal["executive", "analyst", "admin"]
 LocaleLiteral = Literal["en", "ru"]
@@ -129,6 +130,13 @@ class AdminThresholdRead(BaseModel):
     critical_value: float
     updated_by_email: str | None
     updated_at: datetime
+
+
+class AdminThresholdCreate(BaseModel):
+    company_id: int | None = None
+    metric_key: str = Field(min_length=2, max_length=64, pattern=METRIC_KEY_PATTERN)
+    warn_value: float
+    critical_value: float
 
 
 class AdminThresholdUpdate(BaseModel):
