@@ -80,7 +80,7 @@ def test_dashboard_summary_kpi_math_yoy_mom_and_plan_vs_actual(
         "market_share_pct",
     ]
 
-    # Independently verify Revenue KPI math directly from SQLite records
+    # Independently verify Revenue KPI math directly from PostgreSQL records
     recs_2026 = (
         db_session.query(FinancialRecord)
         .filter(FinancialRecord.company_id == apex.id)

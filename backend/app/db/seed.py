@@ -10,11 +10,14 @@ import random
 from datetime import date
 from pathlib import Path
 
+from sqlalchemy import inspect, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import hash_password
 from app.db.base import Base
-from app.db.session import SessionLocal, engine
+from app.db.session import SessionLocal, engine, ensure_database_exists, wait_for_db
 from app.models.entities import (
     AlertThreshold,
     Anomaly,
@@ -46,13 +49,38 @@ def _load_macro_rows() -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def reset_and_seed_db(db: Session, *, drop_tables: bool = True) -> dict[str, int]:
-    """Deterministically recreate and populate the full StratOS 2021-2026 dataset."""
+def reset_and_seed_db(
+    db: Session,
+    *,
+    drop_tables: bool = True,
+    recreate_schema: bool = False,
+) -> dict[str, int]:
+    """Deterministically reset and populate the full StratOS 2021-2026 dataset."""
     bind = db.get_bind()
-    db.close()
-    if drop_tables:
+    if recreate_schema:
+        db.rollback()
+        db.close()
+        if isinstance(bind, Engine):
+            bind.dispose()
         Base.metadata.drop_all(bind=bind)
-    Base.metadata.create_all(bind=bind)
+        Base.metadata.create_all(bind=bind)
+    else:
+        db.rollback()
+        existing_tables = set(inspect(bind).get_table_names())
+        expected_tables = set(Base.metadata.tables.keys())
+        if not expected_tables.issubset(existing_tables):
+            Base.metadata.create_all(bind=bind)
+        if drop_tables:
+            db.execute(
+                text(
+                    "TRUNCATE TABLE "
+                    "audit_logs, reports, scenarios, forecast_runs, anomalies, "
+                    "alert_thresholds, financial_records, macro_indicators, "
+                    "users, companies, roles "
+                    "RESTART IDENTITY CASCADE"
+                )
+            )
+            db.commit()
 
     rng = random.Random(42)
 
@@ -589,21 +617,36 @@ def seed_if_empty(db: Session) -> dict[str, int] | None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed or reset StratOS SQLite database.")
-    parser.add_argument("--reset", action="store_true", help="Drop all tables and re-seed deterministically")
+    parser = argparse.ArgumentParser(description="Seed or reset StratOS PostgreSQL database.")
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Truncate all tables, reset sequences, and re-seed deterministically",
+    )
+    parser.add_argument(
+        "--drop-schema",
+        action="store_true",
+        help="Drop all tables, recreate schema, and re-seed deterministically",
+    )
     args = parser.parse_args()
 
-    Base.metadata.create_all(bind=engine)
+    ensure_database_exists(settings.database_url)
+    wait_for_db(engine)
+    if not args.drop_schema:
+        Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
-        if args.reset:
+        if args.drop_schema:
+            counts = reset_and_seed_db(db, drop_tables=True, recreate_schema=True)
+            print(f"[OK] Recreated schema and seeded StratOS PostgreSQL database: {counts}")
+        elif args.reset:
             counts = reset_and_seed_db(db, drop_tables=True)
-            print(f"[OK] Reset and seeded StratOS database: {counts}")
+            print(f"[OK] Reset and seeded StratOS PostgreSQL database: {counts}")
         else:
             counts = seed_if_empty(db)
             if counts is None:
-                print("[OK] StratOS database already seeded (idempotent no-op).")
+                print("[OK] StratOS PostgreSQL database already seeded (idempotent no-op).")
             else:
-                print(f"[OK] Initialized empty StratOS database: {counts}")
+                print(f"[OK] Initialized empty StratOS PostgreSQL database: {counts}")
 
 
 if __name__ == "__main__":

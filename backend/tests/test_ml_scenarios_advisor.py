@@ -218,7 +218,7 @@ def test_decision_advisor_offline_brief_and_ask_en_and_ru(
         assert len(rec["cited_metrics"]) >= 2
         assert rec["risk_level"] in ("low", "moderate", "high", "critical")
 
-    # Russian Interactive Ask grounded in live SQLite numbers
+    # Russian Interactive Ask grounded in live PostgreSQL numbers
     ask_ru = client.post(
         "/api/v1/advisor/ask",
         headers=headers,
