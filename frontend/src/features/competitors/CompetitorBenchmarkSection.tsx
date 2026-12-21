@@ -14,6 +14,18 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CHART_AXIS_LINE,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_LINE_CURSOR,
+  CHART_TICK_MD,
+  CHART_TICK_SM,
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_ITEM_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+  makeActiveDot,
+} from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
@@ -184,16 +196,18 @@ export function CompetitorBenchmarkSection({
           <div className="h-[340px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 10, right: 18, left: 4, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.6} />
+                <CartesianGrid {...CHART_GRID_PROPS} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11 }}
+                  tick={CHART_TICK_SM}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
                   minTickGap={24}
-                  className="fill-muted-foreground"
                 />
                 <YAxis
-                  tick={{ fontSize: 12 }}
-                  className="fill-muted-foreground"
+                  tick={CHART_TICK_MD}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
                   label={{
                     value:
                       unit === "usd_m"
@@ -201,16 +215,14 @@ export function CompetitorBenchmarkSection({
                         : t("competitors.benchmark.axis.pct"),
                     angle: -90,
                     position: "insideLeft",
-                    style: { fontSize: 11, fill: "currentColor" },
+                    style: { fontSize: 11, fill: CHART_COLORS.axis },
                   }}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(var(--card))",
-                    borderColor: "hsl(var(--border))",
-                    borderRadius: "0.5rem",
-                    color: "hsl(var(--card-foreground))",
-                  }}
+                  cursor={CHART_LINE_CURSOR}
+                  contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                  labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                  itemStyle={CHART_TOOLTIP_ITEM_STYLE}
                   formatter={(value: number | string, name: string) => [
                     formatCompMetric(Number(value), unit, locale, t),
                     name,
@@ -228,7 +240,7 @@ export function CompetitorBenchmarkSection({
                       stroke={comp.brand_color}
                       strokeWidth={comp.is_primary ? 3 : 2}
                       dot={false}
-                      activeDot={{ r: 5 }}
+                      activeDot={makeActiveDot(comp.brand_color, 6)}
                     />
                   ))}
               </LineChart>
