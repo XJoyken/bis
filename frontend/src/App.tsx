@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { CompanyProvider } from "@/lib/company-context";
 import { I18nProvider, useI18n } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
 import { AdminPage } from "@/pages/AdminPage";
 import { AdvisorPage } from "@/pages/AdvisorPage";
 import { AnomaliesPage } from "@/pages/AnomaliesPage";
@@ -77,46 +78,48 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <AuthProvider>
-          <CompanyProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route
-                  path="/"
-                  element={
-                    <RequireAuth>
-                      <AppShell />
-                    </RequireAuth>
-                  }
-                >
-                  <Route index element={<Navigate to="/dashboard" replace />} />
-                  <Route path="dashboard" element={<DashboardPage />} />
-                  <Route path="competitors" element={<CompetitorsPage />} />
-                  <Route path="anomalies" element={<AnomaliesPage />} />
-                  <Route path="forecasts" element={<ForecastingPage />} />
-                  <Route path="scenarios" element={<ScenariosPage />} />
-                  <Route path="advisor" element={<AdvisorPage />} />
-                  <Route path="reports" element={<ReportsPage />} />
-                  <Route path="search" element={<SearchPage />} />
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider>
+          <AuthProvider>
+            <CompanyProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
                   <Route
-                    path="admin"
+                    path="/"
                     element={
-                      <RequireAdmin>
-                        <AdminPage />
-                      </RequireAdmin>
+                      <RequireAuth>
+                        <AppShell />
+                      </RequireAuth>
                     }
-                  />
-                </Route>
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
-            </BrowserRouter>
-          </CompanyProvider>
-        </AuthProvider>
-      </I18nProvider>
-    </QueryClientProvider>
+                  >
+                    <Route index element={<Navigate to="/dashboard" replace />} />
+                    <Route path="dashboard" element={<DashboardPage />} />
+                    <Route path="competitors" element={<CompetitorsPage />} />
+                    <Route path="anomalies" element={<AnomaliesPage />} />
+                    <Route path="forecasts" element={<ForecastingPage />} />
+                    <Route path="scenarios" element={<ScenariosPage />} />
+                    <Route path="advisor" element={<AdvisorPage />} />
+                    <Route path="reports" element={<ReportsPage />} />
+                    <Route path="search" element={<SearchPage />} />
+                    <Route
+                      path="admin"
+                      element={
+                        <RequireAdmin>
+                          <AdminPage />
+                        </RequireAdmin>
+                      }
+                    />
+                  </Route>
+                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                </Routes>
+              </BrowserRouter>
+            </CompanyProvider>
+          </AuthProvider>
+        </I18nProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

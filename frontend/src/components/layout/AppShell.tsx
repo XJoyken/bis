@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { type RoleCode, useAuth } from "@/lib/auth-context";
 import { useCompany } from "@/lib/company-context";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -65,17 +66,12 @@ export function AppShell() {
   const { user, logout, demoLogin, updatePreferredLocale } = useAuth();
   const { companies, selectedCompanyId, setSelectedCompanyId } = useCompany();
   const { locale, t } = useI18n();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [quickQuery, setQuickQuery] = useState("");
-  const [darkMode, setDarkMode] = useState<boolean>(() => localStorage.getItem("stratos_theme") === "dark");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-    localStorage.setItem("stratos_theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -358,14 +354,15 @@ export function AppShell() {
             </div>
 
             <Button
+              type="button"
               variant="outline"
               size="icon"
               className="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
-              onClick={() => setDarkMode((prev) => !prev)}
+              onClick={toggleTheme}
               title={t("common.topbar.switchTheme")}
               aria-label={t("common.topbar.switchTheme")}
             >
-              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
 
             <Button

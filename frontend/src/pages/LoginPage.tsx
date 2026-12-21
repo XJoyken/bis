@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Globe, Lock, Mail, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { Globe, Lock, Mail, Moon, ShieldCheck, Sparkles, Sun, UserCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,11 +9,13 @@ import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/lib/api";
 import { type DemoAccountInfo, type RoleCode, useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export function LoginPage() {
   const { user, login, demoLogin, updatePreferredLocale } = useAuth();
   const { locale, t } = useI18n();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("ceo@stratos.local");
@@ -98,28 +100,42 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="inline-flex items-center rounded-md border bg-card p-0.5 shadow-sm">
-          <Globe className="mx-2 h-3.5 w-3.5 text-muted-foreground" />
-          <button
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center rounded-md border bg-card p-0.5 shadow-sm">
+            <Globe className="mx-2 h-3.5 w-3.5 text-muted-foreground" />
+            <button
+              type="button"
+              onClick={() => void updatePreferredLocale("en")}
+              className={cn(
+                "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
+                locale === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => void updatePreferredLocale("ru")}
+              className={cn(
+                "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
+                locale === "ru" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              RU
+            </button>
+          </div>
+
+          <Button
             type="button"
-            onClick={() => void updatePreferredLocale("en")}
-            className={cn(
-              "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
-              locale === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
+            onClick={toggleTheme}
+            title={t("common.topbar.switchTheme")}
+            aria-label={t("common.topbar.switchTheme")}
           >
-            EN
-          </button>
-          <button
-            type="button"
-            onClick={() => void updatePreferredLocale("ru")}
-            className={cn(
-              "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
-              locale === "ru" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            RU
-          </button>
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
         </div>
       </div>
 
