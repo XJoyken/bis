@@ -92,6 +92,133 @@ DEFAULT_RESOLUTION_NOTES_RU: dict[str, str] = {
     ),
 }
 
+SEEDED_SCENARIO_NAMES_RU: dict[str, str] = {
+    "FY2027 Base Growth Plan": "Базовый план роста на 2027 ФГ",
+    "Aggressive Pricing & OPEX Efficiency": "Агрессивное ценообразование и эффективность OPEX",
+    "High-Rate Recession Stress Test": "Стресс-тест: рецессия и высокие ставки",
+}
+
+SEEDED_SCENARIO_DESCRIPTIONS_RU: dict[str, str] = {
+    (
+        "Balanced 2.5% pricing optimization with disciplined OPEX efficiency "
+        "under stable Fed Funds rate."
+    ): (
+        "Сбалансированная оптимизация цен (+2,5%) и дисциплинированная эффективность OPEX "
+        "при стабильной ставке ФРС."
+    ),
+    (
+        "Margin expansion strategy targeting +5% enterprise pricing and "
+        "7% cloud/SG&A automation savings."
+    ): (
+        "Стратегия расширения маржи: +5% к корпоративным ценам и экономия 7% за счёт "
+        "автоматизации облачной инфраструктуры и SG&A."
+    ),
+    (
+        "Downside macro stress: +175 bps rate shock, +2.0% inflation spike, "
+        "and aggressive competitor discounting."
+    ): (
+        "Негативный макроэкономический сценарий: шок ставок +175 б.п., скачок инфляции +2,0% "
+        "и агрессивный демпинг конкурентов."
+    ),
+}
+
+SEEDED_REPORT_TITLES_RU: dict[str, str] = {
+    "Q4 2026 Executive Board Review — Apex Dynamics": (
+        "Итоговый обзор для совета директоров за 4 кв. 2026 — Apex Dynamics"
+    ),
+    "FRED Macroeconomic Sensitivity & Rate-Cut Outlook": (
+        "Макроэкономическая чувствительность (FRED) и прогноз снижения ставок"
+    ),
+    "Competitor Landscape: Vanguard Tech vs Horizon Systems": (
+        "Конкурентный ландшафт: Vanguard Tech и Horizon Systems"
+    ),
+}
+
+SEEDED_REPORT_SUMMARIES_RU: dict[str, str] = {
+    (
+        "Consolidated revenue growth outperformed Vanguard Tech by +3.3pp CAGR, "
+        "while Europe Edge Devices margin compression requires targeted Q1 cost remediation."
+    ): (
+        "Консолидированный рост выручки опередил Vanguard Tech на +3,3 п.п. CAGR, "
+        "при этом сжатие маржи в сегменте «Европа / Периферийные устройства» требует "
+        "адресной оптимизации затрат в 1 кв."
+    ),
+    (
+        "Analysis of US CPI normalization toward 2.2% and Fed Funds easing toward 3.1%, "
+        "unlocking lower financing drag and stronger enterprise IT CapEx."
+    ): (
+        "Анализ нормализации инфляции ИПЦ США (CPI) к 2,2% и снижения ставки ФРС к 3,1%, "
+        "что уменьшает долговую нагрузку и стимулирует корпоративные ИТ-инвестиции (CapEx)."
+    ),
+    (
+        "Benchmark of market share shifts across North America, Europe, and APAC "
+        "highlighting Apex Dynamics' 3.2pp share gain since 2021."
+    ): (
+        "Сравнительный анализ динамики долей рынка в Северной Америке, Европе и "
+        "Азиатско-Тихоокеанском регионе: прирост доли Apex Dynamics составил +3,2 п.п. с 2021 года."
+    ),
+}
+
+SEEDED_REPORT_MARKDOWN_RU: dict[str, str] = {
+    (
+        "# Q4 2026 Executive Board Review\n\n"
+        "## Key Highlights\n"
+        "- **Primary Company:** Apex Dynamics Corp (`APXD`)\n"
+        "- **Growth Engine:** Enterprise Cloud & Analytics Suite drove 78% of consolidated gross margin.\n"
+        "- **Risk Watch:** Europe Edge Devices flagged a critical EBITDA margin compression event in Aug 2026.\n\n"
+        "## Recommended Actions\n"
+        "1. Execute Europe Edge Devices supplier renegotiation to recover 350 bps of gross margin.\n"
+        "2. Reallocate +4% marketing budget toward APAC Analytics Suite renewals.\n"
+    ): (
+        "# Итоговый обзор для совета директоров за 4 кв. 2026\n\n"
+        "## Ключевые итоги\n"
+        "- **Основная компания:** Apex Dynamics Corp (`APXD`)\n"
+        "- **Драйвер роста:** сегменты «Корпоративное облако» и «Аналитическая платформа» "
+        "обеспечили 78% консолидированной валовой маржи.\n"
+        "- **Зона риска:** в сегменте «Европа / Периферийные устройства» в августе 2026 года "
+        "зафиксировано критическое сжатие маржи EBITDA.\n\n"
+        "## Рекомендуемые действия\n"
+        "1. Провести пересмотр контрактов с поставщиками в сегменте «Европа / Периферийные устройства» "
+        "для восстановления 350 б.п. валовой маржи.\n"
+        "2. Перераспределить +4% маркетингового бюджета в продление контрактов "
+        "«Аналитическая платформа» в Азиатско-Тихоокеанском регионе.\n"
+    ),
+    (
+        "# Macroeconomic Sensitivity Brief (2021–2026)\n\n"
+        "## FRED Series Alignment\n"
+        "- **CPI YoY:** Peaked at 9.1% (Jun 2022) and normalized toward 2.1%–2.5% in 2026.\n"
+        "- **Fed Funds Rate:** Declining from 5.33% peak toward 3.08%, reducing debt-service drag.\n"
+        "- **Industrial Production:** Steady expansion to 107.4 supports Enterprise Cloud demand.\n"
+    ): (
+        "# Обзор макроэкономической чувствительности (2021–2026)\n\n"
+        "## Динамика рядов FRED\n"
+        "- **Инфляция CPI г/г:** достигла пика 9,1% (июнь 2022) и нормализовалась до 2,1%–2,5% в 2026 году.\n"
+        "- **Ставка ФРС (Fed Funds):** снижается с пика 5,33% к 3,08%, уменьшая затраты на обслуживание долга.\n"
+        "- **Промышленное производство:** устойчивый рост до 107,4 поддерживает спрос на «Корпоративное облако».\n"
+    ),
+    (
+        "# Competitive Positioning Report\n\n"
+        "## Share Trajectory\n"
+        "- **Apex Dynamics Corp:** Expanded market share steadily via Analytics Suite adoption.\n"
+        "- **Vanguard Tech:** Hardware margin pressure in North America created an enterprise capture window.\n"
+        "- **Nordic Pulse:** Fast-growing challenger in Europe requiring proactive pricing defense.\n"
+    ): (
+        "# Отчёт о конкурентном позиционировании\n\n"
+        "## Траектория долей рынка\n"
+        "- **Apex Dynamics Corp:** устойчивое расширение доли рынка за счёт внедрения «Аналитической платформы».\n"
+        "- **Vanguard Tech:** давление на маржу оборудования в Северной Америке создало окно возможностей "
+        "в корпоративном сегменте.\n"
+        "- **Nordic Pulse:** быстрорастущий конкурент в Европе, требующий проактивной ценовой защиты.\n"
+    ),
+}
+
+MACRO_INDICATOR_NAMES_RU: dict[str, str] = {
+    "CPI_YOY": "Инфляция ИПЦ США (г/г)",
+    "FED_FUNDS": "Эффективная ставка ФРС США",
+    "GDP_GROWTH": "Рост реального ВВП США (г/г)",
+    "INDPRO": "Индекс промышленного производства (2017=100)",
+}
+
 # Compiled regex patterns for dynamically generated anomaly titles (Rules 1-5)
 _RE_TITLE_REVENUE_SHORTFALL = re.compile(
     r"^(?P<segment>.+?)\s+Revenue Plan (?:Shortfall|Miss)\s+\((?P<pct>[-+]?\d+(?:\.\d+)?)%\)$"
@@ -291,3 +418,71 @@ def localize_anomaly_fields(
         localize_anomaly_summary(summary, locale),
         localize_resolution_notes(resolution_notes, locale),
     )
+
+
+def localize_segment_label(label: str, locale: SupportedLocale) -> str:
+    """Translate a segment label such as 'Europe / Edge Devices' or 'Consolidated'."""
+    if locale != "ru" or not label:
+        return label
+    cleaned = label.strip()
+    if cleaned == "Consolidated":
+        return "Консолидировано"
+    if " / " in cleaned:
+        region_part, product_part = cleaned.split(" / ", 1)
+        return (
+            f"{localize_region(region_part.strip(), locale)} / "
+            f"{localize_product_line(product_part.strip(), locale)}"
+        )
+    if cleaned in REGION_TRANSLATIONS_RU:
+        return REGION_TRANSLATIONS_RU[cleaned]
+    if cleaned in PRODUCT_LINE_TRANSLATIONS_RU:
+        return PRODUCT_LINE_TRANSLATIONS_RU[cleaned]
+    return label
+
+
+def localize_scenario_name(name: str, locale: SupportedLocale) -> str:
+    """Translate seeded scenario names while preserving custom user-created names untouched."""
+    if locale != "ru" or not name:
+        return name
+    return SEEDED_SCENARIO_NAMES_RU.get(name, name)
+
+
+def localize_scenario_fields(
+    name: str,
+    description: str,
+    locale: SupportedLocale,
+) -> tuple[str, str]:
+    """Translate seeded scenario name and description while leaving custom scenarios untouched."""
+    if locale != "ru":
+        return name, description
+    return (
+        SEEDED_SCENARIO_NAMES_RU.get(name, name),
+        SEEDED_SCENARIO_DESCRIPTIONS_RU.get(description, description),
+    )
+
+
+def localize_report_fields(
+    title: str,
+    executive_summary: str,
+    content_markdown: str,
+    locale: SupportedLocale,
+) -> tuple[str, str, str]:
+    """Translate seeded strategic reports while preserving edited or custom user reports untouched."""
+    if locale != "ru":
+        return title, executive_summary, content_markdown
+    return (
+        SEEDED_REPORT_TITLES_RU.get(title, title),
+        SEEDED_REPORT_SUMMARIES_RU.get(executive_summary, executive_summary),
+        SEEDED_REPORT_MARKDOWN_RU.get(content_markdown, content_markdown),
+    )
+
+
+def localize_macro_indicator_name(
+    series_code: str,
+    indicator_name: str,
+    locale: SupportedLocale,
+) -> str:
+    """Translate standard FRED macro indicator names while preserving custom series untouched."""
+    if locale != "ru":
+        return indicator_name
+    return MACRO_INDICATOR_NAMES_RU.get(series_code.strip().upper(), indicator_name)

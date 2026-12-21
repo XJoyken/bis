@@ -7,14 +7,34 @@ import type {
   ReportUpdatePayload,
 } from "./types";
 
-export async function fetchReports(companyId?: number | null): Promise<ReportItem[]> {
-  const qs = companyId != null ? `?company_id=${companyId}` : "";
-  return apiRequest<ReportItem[]>(`/reports${qs}`);
+export async function fetchReports(
+  companyId?: number | null,
+  locale?: "en" | "ru"
+): Promise<ReportItem[]> {
+  const qs = new URLSearchParams();
+  if (companyId != null) {
+    qs.set("company_id", String(companyId));
+  }
+  if (locale) {
+    qs.set("locale", locale);
+  }
+  const query = qs.toString();
+  return apiRequest<ReportItem[]>(`/reports${query ? `?${query}` : ""}`);
 }
 
-export async function fetchReportScenarios(companyId?: number | null): Promise<ReportScenarioOption[]> {
-  const qs = companyId != null ? `?company_id=${companyId}` : "";
-  return apiRequest<ReportScenarioOption[]>(`/reports/scenarios${qs}`);
+export async function fetchReportScenarios(
+  companyId?: number | null,
+  locale?: "en" | "ru"
+): Promise<ReportScenarioOption[]> {
+  const qs = new URLSearchParams();
+  if (companyId != null) {
+    qs.set("company_id", String(companyId));
+  }
+  if (locale) {
+    qs.set("locale", locale);
+  }
+  const query = qs.toString();
+  return apiRequest<ReportScenarioOption[]>(`/reports/scenarios${query ? `?${query}` : ""}`);
 }
 
 export async function createReport(payload: ReportCreatePayload): Promise<ReportItem> {
@@ -48,7 +68,8 @@ export async function uploadFinancialCsv(file: File): Promise<CsvImportResponse>
 
 export async function exportReportFile(
   reportId: number,
-  format: "md" | "html"
+  format: "md" | "html",
+  locale?: "en" | "ru"
 ): Promise<{ openedWindow: boolean }> {
   const token = getStoredToken();
   const headers = new Headers();
@@ -56,7 +77,12 @@ export async function exportReportFile(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`/api/v1/reports/${reportId}/export?format=${format}`, {
+  const qs = new URLSearchParams({ format });
+  if (locale) {
+    qs.set("locale", locale);
+  }
+
+  const response = await fetch(`/api/v1/reports/${reportId}/export?${qs.toString()}`, {
     method: "GET",
     headers,
   });

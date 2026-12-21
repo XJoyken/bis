@@ -115,6 +115,12 @@
       "cash_flow_zscore": "Operating Cash Flow Z-Score",
       "market_share_drop_pct": "Market Share Drop (%)"
     },
+    "seriesNames": {
+      "CPI_YOY": "US CPI Inflation (YoY)",
+      "FED_FUNDS": "Effective Federal Funds Rate",
+      "GDP_GROWTH": "US Real GDP Growth (YoY)",
+      "INDPRO": "Industrial Production Index (2017=100)"
+    },
     "indicatorsTitle": "Macroeconomic Indicators (FRED)",
     "indicatorsDescription": "Maintain monthly macroeconomic time-series inputs powering forecasting and scenario modeling.",
     "addButton": "Add Indicator",

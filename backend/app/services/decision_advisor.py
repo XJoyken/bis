@@ -20,6 +20,27 @@ from app.schemas.advisor import (
     AdvisorResponse,
     RecommendationRiskLevel,
 )
+from app.services.content_i18n import (
+    localize_anomaly_title,
+    localize_scenario_name,
+    localize_segment_label,
+)
+
+_RISK_LABELS_RU: dict[str, str] = {
+    "low": "низкий",
+    "moderate": "умеренный",
+    "elevated": "повышенный",
+    "high": "высокий",
+    "critical": "критический",
+}
+
+_FORECAST_METRIC_LABELS_RU: dict[str, str] = {
+    "revenue": "выручка",
+    "net_profit": "чистая прибыль",
+    "operating_cash_flow": "операционный денежный поток",
+    "sales_volume": "объём продаж",
+    "market_share_pct": "доля рынка",
+}
 
 
 def _utcnow() -> datetime:
@@ -30,6 +51,7 @@ def _build_context_snapshot(
     db: Session,
     company_id: int,
     scenario_id: int | None,
+    locale: AdvisorLocale = "en",
 ) -> tuple[Company, AdvisorContextSnapshot]:
     company = db.query(Company).filter(Company.id == company_id).first()
     if company is None:
@@ -204,6 +226,16 @@ def _build_context_snapshot(
         )
         macro_vals["CPI_YOY"] = float(latest_cpi_row.value) if latest_cpi_row else 2.2
 
+    localized_worst_label = localize_segment_label(worst_label, locale)
+    localized_top_anomaly = (
+        localize_anomaly_title(top_anomaly_title, locale) if top_anomaly_title else None
+    )
+    localized_scenario_name = (
+        localize_scenario_name(selected_scenario_name, locale)
+        if selected_scenario_name
+        else None
+    )
+
     snapshot = AdvisorContextSnapshot(
         latest_period=latest_period.isoformat(),
         ltm_revenue=round(ltm_rev, 2),
@@ -211,16 +243,16 @@ def _build_context_snapshot(
         ltm_ebitda_margin_pct=round(ltm_ebitda_margin_pct, 2),
         revenue_yoy_pct=round(revenue_yoy_pct, 2),
         revenue_mom_pct=round(revenue_mom_pct, 2),
-        worst_segment_label=worst_label,
+        worst_segment_label=localized_worst_label,
         worst_segment_variance_pct=round(worst_var, 2),
         open_high_anomalies=open_high_anomalies,
-        top_anomaly_title=top_anomaly_title,
+        top_anomaly_title=localized_top_anomaly,
         market_share_pct=round(market_share_pct, 2),
         top_competitor_name=top_competitor_name,
         competitor_share_gap_pp=round(competitor_share_gap_pp, 2),
         latest_forecast_metric=latest_forecast_metric,
         latest_forecast_delta_pct=latest_forecast_delta_pct,
-        selected_scenario_name=selected_scenario_name,
+        selected_scenario_name=localized_scenario_name,
         selected_scenario_profit_delta_pct=selected_scenario_profit_delta_pct,
         selected_scenario_risk=selected_scenario_risk,
         latest_fed_funds=round(macro_vals["FED_FUNDS"], 2),
@@ -520,19 +552,25 @@ def _build_offline_ru(
     comp_label = s.top_competitor_name or "основного конкурента"
     gap_sign = "+" if s.competitor_share_gap_pp >= 0 else ""
 
+    scenario_risk_ru = _RISK_LABELS_RU.get(s.selected_scenario_risk or "", s.selected_scenario_risk or "")
+    forecast_metric_ru = _FORECAST_METRIC_LABELS_RU.get(
+        s.latest_forecast_metric or "",
+        s.latest_forecast_metric or "",
+    )
+
     scenario_clause = ""
     if s.selected_scenario_name and s.selected_scenario_profit_delta_pct is not None:
         sc_sign = "+" if s.selected_scenario_profit_delta_pct >= 0 else ""
         scenario_clause = (
             f" В выбранном сценарии «{s.selected_scenario_name}» прогнозная чистая прибыль изменяется на "
-            f"{sc_sign}{s.selected_scenario_profit_delta_pct:.1f}% при уровне риска безубыточности «{s.selected_scenario_risk}»."
+            f"{sc_sign}{s.selected_scenario_profit_delta_pct:.1f}% при уровне риска безубыточности «{scenario_risk_ru}»."
         )
 
     forecast_clause = ""
     if s.latest_forecast_metric and s.latest_forecast_delta_pct is not None:
         fc_sign = "+" if s.latest_forecast_delta_pct >= 0 else ""
         forecast_clause = (
-            f" Последний ML-прогноз по метрике {s.latest_forecast_metric} указывает на динамику "
+            f" Последний ML-прогноз по метрике «{forecast_metric_ru}» указывает на динамику "
             f"{fc_sign}{s.latest_forecast_delta_pct:.1f}% к среднему за 12 месяцев."
         )
 
@@ -589,7 +627,7 @@ def _build_offline_ru(
 
     rec_comp = AdvisorRecommendation(
         title=f"Укрепить долю рынка относительно {comp_label}",
-        action="Перераспределить +3%–4% маркетингового бюджета в высокомаржинальные продления Enterprise Cloud и Analytics.",
+        action="Перераспределить +3%–4% маркетингового бюджета в высокомаржинальные продления «Корпоративного облака» и «Аналитической платформы».",
         rationale=(
             f"Текущая доля рынка — {s.market_share_pct:.1f}% ({gap_sign}{s.competitor_share_gap_pp:.1f} п.п. к "
             f"{comp_label}), а годовой темп роста выручки {s.revenue_yoy_pct:+.1f}% позволяет ускорить захват доли."
@@ -597,7 +635,7 @@ def _build_offline_ru(
         cited_metrics=[
             f"Доля рынка: {s.market_share_pct:.1f}%",
             f"Разрыв с {comp_label}: {gap_sign}{s.competitor_share_gap_pp:.1f} п.п.",
-            f"Рост выручки YoY: {s.revenue_yoy_pct:+.1f}%",
+            f"Рост выручки г/г: {s.revenue_yoy_pct:+.1f}%",
         ],
         risk_level="moderate" if s.competitor_share_gap_pp < 0 else "low",
         expected_impact="Прирост доли рынка на +0.6–1.1 п.п. в горизонте 4 кварталов при сохранении маржинальности.",
@@ -614,12 +652,12 @@ def _build_offline_ru(
             action="Совместить точечную индексацию цен (+2.5%) с автоматизацией OPEX (4%–5%) для хеджирования процентного риска.",
             rationale=(
                 f"Выбранный сценарий меняет чистую прибыль на {s.selected_scenario_profit_delta_pct:+.1f}% "
-                f"(риск: {s.selected_scenario_risk}) на фоне ставки ФРС {s.latest_fed_funds:.2f}% "
+                f"(риск: {scenario_risk_ru}) на фоне ставки ФРС {s.latest_fed_funds:.2f}% "
                 f"и инфляции CPI {s.latest_cpi_yoy:.2f}%."
             ),
             cited_metrics=[
                 f"Дельта прибыли сценария: {s.selected_scenario_profit_delta_pct:+.1f}%",
-                f"Риск безубыточности: {s.selected_scenario_risk}",
+                f"Риск безубыточности: {scenario_risk_ru}",
                 f"Ставка ФРС: {s.latest_fed_funds:.2f}%",
                 f"CPI г/г: {s.latest_cpi_yoy:.2f}%",
             ],
@@ -628,7 +666,7 @@ def _build_offline_ru(
         )
     else:
         fc_metric_chip = (
-            f"ML-прогноз ({s.latest_forecast_metric}): {s.latest_forecast_delta_pct:+.1f}%"
+            f"ML-прогноз ({forecast_metric_ru}): {s.latest_forecast_delta_pct:+.1f}%"
             if s.latest_forecast_metric and s.latest_forecast_delta_pct is not None
             else f"Импульс выручки м/м: {s.revenue_mom_pct:+.1f}%"
         )
@@ -686,7 +724,7 @@ def generate_advisor_response(
     locale: AdvisorLocale = "en",
     question: str | None = None,
 ) -> AdvisorResponse:
-    company, snapshot = _build_context_snapshot(db, company_id, scenario_id)
+    company, snapshot = _build_context_snapshot(db, company_id, scenario_id, locale=locale)
 
     llm_result = _try_external_llm(company.name, snapshot, locale, question)
     if llm_result is not None:

@@ -33,6 +33,7 @@ export interface ReportCreatePayload {
   content_markdown?: string;
   status?: ReportStatus;
   auto_generate?: boolean;
+  locale?: "en" | "ru";
 }
 
 export interface ReportUpdatePayload {

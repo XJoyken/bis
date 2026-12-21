@@ -27,8 +27,11 @@ export function AdvisorPage() {
   const [qaResponse, setQaResponse] = useState<AdvisorResponse | null>(null);
 
   const scenariosQuery = useQuery<ScenarioOption[]>({
-    queryKey: ["advisor-scenarios", selectedCompanyId],
-    queryFn: () => apiRequest<ScenarioOption[]>(`/scenarios?company_id=${selectedCompanyId}`),
+    queryKey: ["advisor-scenarios", selectedCompanyId, locale],
+    queryFn: () =>
+      apiRequest<ScenarioOption[]>(
+        `/scenarios?company_id=${selectedCompanyId}&locale=${locale}`
+      ),
     enabled: selectedCompanyId !== null,
   });
 

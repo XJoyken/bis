@@ -24,6 +24,7 @@ import { useI18n } from "@/lib/i18n";
 import { AdminModal } from "./AdminModal";
 
 const SERIES_OPTIONS = ["CPI_YOY", "FED_FUNDS", "GDP_GROWTH", "INDPRO"] as const;
+const KNOWN_SERIES_KEYS = new Set<string>(SERIES_OPTIONS);
 
 const KNOWN_METRIC_KEYS = new Set([
   "revenue_plan_miss_pct",
@@ -101,6 +102,11 @@ export function MacroThresholdsTab() {
     KNOWN_METRIC_KEYS.has(metricKey)
       ? t(`admin.macro.metricLabels.${metricKey}`)
       : metricKey;
+
+  const getSeriesName = (seriesCode: string, fallbackName: string) =>
+    KNOWN_SERIES_KEYS.has(seriesCode)
+      ? t(`admin.macro.seriesNames.${seriesCode}`)
+      : fallbackName;
 
   const updateThresholdMut = useMutation({
     mutationFn: ({ id, warn, critical }: { id: number; warn: number; critical: number }) =>
@@ -435,7 +441,9 @@ export function MacroThresholdsTab() {
                       <td className="px-4 py-2.5">
                         <Badge variant="outline">{row.series_code}</Badge>
                       </td>
-                      <td className="px-4 py-2.5 text-xs">{row.indicator_name}</td>
+                      <td className="px-4 py-2.5 text-xs">
+                        {getSeriesName(row.series_code, row.indicator_name)}
+                      </td>
                       <td className="px-4 py-2.5 font-mono text-xs font-semibold">
                         {row.value} {row.unit}
                       </td>

@@ -47,6 +47,7 @@ class ReportCreateRequest(BaseModel):
     content_markdown: str | None = None
     status: ReportStatus = "draft"
     auto_generate: bool = False
+    locale: Literal["en", "ru"] = "en"
 
 
 class ReportUpdateRequest(BaseModel):
