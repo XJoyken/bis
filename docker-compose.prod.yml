@@ -1,0 +1,31 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stratos-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-stratos}:${POSTGRES_PASSWORD:-stratos}@db:5432/${POSTGRES_DB:-stratos}"
+      FRONTEND_DIST_DIR: "/app/frontend/dist"
+      JWT_SECRET: "${JWT_SECRET:-stratos-local-dev-jwt-secret-change-in-prod-2026}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-https://bis.xjoyken.dev,http://localhost:8000,http://127.0.0.1:8000}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+    ports:
+      - "127.0.0.1:${STRATOS_APP_PORT:-8000}:8000"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: stratos-cloudflared
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:-}"
