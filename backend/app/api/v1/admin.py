@@ -16,6 +16,7 @@ from app.schemas.admin import (
     AdminMacroCreate,
     AdminMacroRead,
     AdminMacroUpdate,
+    AdminThresholdCreate,
     AdminThresholdRead,
     AdminThresholdUpdate,
     AdminUserCreate,
@@ -187,6 +188,15 @@ def get_thresholds(
     return admin_crud.list_thresholds(db)
 
 
+@router.post("/thresholds", response_model=AdminThresholdRead, status_code=status.HTTP_201_CREATED)
+def post_threshold(
+    payload: AdminThresholdCreate,
+    current_user: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> AdminThresholdRead:
+    return admin_crud.create_threshold(db, payload, current_user)
+
+
 @router.put("/thresholds/{threshold_id}", response_model=AdminThresholdRead)
 def put_threshold(
     threshold_id: int,
@@ -195,6 +205,16 @@ def put_threshold(
     db: Session = Depends(get_db),
 ) -> AdminThresholdRead:
     return admin_crud.update_threshold(db, threshold_id, payload, current_user)
+
+
+@router.delete("/thresholds/{threshold_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_threshold(
+    threshold_id: int,
+    current_user: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> Response:
+    admin_crud.delete_threshold(db, threshold_id, current_user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # --- Audit Logs & 1-Click Demo DB Reset ---

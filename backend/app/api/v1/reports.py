@@ -135,11 +135,13 @@ def list_reports(
     company_id: int | None = Query(default=None),
     locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> list[ReportItem]:
     query = db.query(Report)
     if company_id is not None:
         query = query.filter(Report.company_id == company_id)
+    if current_user.role.code == "executive":
+        query = query.filter(Report.status == "published")
     reports = query.order_by(Report.updated_at.desc(), Report.id.desc()).all()
 
     companies_by_id = {c.id: c for c in db.query(Company).all()}
@@ -230,13 +232,18 @@ def get_report(
     report_id: int,
     locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> ReportItem:
     report = db.query(Report).filter(Report.id == report_id).first()
     if report is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Report {report_id} not found.",
+        )
+    if current_user.role.code == "executive" and report.status != "published":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Draft and archived reports are restricted to analysts and administrators.",
         )
     return _hydrate_single_report(db, report, locale=locale)
 
@@ -299,6 +306,11 @@ def delete_report(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Report {report_id} not found.",
         )
+    if report.author_id != current_user.id and current_user.role.code != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the report author or an administrator can delete this report.",
+        )
 
     title = report.title
     db.delete(report)
@@ -321,13 +333,18 @@ def export_report(
     export_format: Literal["md", "html"] = Query(default="md", alias="format"),
     locale: SupportedLocale = Query(default="en"),
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> Response:
     report = db.query(Report).filter(Report.id == report_id).first()
     if report is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Report {report_id} not found.",
+        )
+    if current_user.role.code == "executive" and report.status != "published":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Draft and archived reports are restricted to analysts and administrators.",
         )
 
     company = db.query(Company).filter(Company.id == report.company_id).first()

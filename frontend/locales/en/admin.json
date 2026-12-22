@@ -101,7 +101,23 @@
   "macro": {
     "thresholdsTitle": "Anomaly Alert Thresholds",
     "thresholdsDescription": "Tune warning and critical boundaries used by the automated anomaly detection engine.",
+    "globalScope": "Global (All Companies)",
+    "addThresholdButton": "Add Threshold",
+    "createThresholdTitle": "Add Alert Threshold",
+    "deleteThresholdTitle": "Delete Alert Threshold",
+    "deleteThresholdConfirm": "Delete alert threshold for {metric} ({scope})? This action cannot be undone.",
+    "thresholdCreated": "Alert threshold for {metric} created.",
     "thresholdSaved": "Threshold for {metric} saved.",
+    "thresholdDeleted": "Alert threshold deleted.",
+    "thresholdInvalidMetricKey": "Metric key must be 2–64 lowercase letters, digits, or underscores (snake_case).",
+    "thresholdFields": {
+      "companyScope": "Company Scope",
+      "metricKey": "Metric Key (snake_case)",
+      "metricKeyPlaceholder": "e.g. opex_ratio_max_pct",
+      "metricPresets": "Quick presets",
+      "warnValue": "Warning Value",
+      "criticalValue": "Critical Value"
+    },
     "thresholdsColumns": {
       "metric": "Metric Key",
       "company": "Company Scope",

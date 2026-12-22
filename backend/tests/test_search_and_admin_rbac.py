@@ -25,7 +25,13 @@ def test_search_browse_mode_and_all_four_entities(client: TestClient) -> None:
         assert body["counts_by_type"]["companies"] == 4
         assert body["counts_by_type"]["anomalies"] >= 6
         assert body["counts_by_type"]["scenarios"] >= 3
-        assert body["counts_by_type"]["reports"] >= 3
+        if role == "executive":
+            assert body["counts_by_type"]["reports"] == 2
+            report_hits = [h for h in body["results"] if h["entity_type"] == "reports"]
+            assert len(report_hits) == 2
+            assert all(h["badge"] == "published" for h in report_hits)
+        else:
+            assert body["counts_by_type"]["reports"] >= 3
         assert body["total_hits"] == sum(body["counts_by_type"].values())
         returned_types = {hit["entity_type"] for hit in body["results"]}
         assert returned_types == {"companies", "anomalies", "scenarios", "reports"}
@@ -42,10 +48,28 @@ def test_search_query_hits_and_entity_type_filters(client: TestClient) -> None:
     assert apex["counts_by_type"]["anomalies"] >= 1
     assert apex["counts_by_type"]["scenarios"] >= 1
     assert apex["counts_by_type"]["reports"] >= 1
-    assert any(h["route_path"] == "/dashboard" for h in apex["results"])
-    assert any(h["route_path"] == "/anomalies" for h in apex["results"])
-    assert any(h["route_path"] == "/scenarios" for h in apex["results"])
-    assert any(h["route_path"] == "/reports" for h in apex["results"])
+    assert any(
+        h["entity_type"] == "companies" and h["route_path"] == f"/dashboard?company_id={h['entity_id']}"
+        for h in apex["results"]
+    )
+    assert any(
+        h["entity_type"] == "anomalies"
+        and h["route_path"].startswith("/anomalies?company_id=")
+        and h["route_path"].endswith(f"&anomaly_id={h['entity_id']}")
+        for h in apex["results"]
+    )
+    assert any(
+        h["entity_type"] == "scenarios"
+        and h["route_path"].startswith("/scenarios?company_id=")
+        and h["route_path"].endswith(f"&scenario_id={h['entity_id']}")
+        for h in apex["results"]
+    )
+    assert any(
+        h["entity_type"] == "reports"
+        and h["route_path"].startswith("/reports?company_id=")
+        and h["route_path"].endswith(f"&report_id={h['entity_id']}")
+        for h in apex["results"]
+    )
 
     # Targeted entity matches
     sc_res = client.get("/api/v1/search", params={"q": "Recession"}, headers=headers)
@@ -84,6 +108,42 @@ def test_search_query_hits_and_entity_type_filters(client: TestClient) -> None:
     # Invalid entity type -> 400
     bad_type = client.get("/api/v1/search", params={"q": "Apex", "types": "unknown"}, headers=headers)
     assert bad_type.status_code == 400
+
+
+def test_search_hides_draft_reports_from_executive_and_shows_to_analyst_admin(client: TestClient) -> None:
+    exec_headers = auth_headers(client, "executive")
+    exec_res = client.get(
+        "/api/v1/search",
+        params={"q": "Competitor Landscape"},
+        headers=exec_headers,
+    )
+    assert exec_res.status_code == 200
+    exec_body = exec_res.json()
+    assert exec_body["counts_by_type"]["reports"] == 0
+    assert not any(h["entity_type"] == "reports" for h in exec_body["results"])
+
+    exec_vanguard = client.get(
+        "/api/v1/search",
+        params={"q": "Vanguard", "types": "reports"},
+        headers=exec_headers,
+    )
+    assert exec_vanguard.status_code == 200
+    assert all(h["badge"] == "published" for h in exec_vanguard.json()["results"])
+
+    for role in ("analyst", "admin"):
+        role_headers = auth_headers(client, role)
+        res = client.get(
+            "/api/v1/search",
+            params={"q": "Competitor Landscape"},
+            headers=role_headers,
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["counts_by_type"]["reports"] >= 1
+        draft_hits = [h for h in body["results"] if h["entity_type"] == "reports" and h["badge"] == "draft"]
+        assert len(draft_hits) >= 1
+        assert draft_hits[0]["route_path"].startswith("/reports?company_id=")
+        assert draft_hits[0]["route_path"].endswith(f"&report_id={draft_hits[0]['entity_id']}")
 
 
 # --- DEMO-04: Strict RBAC Enforcement (401 / 403) ---

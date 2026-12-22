@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -38,10 +39,17 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function ScenariosPage() {
-  const { selectedCompanyId, selectedCompany } = useCompany();
+  const { companies, selectedCompanyId, selectedCompany, setSelectedCompanyId } = useCompany();
   const { user } = useAuth();
   const { locale, t } = useI18n();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+
+  const companyIdParam = searchParams.get("company_id");
+  const scenarioIdParam = searchParams.get("scenario_id");
+  const appliedCompanyParamRef = useRef<string | null>(null);
+  const appliedScenarioParamRef = useRef<string | null>(null);
+  const cardRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const [levers, setLevers] = useState<ScenarioLevers>(PRESET_LEVERS.base);
   const [debouncedLevers, setDebouncedLevers] = useState<ScenarioLevers>(PRESET_LEVERS.base);
@@ -50,7 +58,23 @@ export function ScenariosPage() {
   const [scenarioDesc, setScenarioDesc] = useState("");
   const [compareAId, setCompareAId] = useState<number | null>(null);
   const [compareBId, setCompareBId] = useState<number | null>(null);
+  const [highlightedScenarioId, setHighlightedScenarioId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!companyIdParam) {
+      appliedCompanyParamRef.current = null;
+      return;
+    }
+    if (companies.length === 0 || appliedCompanyParamRef.current === companyIdParam) {
+      return;
+    }
+    const parsedCompanyId = Number(companyIdParam);
+    if (Number.isInteger(parsedCompanyId) && companies.some((c) => c.id === parsedCompanyId)) {
+      appliedCompanyParamRef.current = companyIdParam;
+      setSelectedCompanyId(parsedCompanyId);
+    }
+  }, [companyIdParam, companies, setSelectedCompanyId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -96,6 +120,58 @@ export function ScenariosPage() {
         : (items[1]?.id ?? items[0].id)
     );
   }, [savedQuery.data]);
+
+  useEffect(() => {
+    if (!scenarioIdParam) {
+      appliedScenarioParamRef.current = null;
+      return;
+    }
+    if (appliedScenarioParamRef.current === scenarioIdParam) {
+      return;
+    }
+    if (companyIdParam) {
+      const expectedCompanyId = Number(companyIdParam);
+      if (
+        Number.isInteger(expectedCompanyId) &&
+        companies.some((c) => c.id === expectedCompanyId) &&
+        selectedCompanyId !== expectedCompanyId
+      ) {
+        return;
+      }
+    }
+    const parsedScenarioId = Number(scenarioIdParam);
+    if (!Number.isInteger(parsedScenarioId)) {
+      return;
+    }
+    const items = savedQuery.data ?? [];
+    const target = items.find((s) => s.id === parsedScenarioId);
+    if (!target) {
+      return;
+    }
+    appliedScenarioParamRef.current = scenarioIdParam;
+    const targetLevers: ScenarioLevers = {
+      horizon_months: target.horizon_months,
+      price_change_pct: target.price_change_pct,
+      marketing_change_pct: target.marketing_change_pct,
+      cost_efficiency_pct: target.cost_efficiency_pct,
+      rate_shock_bps: target.rate_shock_bps,
+      inflation_shock_pct: target.inflation_shock_pct,
+      competitor_aggression_pct: target.competitor_aggression_pct,
+    };
+    setLevers(targetLevers);
+    setDebouncedLevers(targetLevers);
+    setCompareAId(target.id);
+    setCompareBId((prev) => {
+      if (prev && prev !== target.id && items.some((s) => s.id === prev)) {
+        return prev;
+      }
+      return items.find((s) => s.id !== target.id)?.id ?? target.id;
+    });
+    setHighlightedScenarioId(target.id);
+    window.requestAnimationFrame(() => {
+      cardRefs.current[target.id]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }, [scenarioIdParam, companyIdParam, companies, selectedCompanyId, savedQuery.data]);
 
   const saveMutation = useMutation<ScenarioResponse, Error, ScenarioCreateRequest>({
     mutationFn: (payload) =>
@@ -533,7 +609,14 @@ export function ScenariosPage() {
                 return (
                   <div
                     key={sc.id}
-                    className="flex flex-col justify-between rounded-lg border bg-background p-4 space-y-3"
+                    ref={(el) => {
+                      cardRefs.current[sc.id] = el;
+                    }}
+                    data-scenario-id={sc.id}
+                    className={cn(
+                      "flex flex-col justify-between rounded-lg border bg-background p-4 space-y-3 transition-shadow",
+                      highlightedScenarioId === sc.id && "ring-2 ring-primary border-primary bg-primary/5"
+                    )}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">

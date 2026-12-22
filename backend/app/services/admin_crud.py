@@ -28,6 +28,7 @@ from app.schemas.admin import (
     AdminMacroCreate,
     AdminMacroRead,
     AdminMacroUpdate,
+    AdminThresholdCreate,
     AdminThresholdRead,
     AdminThresholdUpdate,
     AdminUserCreate,
@@ -521,6 +522,82 @@ def list_thresholds(db: Session) -> list[AdminThresholdRead]:
     ]
 
 
+def create_threshold(
+    db: Session, payload: AdminThresholdCreate, actor: User
+) -> AdminThresholdRead:
+    metric_key = payload.metric_key.strip().lower()
+    company_name: str | None = None
+
+    if payload.company_id is not None:
+        comp = db.query(Company).filter(Company.id == payload.company_id).first()
+        if comp is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company not found.",
+            )
+        company_name = comp.name
+        dup = (
+            db.query(AlertThreshold)
+            .filter(
+                AlertThreshold.company_id == payload.company_id,
+                AlertThreshold.metric_key == metric_key,
+            )
+            .first()
+        )
+    else:
+        dup = (
+            db.query(AlertThreshold)
+            .filter(
+                AlertThreshold.company_id.is_(None),
+                AlertThreshold.metric_key == metric_key,
+            )
+            .first()
+        )
+
+    if dup is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Alert threshold for metric '{metric_key}' already exists.",
+        )
+
+    threshold = AlertThreshold(
+        company_id=payload.company_id,
+        updated_by_id=actor.id,
+        metric_key=metric_key,
+        warn_value=payload.warn_value,
+        critical_value=payload.critical_value,
+    )
+    db.add(threshold)
+    db.flush()
+
+    _record_audit(
+        db,
+        actor_id=actor.id,
+        action="THRESHOLD_CREATE",
+        entity_type="alert_threshold",
+        entity_id=threshold.id,
+        details={
+            "company_id": threshold.company_id,
+            "metric_key": threshold.metric_key,
+            "warn_value": threshold.warn_value,
+            "critical_value": threshold.critical_value,
+        },
+    )
+    db.commit()
+    db.refresh(threshold)
+
+    return AdminThresholdRead(
+        id=threshold.id,
+        company_id=threshold.company_id,
+        company_name=company_name,
+        metric_key=threshold.metric_key,
+        warn_value=threshold.warn_value,
+        critical_value=threshold.critical_value,
+        updated_by_email=actor.email,
+        updated_at=threshold.updated_at,
+    )
+
+
 def update_threshold(
     db: Session, threshold_id: int, payload: AdminThresholdUpdate, actor: User
 ) -> AdminThresholdRead:
@@ -563,6 +640,32 @@ def update_threshold(
         updated_by_email=actor.email,
         updated_at=threshold.updated_at,
     )
+
+
+def delete_threshold(db: Session, threshold_id: int, actor: User) -> None:
+    threshold = db.query(AlertThreshold).filter(AlertThreshold.id == threshold_id).first()
+    if threshold is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Alert threshold not found.",
+        )
+
+    details = {
+        "company_id": threshold.company_id,
+        "metric_key": threshold.metric_key,
+        "warn_value": threshold.warn_value,
+        "critical_value": threshold.critical_value,
+    }
+    db.delete(threshold)
+    _record_audit(
+        db,
+        actor_id=actor.id,
+        action="THRESHOLD_DELETE",
+        entity_type="alert_threshold",
+        entity_id=threshold_id,
+        details=details,
+    )
+    db.commit()
 
 
 # --- Audit Logs & 1-Click Demo DB Reset ---

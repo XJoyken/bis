@@ -39,7 +39,12 @@
     "moderate": "Moderate",
     "elevated": "Elevated",
     "published": "Published",
-    "draft": "Draft"
+    "draft": "Draft",
+    "archived": "Archived"
+  },
+  "groups": {
+    "viewAll": "View all ({count})",
+    "backToAll": "Show all categories"
   },
   "actions": {
     "openTarget": "Open in {module}",

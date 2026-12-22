@@ -26,7 +26,14 @@ def global_search(
     types: str | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     locale: SupportedLocale = Query(default="en"),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> GlobalSearchResponse:
-    return execute_global_search(db, q=q, types_param=types, limit=limit, locale=locale)
+    return execute_global_search(
+        db,
+        q=q,
+        types_param=types,
+        limit=limit,
+        locale=locale,
+        viewer_role=current_user.role.code,
+    )

@@ -7,6 +7,7 @@ import type {
   AdminMacroPayload,
   AdminRole,
   AdminThreshold,
+  AdminThresholdCreatePayload,
   AdminThresholdUpdatePayload,
   AdminUser,
   AdminUserCreatePayload,
@@ -70,11 +71,18 @@ export const deleteAdminMacro = (id: number) =>
 
 // Alert Thresholds
 export const fetchAdminThresholds = () => apiRequest<AdminThreshold[]>("/admin/thresholds");
+export const createAdminThreshold = (payload: AdminThresholdCreatePayload) =>
+  apiRequest<AdminThreshold>("/admin/thresholds", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 export const updateAdminThreshold = (id: number, payload: AdminThresholdUpdatePayload) =>
   apiRequest<AdminThreshold>(`/admin/thresholds/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),
   });
+export const deleteAdminThreshold = (thresholdId: number) =>
+  apiRequest<void>(`/admin/thresholds/${thresholdId}`, { method: "DELETE" });
 
 // Audit Logs & DB Reset
 export const fetchAdminAuditLogs = (action?: string, limit = 50) => {

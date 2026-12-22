@@ -10,16 +10,37 @@ import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { CompanyProvider } from "@/lib/company-context";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
-import { AdminPage } from "@/pages/AdminPage";
-import { AdvisorPage } from "@/pages/AdvisorPage";
-import { AnomaliesPage } from "@/pages/AnomaliesPage";
-import { CompetitorsPage } from "@/pages/CompetitorsPage";
-import { DashboardPage } from "@/pages/DashboardPage";
-import { ForecastingPage } from "@/pages/ForecastingPage";
-import { LoginPage } from "@/pages/LoginPage";
-import { ReportsPage } from "@/pages/ReportsPage";
-import { ScenariosPage } from "@/pages/ScenariosPage";
-import { SearchPage } from "@/pages/SearchPage";
+
+const AdminPage = React.lazy(() =>
+  import("@/pages/AdminPage").then((m) => ({ default: m.AdminPage }))
+);
+const AdvisorPage = React.lazy(() =>
+  import("@/pages/AdvisorPage").then((m) => ({ default: m.AdvisorPage }))
+);
+const AnomaliesPage = React.lazy(() =>
+  import("@/pages/AnomaliesPage").then((m) => ({ default: m.AnomaliesPage }))
+);
+const CompetitorsPage = React.lazy(() =>
+  import("@/pages/CompetitorsPage").then((m) => ({ default: m.CompetitorsPage }))
+);
+const DashboardPage = React.lazy(() =>
+  import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage }))
+);
+const ForecastingPage = React.lazy(() =>
+  import("@/pages/ForecastingPage").then((m) => ({ default: m.ForecastingPage }))
+);
+const LoginPage = React.lazy(() =>
+  import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage }))
+);
+const ReportsPage = React.lazy(() =>
+  import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage }))
+);
+const ScenariosPage = React.lazy(() =>
+  import("@/pages/ScenariosPage").then((m) => ({ default: m.ScenariosPage }))
+);
+const SearchPage = React.lazy(() =>
+  import("@/pages/SearchPage").then((m) => ({ default: m.SearchPage }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -76,6 +97,20 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function RouteFallback() {
+  const { t } = useI18n();
+
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
+      {t("common.app.loading")}
+    </div>
+  );
+}
+
+function LazyRoute({ children }: { children: React.ReactNode }) {
+  return <React.Suspense fallback={<RouteFallback />}>{children}</React.Suspense>;
+}
+
 export function App() {
   return (
     <ThemeProvider>
@@ -84,36 +119,96 @@ export function App() {
           <AuthProvider>
             <CompanyProvider>
               <BrowserRouter>
-                <Routes>
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route
-                    path="/"
-                    element={
-                      <RequireAuth>
-                        <AppShell />
-                      </RequireAuth>
-                    }
-                  >
-                    <Route index element={<Navigate to="/dashboard" replace />} />
-                    <Route path="dashboard" element={<DashboardPage />} />
-                    <Route path="competitors" element={<CompetitorsPage />} />
-                    <Route path="anomalies" element={<AnomaliesPage />} />
-                    <Route path="forecasts" element={<ForecastingPage />} />
-                    <Route path="scenarios" element={<ScenariosPage />} />
-                    <Route path="advisor" element={<AdvisorPage />} />
-                    <Route path="reports" element={<ReportsPage />} />
-                    <Route path="search" element={<SearchPage />} />
+                <React.Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/login" element={<LoginPage />} />
                     <Route
-                      path="admin"
+                      path="/"
                       element={
-                        <RequireAdmin>
-                          <AdminPage />
-                        </RequireAdmin>
+                        <RequireAuth>
+                          <AppShell />
+                        </RequireAuth>
                       }
-                    />
-                  </Route>
-                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
-                </Routes>
+                    >
+                      <Route index element={<Navigate to="/dashboard" replace />} />
+                      <Route
+                        path="dashboard"
+                        element={
+                          <LazyRoute>
+                            <DashboardPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="competitors"
+                        element={
+                          <LazyRoute>
+                            <CompetitorsPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="anomalies"
+                        element={
+                          <LazyRoute>
+                            <AnomaliesPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="forecasts"
+                        element={
+                          <LazyRoute>
+                            <ForecastingPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="scenarios"
+                        element={
+                          <LazyRoute>
+                            <ScenariosPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="advisor"
+                        element={
+                          <LazyRoute>
+                            <AdvisorPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="reports"
+                        element={
+                          <LazyRoute>
+                            <ReportsPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="search"
+                        element={
+                          <LazyRoute>
+                            <SearchPage />
+                          </LazyRoute>
+                        }
+                      />
+                      <Route
+                        path="admin"
+                        element={
+                          <RequireAdmin>
+                            <LazyRoute>
+                              <AdminPage />
+                            </LazyRoute>
+                          </RequireAdmin>
+                        }
+                      />
+                    </Route>
+                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                  </Routes>
+                </React.Suspense>
               </BrowserRouter>
             </CompanyProvider>
           </AuthProvider>

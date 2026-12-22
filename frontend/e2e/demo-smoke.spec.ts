@@ -138,7 +138,7 @@ test.describe("StratOS Offline Exam Demo E2E Suite (DEMO-01..04)", () => {
     await expect(page.getByText(/Offline Analytical Engine/i).first()).toBeVisible();
     await assertNoRawI18nKeys(page);
 
-    // 7. Switch to Analyst role via sidebar role switcher -> Anomalies Scan + Reports/CSV
+    // 7. Switch to Analyst role via top-right header role switcher -> Anomalies Scan + Reports/CSV
     await page.getByLabel("Switch demo role").selectOption("analyst");
     await page.getByRole("link", { name: "Anomalies & Risks" }).click();
     await expect(page).toHaveURL(/\/anomalies$/);
@@ -374,5 +374,85 @@ test.describe("StratOS Offline Exam Demo E2E Suite (DEMO-01..04)", () => {
     await page.getByRole("button", { name: "EN", exact: true }).click();
 
     guards.assertClean();
+  });
+
+  test("Gate 7: Grouped search deep-links, draft report RBAC, RU server error localization, and AlertThreshold CRUD", async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page);
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await quickLogin(page, "Executive");
+
+    // 1. Grouped search sections and deep-link navigation to an exact Scenario record
+    await page.goto("/search?q=Apex");
+    const main = page.locator("main");
+    await expect(main.locator('[data-search-group="companies"]')).toBeVisible();
+    await expect(main.locator('[data-search-group="anomalies"]')).toBeVisible();
+    await expect(main.locator('[data-search-group="scenarios"]')).toBeVisible();
+    await expect(main.locator('[data-search-group="reports"]')).toBeVisible();
+
+    const scenarioGroup = main.locator('[data-search-group="scenarios"]');
+    await scenarioGroup.getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/scenarios\?company_id=\d+&scenario_id=\d+/);
+    await expect(page.getByRole("heading", { name: "Interactive What-If Scenario Simulator" })).toBeVisible();
+
+    // 2. Role-based draft report filtering: Executive cannot see seeded draft report; switching to Analyst reveals it live
+    await page.goto("/search?q=Competitor%20Landscape");
+    await expect(main.getByText(/Found 0 matches/i)).toBeVisible();
+    await expect(main.getByText(/Competitor Landscape: Vanguard Tech vs Horizon Systems/i)).toHaveCount(0);
+
+    await page.locator("header").getByLabel("Switch demo role").selectOption("analyst");
+    await expect(page.locator("header")).toContainText("Timur Kassymov");
+    const reportsGroup = main.locator('[data-search-group="reports"]');
+    await expect(reportsGroup.getByText(/Competitor Landscape: Vanguard Tech vs Horizon Systems/i)).toBeVisible();
+    await reportsGroup.getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/reports\?company_id=\d+&report_id=\d+/);
+    await expect(page.getByRole("heading", { name: /Competitor Landscape: Vanguard Tech vs Horizon Systems/i })).toBeVisible();
+
+    // 3. Admin AlertThresholds Create & Delete CRUD
+    await page.locator("header").getByLabel("Switch demo role").selectOption("admin");
+    await expect(page.locator("header")).toContainText("Daniel Kim");
+    await page.getByRole("link", { name: "Admin Panel" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await main.getByRole("tab", { name: /Macro/i }).click();
+    await main.getByRole("button", { name: "Add Threshold" }).click();
+
+    await page.locator("#threshold-metric-key").fill("opex_ratio_max_pct");
+    await page.locator("#threshold-warn").fill("32.5");
+    await page.locator("#threshold-critical").fill("42.0");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+
+    const customRow = main.locator("tr", { hasText: "opex_ratio_max_pct" });
+    await expect(customRow).toBeVisible();
+    await customRow.getByRole("button", { name: /Delete/i }).click();
+    await page.getByRole("button", { name: "Confirm Deletion", exact: true }).click();
+    await expect(main.locator("tr", { hasText: "opex_ratio_max_pct" })).toHaveCount(0);
+
+    // 4. Server error localization in RU mode (duplicate company slug in CompaniesTab -> intentional 409)
+    await page.getByRole("button", { name: "RU", exact: true }).click();
+    await main.getByRole("tab", { name: /Компании/i }).click();
+    await main.getByRole("button", { name: "Добавить компанию" }).click();
+    await page.locator("#admin-comp-name").fill("Duplicate Test Corp");
+    await page.locator("#admin-comp-ticker").fill("DUPL");
+    await page.locator("#admin-comp-slug").fill("apex-dynamics");
+    await page.locator("#admin-comp-sector").fill("Enterprise Tech");
+    await page.locator("#admin-comp-hq").fill("Almaty");
+    await page.getByRole("button", { name: "Создать", exact: true }).click();
+
+    await expect(main.getByText(/Компания с идентификатором 'apex-dynamics' уже существует\./i)).toBeVisible();
+    await expect(main.getByText(/already exists/i)).toHaveCount(0);
+    await assertNoRawI18nKeys(page);
+
+    // Close modal & restore EN locale for clean state
+    await page.getByRole("button", { name: "Отмена", exact: true }).click();
+    await page.getByRole("button", { name: "EN", exact: true }).click();
+
+    expect(guards.pageErrors).toEqual([]);
+    expect(guards.serverErrors).toEqual([]);
+    expect(
+      guards.consoleErrors.filter((msg) => !msg.includes("status of 409")),
+      `Unexpected console errors: ${guards.consoleErrors.join("; ")}`
+    ).toEqual([]);
   });
 });

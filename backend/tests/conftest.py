@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import main as app_main
 from app.core.config import settings
-from app.db.base import Base
+from app.db.migrations import drop_all_tables_and_alembic, upgrade_db_to_head
 from app.db.seed import reset_and_seed_db
 from app.db.session import create_db_engine, ensure_database_exists, get_db, wait_for_db
 from app.main import app
@@ -34,11 +34,11 @@ def test_engine() -> Generator[Engine, None, None]:
     ensure_database_exists(test_url)
     eng = create_db_engine(test_url)
     wait_for_db(eng)
-    Base.metadata.drop_all(bind=eng)
-    Base.metadata.create_all(bind=eng)
+    drop_all_tables_and_alembic(eng)
+    upgrade_db_to_head(eng)
     test_session_factory = sessionmaker(bind=eng, autocommit=False, autoflush=False, class_=Session)
     with test_session_factory() as db:
-        reset_and_seed_db(db, drop_tables=True)
+        reset_and_seed_db(db, drop_tables=False)
 
     orig_url = settings.database_url
     orig_engine = app_main.engine
@@ -57,12 +57,25 @@ def test_engine() -> Generator[Engine, None, None]:
 
 @pytest.fixture()
 def db_session(test_engine: Engine) -> Generator[Session, None, None]:
-    test_session_factory = sessionmaker(bind=test_engine, autocommit=False, autoflush=False, class_=Session)
-    db = test_session_factory()
+    conn = test_engine.connect()
+    outer_tx = conn.begin()
+    transactional_factory = sessionmaker(
+        bind=conn,
+        autocommit=False,
+        autoflush=False,
+        join_transaction_mode="create_savepoint",
+        class_=Session,
+    )
+    db = transactional_factory()
+    prev_session_local = app_main.SessionLocal
+    app_main.SessionLocal = transactional_factory
     try:
         yield db
     finally:
         db.close()
+        outer_tx.rollback()
+        conn.close()
+        app_main.SessionLocal = prev_session_local
 
 
 @pytest.fixture()

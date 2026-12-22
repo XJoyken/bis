@@ -1,4 +1,5 @@
 import { ApiError, apiRequest, getStoredToken } from "@/lib/api";
+import { localizeApiErrorDetail } from "@/lib/error-i18n";
 import type {
   CsvImportResponse,
   ReportCreatePayload,
@@ -88,16 +89,17 @@ export async function exportReportFile(
   });
 
   if (!response.ok) {
-    let detail = response.statusText;
+    let rawDetail: unknown = response.statusText;
     try {
-      const payload = (await response.json()) as { detail?: string };
-      if (payload.detail) {
-        detail = payload.detail;
+      const payload = (await response.json()) as { detail?: unknown };
+      if (payload.detail !== undefined && payload.detail !== null && payload.detail !== "") {
+        rawDetail = payload.detail;
       }
     } catch {
       // keep statusText fallback
     }
-    throw new ApiError(response.status, detail);
+    const detail = localizeApiErrorDetail(rawDetail, response.status, locale);
+    throw new ApiError(response.status, detail, rawDetail);
   }
 
   const text = await response.text();

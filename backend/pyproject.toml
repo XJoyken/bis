@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "StratOS Executive and Decision Support System Backend"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+  "alembic>=1.14.0",
   "fastapi>=0.115.0",
   "httpx>=0.28.0",
   "numpy>=2.1.0",
@@ -31,6 +32,10 @@ line-length = 110
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["B008", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+known-third-party = ["alembic"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

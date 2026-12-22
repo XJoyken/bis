@@ -44,7 +44,7 @@ _FORECAST_METRIC_LABELS_RU: dict[str, str] = {
 
 
 def _utcnow() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+    return datetime.now(UTC)
 
 
 def _build_context_snapshot(

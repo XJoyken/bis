@@ -61,7 +61,7 @@ export function CsvImportPanel({ canManage }: CsvImportPanelProps) {
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
     onError: (err) => {
-      const detail = err instanceof ApiError ? err.detail : String(err);
+      const detail = err instanceof ApiError ? err.detail : t("common.apiErrors.unexpected");
       setLocalError(t("reports.csv.uploadError", { detail }));
     },
   });

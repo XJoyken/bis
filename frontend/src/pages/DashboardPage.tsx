@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
@@ -22,10 +23,28 @@ const INITIAL_DRILLDOWN: DrilldownState = {
 };
 
 export function DashboardPage() {
-  const { selectedCompanyId, selectedCompany } = useCompany();
+  const { companies, selectedCompanyId, selectedCompany, setSelectedCompanyId } = useCompany();
   const { t } = useI18n();
+  const [searchParams] = useSearchParams();
+  const companyIdParam = searchParams.get("company_id");
+  const appliedCompanyParamRef = useRef<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [drilldown, setDrilldown] = useState<DrilldownState>(INITIAL_DRILLDOWN);
+
+  useEffect(() => {
+    if (!companyIdParam) {
+      appliedCompanyParamRef.current = null;
+      return;
+    }
+    if (companies.length === 0 || appliedCompanyParamRef.current === companyIdParam) {
+      return;
+    }
+    const parsedId = Number(companyIdParam);
+    if (Number.isInteger(parsedId) && companies.some((c) => c.id === parsedId)) {
+      appliedCompanyParamRef.current = companyIdParam;
+      setSelectedCompanyId(parsedId);
+    }
+  }, [companyIdParam, companies, setSelectedCompanyId]);
 
   const summaryQuery = useQuery<DashboardSummaryResponse>({
     queryKey: ["dashboard-summary", selectedCompanyId, selectedYear],

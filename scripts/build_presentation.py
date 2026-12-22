@@ -147,23 +147,23 @@ def add_bullets(
     return tb
 
 
-def add_header(slide, rubric_badge: str, title: str, subtitle: str, page_num: int) -> None:
+def add_header(slide, section_badge: str, title: str, subtitle: str, page_num: int) -> None:
     set_bg(slide, BG_LIGHT)
     # Top accent bar
     add_rect(slide, 0, 0, 13.333, 0.09, fill_color=BLUE)
-    # Rubric pill badge
-    pill = add_rect(slide, 0.55, 0.28, 1.35, 0.30, fill_color=BLUE_SOFT, line_color=BLUE, line_pt=1.0, rounded=True)
+    # Section pill badge (domain label, zero internal grading codes)
+    pill = add_rect(slide, 0.55, 0.28, 1.85, 0.30, fill_color=BLUE_SOFT, line_color=BLUE, line_pt=1.0, rounded=True)
     pill.text_frame.word_wrap = False
     p = pill.text_frame.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
-    r.text = rubric_badge
+    r.text = section_badge
     r.font.name = FONT_FAMILY
-    r.font.size = Pt(10.5)
+    r.font.size = Pt(9.8)
     r.font.bold = True
     r.font.color.rgb = BLUE_DARK
 
-    add_textbox(slide, 2.02, 0.22, 9.8, 0.44, title, size=24, bold=True, color=NAVY)
+    add_textbox(slide, 2.52, 0.22, 9.3, 0.44, title, size=24, bold=True, color=NAVY)
     add_textbox(slide, 0.55, 0.72, 12.2, 0.32, subtitle, size=12.5, color=SLATE_MUTED)
     add_rect(slide, 0.55, 1.08, 12.23, 0.02, fill_color=BORDER)
 
@@ -223,7 +223,7 @@ def build_deck() -> None:
     lr.font.color.rgb = WHITE
 
     add_textbox(s1, 1.72, 0.90, 4.0, 0.55, "StratOS", size=28, bold=True, color=WHITE)
-    add_textbox(s1, 1.72, 1.38, 6.2, 0.30, "PRES-01  •  FINAL PROJECT DEFENSE", size=11, bold=True, color=RGBColor(0x60, 0xA5, 0xFA))
+    add_textbox(s1, 1.72, 1.38, 6.2, 0.30, "EXECUTIVE DECISION SUPPORT  •  FINAL PROJECT DEFENSE", size=11, bold=True, color=RGBColor(0x60, 0xA5, 0xFA))
 
     add_textbox(
         s1,
@@ -231,7 +231,7 @@ def build_deck() -> None:
         2.15,
         7.8,
         1.65,
-        "AI-Augmented Executive &\nDecision Support System\n(ESS / DSS)",
+        "ML-Driven Executive &\nDecision Support System\n(ESS / DSS)",
         size=38,
         bold=True,
         color=WHITE,
@@ -242,8 +242,8 @@ def build_deck() -> None:
         4.15,
         7.6,
         0.95,
-        "Unified multi-company financial analytics, FRED macroeconomic overlay, scikit-learn forecasting, anomaly risk triage, What-If simulation, and grounded decision advisory.",
-        size=15,
+        "Unified multi-company financial analytics, FRED macroeconomic overlay, scikit-learn forecasting & anomaly detection, What-If simulation, and hybrid Decision Advisor (pluggable LLM + offline engine).",
+        size=14.5,
         color=RGBColor(0xCB, 0xD5, 0xE1),
     )
 
@@ -276,9 +276,9 @@ def build_deck() -> None:
     # Right Hero Architecture Highlights
     hero_metrics = [
         ("11", "Working Functionalities", "Auth/RBAC, KPI Drill-Down, Competitors, FRED Macro, Anomalies, ML Forecast, What-If, Advisor, Reports/CSV, Search, Admin"),
-        ("11", "Normalized DB Entities", "SQLAlchemy 2.0 relational schema with strict PK/FK enforcement & 2,592 multi-company rows (2021–2026)"),
-        ("703", "Bilingual Keys (EN / RU)", "10 modular locale namespaces with 100% CI-enforced key parity and zero hardcoded UI strings"),
-        ("100%", "Offline Defense Ready", "Containerized PostgreSQL 16, bundled FRED macro CSV, deterministic seed (<1s), and offline Advisor"),
+        ("11", "PostgreSQL 16 Entities", "Alembic-migrated SQLAlchemy 2.0 schema with TIMESTAMPTZ, strict PK/FK constraints & 2,592 rows (2021–2026)"),
+        ("838", "Bilingual Keys (EN / RU)", "10 modular locale namespaces + localized API errors with 100% CI-enforced parity and zero hardcoded UI strings"),
+        ("100%", "Offline Defense Ready", "Containerized PostgreSQL 16, bundled FRED macro CSV, scikit-learn ML, deterministic seed (<1s), and offline Advisor"),
     ]
     for i, (num, label, desc) in enumerate(hero_metrics):
         y = 0.82 + i * 1.54
@@ -289,18 +289,18 @@ def build_deck() -> None:
 
     set_notes(
         s1,
-        "Slide 1 (PRES-01): Introduce StratOS — our AI-augmented Executive & Decision Support System built for "
-        "Basics of Information Systems. Highlight that it delivers 11 working features, 11 relational tables, "
-        "703 verified EN/RU translation keys, and runs 100% locally offline without cloud lock-in.",
+        "Slide 1: Introduce StratOS — our ML-driven Executive & Decision Support System built for "
+        "Basics of Information Systems. Highlight that it delivers 11 working features, 11 PostgreSQL 16 tables "
+        "managed via Alembic migrations, 838 verified EN/RU translation keys, scikit-learn ML models + pluggable LLM/offline advisor, and runs 100% locally offline.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 2: PRES-02 Aim of the Project
+    # SLIDE 2: Aim of the Project
     # ------------------------------------------------------------------
     s2 = prs.slides.add_slide(blank)
     add_header(
         s2,
-        "PRES-02",
+        "PROJECT AIM",
         "Aim of the Project",
         "Bridging fragmented BI reporting and predictive strategic decision-making in one offline-ready platform.",
         2,
@@ -339,9 +339,9 @@ def build_deck() -> None:
             BLUE,
             BLUE_SOFT,
             [
-                ("Single relational core:", "11 SQLAlchemy 2.0 tables uniting 6 years of company financials + bundled FRED macro series."),
+                ("Single relational core:", "11 PostgreSQL 16 tables via Alembic + TIMESTAMPTZ uniting 6 years of financials & FRED macro."),
                 ("Native local ML:", "Pure scikit-learn HistGradientBoosting, Ridge, and IsolationForest models running in <1s."),
-                ("Zero-crash advisory:", "Decision Advisor grounds recommendations in live DB metrics with deterministic offline fallback."),
+                ("Hybrid advisory engine:", "Pluggable LLM endpoint with automatic deterministic rule-based offline analytical fallback."),
             ],
         ),
         (
@@ -365,17 +365,17 @@ def build_deck() -> None:
 
     set_notes(
         s2,
-        "Slide 2 (PRES-02): State the exact aim verbatim, then walk left-to-right from the problem "
+        "Slide 2: State the exact aim verbatim, then walk left-to-right from the problem "
         "(fragmented BI, missing macro overlay, cloud lock-in) to StratOS's unified architecture and executive value.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 3: PRES-03 Objectives (5 Measurable Objectives)
+    # SLIDE 3: Objectives (5 Measurable Objectives)
     # ------------------------------------------------------------------
     s3 = prs.slides.add_slide(blank)
     add_header(
         s3,
-        "PRES-03",
+        "OBJECTIVES",
         "Project Objectives (5 Measurable Goals)",
         "Every objective maps 1-to-1 to implemented code, automated tests, and the live demonstration.",
         3,
@@ -386,35 +386,35 @@ def build_deck() -> None:
             "OBJ-1",
             "Executive KPI Visibility & Drill-Down",
             "Consolidate 6 years (2021–2026) of multi-company financial records (2,592 rows) with YoY/MoM KPI cards, Plan-vs-Actual variance status, and Company -> Period -> Region -> Product Line drill-down.",
-            "Demo: /dashboard  •  29 pytest cases",
+            "Live Module: /dashboard  •  4-Level Drill-Down",
             BLUE,
         ),
         (
             "OBJ-2",
             "Macro Context & Predictive ML Intelligence",
             "Bundle real US FRED macro indicators (CPI, Fed Funds, GDP, INDPRO) with scikit-learn forecasting (HistGradientBoosting & Ridge) reporting MAPE, MAE, R² and IsolationForest anomaly detection.",
-            "Demo: /competitors, /forecasts, /anomalies",
+            "Live Modules: /competitors, /forecasts, /anomalies",
             VIOLET,
         ),
         (
             "OBJ-3",
             "Interactive What-If & Decision Advisory",
-            "Deliver a 6-lever real-time What-If scenario simulator (pricing, marketing, efficiency, rates, inflation, rivals) and a grounded Executive Decision Advisor with 100% deterministic offline fallback.",
-            "Demo: /scenarios, /advisor  •  EN & RU",
+            "Deliver a 6-lever real-time What-If scenario simulator (pricing, marketing, efficiency, rates, inflation, rivals) and a hybrid Decision Advisor (pluggable LLM + deterministic offline engine).",
+            "Live Modules: /scenarios, /advisor  •  EN & RU",
             EMERALD,
         ),
         (
             "OBJ-4",
             "Unified 4-Entity Search & RBAC Governance",
-            "Provide instant global search across Companies, Anomalies, Scenarios, and Reports plus a 4-tab Admin Panel (Users, Companies, Macro/Thresholds, Audit Log & DB Reset) enforcing HTTP 403.",
-            "Demo: /search (5 pts), /admin (5 pts)",
+            "Provide grouped global search with record deep-links and role-filtered drafts across 4 domains plus a 4-tab Admin Panel (Users, Companies, Macro/Thresholds CRUD, Audit Log & DB Reset) enforcing HTTP 403.",
+            "Live Modules: /search, /admin  •  Author Ownership",
             ROSE,
         ),
         (
             "OBJ-5",
             "Bilingual Enterprise UX & Quality Automation",
-            "Enforce complete English (en) and Russian (ru) UI translation across 10 modular namespaces (703 keys, 0 hardcoded strings) backed by GitHub Actions CI, 53 pytest tests, and Playwright E2E.",
-            "Demo: EN/RU toggle (5 pts)  •  4/4 E2E",
+            "Enforce complete English (en) and Russian (ru) UI & API error localization across 10 namespaces (838 keys, 0 hardcoded strings), code-split bundle, Alembic migrations, 72 pytest tests, and 7 E2E gates.",
+            "Verified: EN/RU 838 Keys  •  72 pytest  •  7/7 E2E",
             AMBER,
         ),
     ]
@@ -448,17 +448,17 @@ def build_deck() -> None:
 
     set_notes(
         s3,
-        "Slide 3 (PRES-03): Walk quickly through all 5 objectives (exceeding the minimum 3-5 requirement) "
+        "Slide 3: Walk quickly through all 5 objectives "
         "and point out that every single objective is backed by working code and tests we will demonstrate live.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 4: PRES-04 Competitive Analysis (3 Real Competitors)
+    # SLIDE 4: Competitive Analysis (3 Real Competitors)
     # ------------------------------------------------------------------
     s4 = prs.slides.add_slide(blank)
     add_header(
         s4,
-        "PRES-04",
+        "COMPETITIVE BENCHMARK",
         "Competitive Analysis (3 Market Leaders vs. StratOS)",
         "Benchmarking StratOS against Tableau, Microsoft Power BI, and Anaplan across core ESS/DSS capabilities.",
         4,
@@ -470,7 +470,7 @@ def build_deck() -> None:
         ("Built-in scikit-learn ML Forecast + MAPE / R²", "Limited (External)", "Paid Add-on", "Partial", "Yes (Native Local)"),
         ("What-If + Anomaly Triage + Decision Advisor", "No (Separate Tools)", "Partial (Cloud Only)", "Planning Only", "Yes (Unified Suite)"),
         ("100% Offline Local Execution (No Cloud Lock-in)", "Desktop Only", "Partial", "No (SaaS Only)", "Yes (Postgres 16 + FRED)"),
-        ("Bilingual UI (EN + RU) with CI Key Parity", "Yes", "Yes", "Limited", "Yes (703 Keys, CI)"),
+        ("Zero-Config EN/RU UI + Localized Narratives", "UI Only (Manual Labels)", "UI Only (Manual Labels)", "Manual Setup", "Yes (838 Keys + Reports)"),
         ("Deployment Footprint & Seat Cost", "High License Cost", "Per-Seat Cloud Fee", "Enterprise Contract", "Self-Hosted / $0"),
     ]
 
@@ -533,17 +533,17 @@ def build_deck() -> None:
 
     set_notes(
         s4,
-        "Slide 4 (PRES-04): Compare against 3 real enterprise competitors (Tableau, Power BI, Anaplan). "
+        "Slide 4: Compare against 3 real enterprise competitors (Tableau, Power BI, Anaplan). "
         "Emphasize our niche: mid-market/offline-first unified ESS/DSS combining BI, native ML, anomaly triage, and What-If.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 5: PRES-05 SWOT Analysis
+    # SLIDE 5: SWOT Analysis
     # ------------------------------------------------------------------
     s5 = prs.slides.add_slide(blank)
     add_header(
         s5,
-        "PRES-05",
+        "SWOT ANALYSIS",
         "SWOT Analysis",
         "Grounded internal capabilities and external market positioning of the StratOS platform.",
         5,
@@ -556,8 +556,8 @@ def build_deck() -> None:
             EMERALD_SOFT,
             [
                 ("All-in-One ESS/DSS:", "Combines KPI drill-down, FRED macro overlay, ML forecasting, anomaly triage, What-If, and advisor."),
-                ("100% Offline Determinism:", "Local PostgreSQL 16 ACID container, bundled FRED CSV, pure scikit-learn ML, and deterministic offline Advisor."),
-                ("Verified Engineering Rigor:", "Server-enforced 403 RBAC, 703-key EN/RU parity, 53 pytest tests, and automated Playwright E2E."),
+                ("100% Offline Determinism:", "PostgreSQL 16 + Alembic migrations + TIMESTAMPTZ, bundled FRED CSV, scikit-learn ML, and offline Advisor."),
+                ("Verified Engineering Rigor:", "Server-enforced 403 RBAC & ownership checks, 838 EN/RU keys, 72 isolated pytest tests, and 7/7 E2E."),
             ],
             0.55,
             1.30,
@@ -568,7 +568,7 @@ def build_deck() -> None:
             AMBER_SOFT,
             [
                 ("Single-Node OLTP DB:", "Local PostgreSQL 16 suits mid-market and demo workloads, not petabyte cloud OLAP warehouses (Snowflake/BigQuery)."),
-                ("Structured Offline Heuristics:", "Without an external LLM_API_KEY, the offline advisor uses structured analytical heuristics rather than free-form prose."),
+                ("Rule-Based Offline Fallback:", "Predictive intelligence uses local scikit-learn ML; without an LLM_API_KEY, advisor narratives use deterministic rules."),
                 ("Manual CSV Ingestion:", "Relies on analyst CSV uploads rather than live ERP connectors (SAP/NetSuite) in MVP."),
             ],
             6.83,
@@ -609,17 +609,17 @@ def build_deck() -> None:
 
     set_notes(
         s5,
-        "Slide 5 (PRES-05): Walk through each SWOT quadrant candidly—highlight local PostgreSQL 16 ACID persistence, offline determinism, and RBAC rigor "
+        "Slide 5: Walk through each SWOT quadrant candidly—highlight local PostgreSQL 16 + Alembic ACID persistence, scikit-learn ML, offline determinism, and RBAC rigor "
         "as core strengths, acknowledge single-node OLTP PostgreSQL vs petabyte cloud OLAP warehouses honestly, and point to read replicas/TimescaleDB, SSO, and kk locale expansion.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 6: PRES-06 Use-Case Diagram (3 Actors, 11 Use Cases)
+    # SLIDE 6: Use-Case Diagram (3 Actors, 11 Use Cases)
     # ------------------------------------------------------------------
     s6 = prs.slides.add_slide(blank)
     add_header(
         s6,
-        "PRES-06",
+        "USE-CASE MODEL",
         "Use-Case Diagram (3 Actors × 11 Use Cases)",
         "Role-governed interaction boundaries synchronized with docs/architecture/USE_CASE_DIAGRAM.md and RBAC_MATRIX.md.",
         6,
@@ -630,20 +630,20 @@ def build_deck() -> None:
 
     set_notes(
         s6,
-        "Slide 6 (PRES-06): Explain the 3 actors (Executive, Financial Analyst, System Admin) and 11 use cases "
+        "Slide 6: Explain the 3 actors (Executive, Financial Analyst, System Admin) and 11 use cases "
         "grouped by RBAC privilege tier: shared platform access (Auth, EN/RU, 4-entity search), analytics/ML/What-If suite, "
         "Analyst+Admin risk triage & CSV ingestion (403 for Executive), and Admin-only CRUD + DB reset.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 7: PRES-07 ER Diagram (11 Entities with PK and FK)
+    # SLIDE 7: ER Diagram (11 Entities with PK and FK)
     # ------------------------------------------------------------------
     s7 = prs.slides.add_slide(blank)
     add_header(
         s7,
-        "PRES-07",
+        "DATA ARCHITECTURE",
         "Entity-Relationship Diagram (11 Entities with PK & FK)",
-        "Normalized SQLAlchemy 2.0 schema on PostgreSQL 16 (psycopg3) with native foreign keys (synchronized with ER_DIAGRAM.md).",
+        "Alembic-migrated SQLAlchemy 2.0 schema on PostgreSQL 16 (psycopg3, TIMESTAMPTZ) with native foreign keys.",
         7,
     )
     er_img = ASSETS_DIR / "er_diagram.png"
@@ -652,27 +652,27 @@ def build_deck() -> None:
 
     set_notes(
         s7,
-        "Slide 7 (PRES-07): Point out all 11 relational tables (more than double the 5-entity minimum) "
+        "Slide 7: Point out all 11 relational tables (Alembic-migrated on PostgreSQL 16 with TIMESTAMPTZ) "
         "with explicit PK (gold), FK (blue), and UK (violet) keys across 3 domains: Auth/Governance (roles, users, audit_logs, alert_thresholds), "
         "Core Financial & FRED Macro (companies, financial_records, macro_indicators), and ML/Strategy (anomalies, forecast_runs, scenarios, reports).",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 8: Live Offline Demo Walkthrough (25 Points Transition)
+    # SLIDE 8: Live Offline Demo Walkthrough
     # ------------------------------------------------------------------
     s8 = prs.slides.add_slide(blank)
     set_bg(s8, NAVY)
     add_rect(s8, 0, 0, 13.333, 0.10, fill_color=EMERALD)
 
-    add_textbox(s8, 0.65, 0.42, 6.0, 0.30, "LIVE PROJECT DEMONSTRATION  •  25 POINTS", size=11.5, bold=True, color=RGBColor(0x34, 0xD3, 0x99))
+    add_textbox(s8, 0.65, 0.42, 7.5, 0.30, "LIVE SYSTEM DEMONSTRATION  •  100% OFFLINE READY", size=11.5, bold=True, color=RGBColor(0x34, 0xD3, 0x99))
     add_textbox(s8, 0.65, 0.76, 12.0, 0.55, "StratOS Live Offline Walkthrough Plan", size=30, bold=True, color=WHITE)
-    add_textbox(s8, 0.65, 1.38, 12.0, 0.35, "Local URL: http://127.0.0.1:5173   •   FastAPI OpenAPI: http://127.0.0.1:8000/docs   •   Zero Internet Required", size=13, color=RGBColor(0x94, 0xA3, 0xB8))
+    add_textbox(s8, 0.65, 1.38, 12.0, 0.35, "Local URL: http://127.0.0.1:5173   •   FastAPI OpenAPI: http://127.0.0.1:8000/docs   •   PostgreSQL 16 + Alembic", size=13, color=RGBColor(0x94, 0xA3, 0xB8))
 
     demo_cards = [
-        ("DEMO-01 (10 pts)", "11 Working Functionalities", BLUE, "KPI Drill-Down -> Competitors & FRED -> scikit-learn ML Forecast (MAPE/R²) -> What-If Simulator -> Offline Decision Advisor -> Anomaly Triage -> Reports MD/PDF & CSV Import."),
-        ("DEMO-02 (5 pts)", "Bilingual UI (EN / RU)", EMERALD, "Instant EN <-> RU toggle on Login & AppShell across 703 keys in 10 modular namespaces; persisted across reloads with zero hardcoded UI strings."),
-        ("DEMO-03 (5 pts)", "4-Entity Global Search", VIOLET, "Search 'Apex' or 'Recession' across Companies, Anomalies, Scenarios, and Reports with live hit counts, filter chips, highlighted snippets, and deep links."),
-        ("DEMO-04 (5 pts)", "Admin Panel CRUD & RBAC", ROSE, "Verify HTTP 403 & UI Access Denied as Analyst; switch to Admin for 4-tab CRUD (Users, Companies, Macro/Thresholds, Audit Log & 1-Click DB Reset)."),
+        ("CORE SUITE", "11 Working Functionalities", BLUE, "KPI Drill-Down -> Competitors & FRED -> scikit-learn ML Forecast (MAPE/R²) -> What-If Simulator -> Hybrid Decision Advisor -> Anomaly Triage -> Reports MD/PDF & CSV Import."),
+        ("LOCALIZATION", "Bilingual UI & API Errors (EN / RU)", EMERALD, "Instant EN <-> RU toggle across 838 keys in 10 modular namespaces plus localized server error responses; persisted across reloads with zero hardcoded UI strings."),
+        ("DISCOVERY", "Grouped 4-Entity Global Search", VIOLET, "Search 'Apex' or 'Recession' across Companies, Anomalies, Scenarios, and Reports with category sections, live counts, role-filtered drafts, and record deep-links."),
+        ("GOVERNANCE", "Admin Panel Full CRUD & RBAC", ROSE, "Verify HTTP 403 & UI guard as Analyst; switch to Admin via top-right header switcher for full 4-tab CRUD (Users, Companies, Macro & Thresholds, Audit Log & DB Reset)."),
     ]
     for i, (code, title, accent, body) in enumerate(demo_cards):
         col = i % 2
@@ -704,7 +704,7 @@ def build_deck() -> None:
         6.56,
         11.55,
         0.28,
-        "Verified Quality Gates:  53 / 53 pytest Passed   •   4 / 4 Playwright E2E Passed (0 Console / 5xx Errors)   •   GitHub Actions CI Green",
+        "Verified Quality Gates:  72 / 72 Isolated pytest Passed   •   7 / 7 Playwright E2E Passed (0 Console / 5xx Errors)   •   Code-Split Bundle (<500 kB/chunk)",
         size=11.5,
         color=RGBColor(0x34, 0xD3, 0x99),
     )

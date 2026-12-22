@@ -1,14 +1,18 @@
+import { localizeApiErrorDetail } from "./error-i18n";
+
 const TOKEN_STORAGE_KEY = "stratos_access_token";
 
 export class ApiError extends Error {
   status: number;
   detail: string;
+  rawDetail?: unknown;
 
-  constructor(status: number, detail: string) {
+  constructor(status: number, detail: string, rawDetail?: unknown) {
     super(detail);
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
+    this.rawDetail = rawDetail;
   }
 }
 
@@ -41,16 +45,17 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   });
 
   if (!response.ok) {
-    let detail = response.statusText;
+    let rawDetail: unknown = response.statusText;
     try {
-      const payload = (await response.json()) as { detail?: string };
-      if (payload.detail) {
-        detail = payload.detail;
+      const payload = (await response.json()) as { detail?: unknown };
+      if (payload.detail !== undefined && payload.detail !== null && payload.detail !== "") {
+        rawDetail = payload.detail;
       }
     } catch {
       // keep HTTP statusText fallback
     }
-    throw new ApiError(response.status, detail);
+    const detail = localizeApiErrorDetail(rawDetail, response.status);
+    throw new ApiError(response.status, detail, rawDetail);
   }
 
   if (response.status === 204) {

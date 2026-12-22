@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.security import hash_password
 from app.db.base import Base
+from app.db.migrations import drop_all_tables_and_alembic, upgrade_db_to_head
 from app.db.session import SessionLocal, engine, ensure_database_exists, wait_for_db
 from app.models.entities import (
     AlertThreshold,
@@ -62,14 +63,14 @@ def reset_and_seed_db(
         db.close()
         if isinstance(bind, Engine):
             bind.dispose()
-        Base.metadata.drop_all(bind=bind)
-        Base.metadata.create_all(bind=bind)
+        drop_all_tables_and_alembic(bind)
+        upgrade_db_to_head(bind)
     else:
         db.rollback()
         existing_tables = set(inspect(bind).get_table_names())
         expected_tables = set(Base.metadata.tables.keys())
-        if not expected_tables.issubset(existing_tables):
-            Base.metadata.create_all(bind=bind)
+        if not expected_tables.issubset(existing_tables) or "alembic_version" not in existing_tables:
+            upgrade_db_to_head(bind)
         if drop_tables:
             db.execute(
                 text(
@@ -564,7 +565,7 @@ def reset_and_seed_db(
                 "- **Nordic Pulse:** Fast-growing challenger in Europe requiring proactive pricing defense.\n"
             ),
             saved_scenarios[1].id,
-            users["executive"].id,
+            users["analyst"].id,
             "draft",
         ),
     ]
@@ -609,8 +610,12 @@ def reset_and_seed_db(
 
 
 def seed_if_empty(db: Session) -> dict[str, int] | None:
-    """Create tables if missing and seed only when database has no users yet."""
-    Base.metadata.create_all(bind=db.get_bind())
+    """Ensure schema is migrated and seed only when database has no users yet."""
+    bind = db.get_bind()
+    existing_tables = set(inspect(bind).get_table_names())
+    expected_tables = set(Base.metadata.tables.keys())
+    if not expected_tables.issubset(existing_tables) or "alembic_version" not in existing_tables:
+        upgrade_db_to_head(bind)
     if db.query(User).first() is not None:
         return None
     return reset_and_seed_db(db, drop_tables=False)
@@ -633,7 +638,7 @@ def main() -> None:
     ensure_database_exists(settings.database_url)
     wait_for_db(engine)
     if not args.drop_schema:
-        Base.metadata.create_all(bind=engine)
+        upgrade_db_to_head(engine)
     with SessionLocal() as db:
         if args.drop_schema:
             counts = reset_and_seed_db(db, drop_tables=True, recreate_schema=True)

@@ -39,7 +39,12 @@
     "moderate": "Умеренный",
     "elevated": "Повышенный",
     "published": "Опубликован",
-    "draft": "Черновик"
+    "draft": "Черновик",
+    "archived": "В архиве"
+  },
+  "groups": {
+    "viewAll": "Показать все ({count})",
+    "backToAll": "Показать все категории"
   },
   "actions": {
     "openTarget": "Открыть: {module}",
