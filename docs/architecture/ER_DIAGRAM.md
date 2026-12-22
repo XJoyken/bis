@@ -10,20 +10,20 @@
 erDiagram
     ROLES ||--o{ USERS : "assigns"
     COMPANIES ||--o{ FINANCIAL_RECORDS : "reports"
-    USERS ||--o{ FINANCIAL_RECORDS : "imports"
-    COMPANIES ||--o{ ALERT_THRESHOLDS : "configures"
-    USERS ||--o{ ALERT_THRESHOLDS : "updates"
+    USERS |o--o{ FINANCIAL_RECORDS : "imports"
+    COMPANIES |o--o{ ALERT_THRESHOLDS : "configures"
+    USERS |o--o{ ALERT_THRESHOLDS : "updates"
     COMPANIES ||--o{ ANOMALIES : "exhibits"
-    FINANCIAL_RECORDS ||--o{ ANOMALIES : "triggers"
-    USERS ||--o{ ANOMALIES : "investigates"
+    FINANCIAL_RECORDS |o--o{ ANOMALIES : "triggers"
+    USERS |o--o{ ANOMALIES : "investigates"
     COMPANIES ||--o{ FORECAST_RUNS : "forecasts"
-    USERS ||--o{ FORECAST_RUNS : "executes"
+    USERS |o--o{ FORECAST_RUNS : "executes"
     COMPANIES ||--o{ SCENARIOS : "simulates"
-    USERS ||--o{ SCENARIOS : "creates"
+    USERS |o--o{ SCENARIOS : "creates"
     COMPANIES ||--o{ REPORTS : "documents"
-    SCENARIOS ||--o{ REPORTS : "informs"
-    USERS ||--o{ REPORTS : "authors"
-    USERS ||--o{ AUDIT_LOGS : "records"
+    SCENARIOS |o--o{ REPORTS : "informs"
+    USERS |o--o{ REPORTS : "authors"
+    USERS |o--o{ AUDIT_LOGS : "records"
 
     ROLES {
         int id PK
@@ -186,7 +186,7 @@ erDiagram
 | 3 | `companies` | `id` | — | **Yes** | Full CRUD |
 | 4 | `financial_records` | `id` | `company_id -> companies.id`, `imported_by_id -> users.id` | No | Via CSV/Reset |
 | 5 | `macro_indicators` | `id` | — | No | Full CRUD |
-| 6 | `alert_thresholds` | `id` | `company_id -> companies.id`, `updated_by_id -> users.id` | No | Read/Update |
+| 6 | `alert_thresholds` | `id` | `company_id -> companies.id`, `updated_by_id -> users.id` | No | Full CRUD |
 | 7 | `anomalies` | `id` | `company_id -> companies.id`, `financial_record_id -> financial_records.id`, `assigned_to_id -> users.id` | **Yes** | Triage/Reset |
 | 8 | `forecast_runs` | `id` | `company_id -> companies.id`, `created_by_id -> users.id` | No | Read/Reset |
 | 9 | `scenarios` | `id` | `company_id -> companies.id`, `created_by_id -> users.id` | **Yes** | Read/Delete |

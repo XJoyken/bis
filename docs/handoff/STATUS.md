@@ -8,13 +8,13 @@
 - **Project Topic (`PRES-01`):** `StratOS — ML-Driven Executive & Decision Support System (ESS/DSS)`
 - **Tech Stack (`ADR-002`, `ADR-005`, `ADR-006`):** `FastAPI + SQLAlchemy 2.0 + Alembic + PostgreSQL 16 (psycopg3, TIMESTAMPTZ) + scikit-learn (uv) | React 19 + TS + Vite (code-split) + Tailwind + Recharts (npm)`
 - **Rollback Baseline:** Tag `v1.0-sqlite-stable` (immutable pre-PostgreSQL SQLite fallback)
-- **Supported Locales (`DEMO-02`):** `en, ru` (`frontend/locales/{en,ru}/*.json`, 10 namespaces, **838 keys in 100% parity + localized API errors**)
+- **Supported Locales (`DEMO-02`):** `en, ru` (`frontend/locales/{en,ru}/*.json`, 10 namespaces, **839 keys in 100% parity + localized API errors**)
 - **Verified Rubric Score:** `40 / 40 pts` (`Presentation: 15/15`, `Live Demo: 25/25`)
 
 ## Milestone Checklist
 
 - [x] **M0:** Workspace, Git hooks, CI pipeline, and exam rubric docs initialized
-- [x] **M1:** StratOS topic locked; `PRD.md`, `ER_DIAGRAM.md` (11 entities), `USE_CASE_DIAGRAM.md` (3 actors, 11 UCs), `RBAC_MATRIX.md`, `DECISIONS.md` moved to `ACTIVE`
+- [x] **M1:** StratOS topic locked; `PRD.md`, `ER_DIAGRAM.md` (11 entities, 16 FKs), `USE_CASE_DIAGRAM.md` (3 actors, 17 UCs), `RBAC_MATRIX.md`, `DECISIONS.md` moved to `ACTIVE`
 - [x] **M2:** Phase 1 Foundation (`PR #2` — backend + frontend scaffold, 11 ORM models, FRED CSV, `seed.py`, Auth/RBAC, AppShell, modular i18n, CI)
 - [x] **M3:** Parallel Work Packages `WP-01` (`PR #3`), `WP-02` (`PR #4`), `WP-03` (`PR #6`) — KPI Drill-Down, Competitors/FRED, Anomalies, Reports/CSV, ML Forecasts, What-If, Decision Advisor
 - [x] **M4:** Work Package `WP-04` (`PR #5`) — 4-Entity Global Search (`DEMO-03`) & 4-Tab RBAC Admin Panel CRUD + 1-Click DB Reset (`DEMO-04`)

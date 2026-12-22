@@ -43,7 +43,7 @@ Quick technical reference for **Abdurakhmanov Daniyel** and **Kirillov Grigoriy*
   - Searches across `Companies`, `Anomalies`, `Scenarios`, and `Reports` with SQL `LIKE` escaping in EN and bilingual Cyrillic case-folding + Russian inflection stemming (e.g., matching `"маржа"` / `"маржи"`, `"рецессия"` / `"рецессии"`) in RU.
   - Displays results grouped into visual category sections with live hit counts, filter chips, highlighted snippets, and exact record deep-links (`/dashboard?company_id=`, `/anomalies?company_id=&anomaly_id=`, `/scenarios?company_id=&scenario_id=`, `/reports?company_id=&report_id=`) that automatically switch company context, highlight, and open/load the target record.
 - **Zero-Hardcode Localization (`frontend/locales/{en,ru}/*.json`, `frontend/src/lib/error-i18n.ts`):**
-  - **838 keys** across 10 modular namespaces verified in CI by `scripts/checks/check-i18n-parity.py`.
+  - **839 keys** across 10 modular namespaces verified in CI by `scripts/checks/check-i18n-parity.py`.
   - Backend domain records (anomalies, scenarios, reports, advisor briefs) localize on the server (`backend/app/services/content_i18n.py`), while server `HTTPException` and FastAPI `422` validation details translate automatically in `frontend/src/lib/api.ts` via `error-i18n.ts` when Russian mode is active.
 
 ---
