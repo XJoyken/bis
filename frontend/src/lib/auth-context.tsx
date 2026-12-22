@@ -24,6 +24,11 @@ export interface DemoAccountInfo {
   department: string;
 }
 
+export interface AuthLoginConfig {
+  demo_login_enabled: boolean;
+  demo_accounts: DemoAccountInfo[];
+}
+
 interface TokenResponse {
   access_token: string;
   token_type: string;
@@ -33,6 +38,9 @@ interface TokenResponse {
 interface AuthContextValue {
   user: UserProfile | null;
   isLoading: boolean;
+  demoLoginEnabled: boolean;
+  demoAccounts: DemoAccountInfo[];
+  refreshLoginConfig: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   demoLogin: (role: RoleCode) => Promise<void>;
   logout: () => void;
@@ -44,8 +52,27 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getStoredToken()));
+  const [demoLoginEnabled, setDemoLoginEnabled] = useState<boolean>(false);
+  const [demoAccounts, setDemoAccounts] = useState<DemoAccountInfo[]>([]);
   const { locale, setLocale } = useI18n();
   const queryClient = useQueryClient();
+
+  const refreshLoginConfig = useCallback(async () => {
+    try {
+      const cfg = await apiRequest<AuthLoginConfig>("/auth/login-config", {
+        cache: "no-store",
+      });
+      setDemoLoginEnabled(Boolean(cfg.demo_login_enabled));
+      setDemoAccounts(cfg.demo_login_enabled ? cfg.demo_accounts : []);
+    } catch {
+      setDemoLoginEnabled(false);
+      setDemoAccounts([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshLoginConfig();
+  }, [refreshLoginConfig]);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -149,8 +176,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, isLoading, login, demoLogin, logout, updatePreferredLocale }),
-    [user, isLoading, login, demoLogin, logout, updatePreferredLocale]
+    () => ({
+      user,
+      isLoading,
+      demoLoginEnabled,
+      demoAccounts,
+      refreshLoginConfig,
+      login,
+      demoLogin,
+      logout,
+      updatePreferredLocale,
+    }),
+    [
+      user,
+      isLoading,
+      demoLoginEnabled,
+      demoAccounts,
+      refreshLoginConfig,
+      login,
+      demoLogin,
+      logout,
+      updatePreferredLocale,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

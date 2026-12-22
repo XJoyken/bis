@@ -5,6 +5,8 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.cli.demo_login import main as demo_login_cli
+from app.core.runtime_flags import get_demo_login_state
 from app.db.seed import DEMO_PASSWORD, reset_and_seed_db
 from app.models.entities import Anomaly, Company, FinancialRecord, MacroIndicator, Report, Scenario, User
 from tests.conftest import auth_headers
@@ -49,6 +51,58 @@ def test_demo_accounts_and_password_login(client: TestClient) -> None:
         json={"email": "ceo@stratos.local", "password": "wrong-password"},
     )
     assert bad_res.status_code == 401
+
+
+def test_demo_login_runtime_toggle_and_cli(client: TestClient) -> None:
+    # Default: enabled
+    cfg_on = client.get("/api/v1/auth/login-config")
+    assert cfg_on.status_code == 200
+    assert cfg_on.headers.get("cache-control") == "no-store"
+    body_on = cfg_on.json()
+    assert body_on["demo_login_enabled"] is True
+    assert [a["role_code"] for a in body_on["demo_accounts"]] == ["executive", "analyst", "admin"]
+
+    # Turn off via CLI without restarting the app
+    assert demo_login_cli(["off"]) == 0
+    assert get_demo_login_state().enabled is False
+    assert get_demo_login_state().source == "runtime_override"
+
+    cfg_off = client.get("/api/v1/auth/login-config")
+    assert cfg_off.status_code == 200
+    assert cfg_off.headers.get("cache-control") == "no-store"
+    assert cfg_off.json() == {"demo_login_enabled": False, "demo_accounts": []}
+
+    accounts_off = client.get("/api/v1/auth/demo-accounts")
+    assert accounts_off.status_code == 200
+    assert accounts_off.headers.get("cache-control") == "no-store"
+    assert accounts_off.json() == []
+
+    demo_denied = client.post("/api/v1/auth/demo-login", json={"role": "admin"})
+    assert demo_denied.status_code == 403
+    assert demo_denied.json()["detail"] == "Quick demo login is currently disabled."
+
+    # Standard email/password login remains operational when quick demo login is disabled
+    pw_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "ceo@stratos.local", "password": DEMO_PASSWORD},
+    )
+    assert pw_login.status_code == 200
+    assert pw_login.json()["user"]["role_code"] == "executive"
+
+    # Turn back on via CLI -> immediately restored
+    assert demo_login_cli(["on"]) == 0
+    cfg_restored = client.get("/api/v1/auth/login-config")
+    assert cfg_restored.status_code == 200
+    assert cfg_restored.json()["demo_login_enabled"] is True
+    assert len(cfg_restored.json()["demo_accounts"]) == 3
+
+    demo_ok = client.post("/api/v1/auth/demo-login", json={"role": "executive"})
+    assert demo_ok.status_code == 200
+
+    # Reset clears runtime override file and falls back to env default
+    assert demo_login_cli(["reset"]) == 0
+    assert get_demo_login_state().source == "env_default"
+    assert get_demo_login_state().enabled is True
 
 
 def test_profile_locale_update_and_companies_list(client: TestClient) -> None:

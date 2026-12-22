@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.deps import get_current_user
+from app.core.runtime_flags import is_demo_login_enabled
 from app.core.security import create_access_token, verify_password
 from app.db.session import get_db
 from app.models.entities import AuditLog, Role, User
 from app.schemas.auth import (
+    AuthLoginConfig,
     DemoAccountInfo,
     DemoLoginRequest,
     LoginRequest,
@@ -42,8 +44,7 @@ def _to_profile(user: User) -> UserProfile:
     )
 
 
-@router.get("/demo-accounts", response_model=list[DemoAccountInfo])
-def list_demo_accounts(db: Session = Depends(get_db)) -> list[DemoAccountInfo]:
+def _load_demo_accounts(db: Session) -> list[DemoAccountInfo]:
     emails = list(DEMO_EMAIL_BY_ROLE.values())
     users = (
         db.query(User)
@@ -63,6 +64,24 @@ def list_demo_accounts(db: Session = Depends(get_db)) -> list[DemoAccountInfo]:
         )
         for u in users
     ]
+
+
+@router.get("/login-config", response_model=AuthLoginConfig)
+def get_login_config(response: Response, db: Session = Depends(get_db)) -> AuthLoginConfig:
+    response.headers["Cache-Control"] = "no-store"
+    enabled = is_demo_login_enabled()
+    return AuthLoginConfig(
+        demo_login_enabled=enabled,
+        demo_accounts=_load_demo_accounts(db) if enabled else [],
+    )
+
+
+@router.get("/demo-accounts", response_model=list[DemoAccountInfo])
+def list_demo_accounts(response: Response, db: Session = Depends(get_db)) -> list[DemoAccountInfo]:
+    response.headers["Cache-Control"] = "no-store"
+    if not is_demo_login_enabled():
+        return []
+    return _load_demo_accounts(db)
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -96,6 +115,12 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
 
 @router.post("/demo-login", response_model=TokenResponse)
 def demo_login(payload: DemoLoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    if not is_demo_login_enabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Quick demo login is currently disabled.",
+        )
+
     target_email = DEMO_EMAIL_BY_ROLE[payload.role]
     user = (
         db.query(User)

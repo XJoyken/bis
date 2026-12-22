@@ -49,6 +49,11 @@ class DemoAccountInfo(BaseModel):
     department: str
 
 
+class AuthLoginConfig(BaseModel):
+    demo_login_enabled: bool
+    demo_accounts: list[DemoAccountInfo]
+
+
 class CompanyBrief(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
