@@ -53,6 +53,7 @@ class AdvisorRecommendation(BaseModel):
 
 class AdvisorResponse(BaseModel):
     mode: AdvisorMode
+    model_used: str | None = None
     generated_at: datetime
     company_id: int
     company_name: str

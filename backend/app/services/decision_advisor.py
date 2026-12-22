@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import UTC, datetime
 from typing import Any
 
@@ -261,12 +262,58 @@ def _build_context_snapshot(
     return company, snapshot
 
 
+logger = logging.getLogger(__name__)
+
+
+def _strip_code_fence(text: str) -> str:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if len(lines) >= 2 and lines[-1].strip() == "```":
+            cleaned = "\n".join(lines[1:-1]).strip()
+    return cleaned
+
+
+def _parse_llm_payload(
+    content: str,
+    locale: AdvisorLocale,
+) -> tuple[str, list[AdvisorRecommendation], list[str]] | None:
+    parsed = json.loads(_strip_code_fence(content))
+    summary = str(parsed["executive_summary"]).strip()
+    raw_recs = parsed["recommendations"]
+    if not summary or not isinstance(raw_recs, list) or len(raw_recs) < 2:
+        return None
+
+    valid_risks = {"low", "moderate", "high", "critical"}
+    recs: list[AdvisorRecommendation] = []
+    for item in raw_recs[:4]:
+        risk_raw = str(item.get("risk_level", "moderate")).lower()
+        risk_clean: RecommendationRiskLevel = (
+            risk_raw if risk_raw in valid_risks else "moderate"  # type: ignore[assignment]
+        )
+        recs.append(
+            AdvisorRecommendation(
+                title=str(item["title"]),
+                action=str(item["action"]),
+                rationale=str(item["rationale"]),
+                cited_metrics=[str(m) for m in item.get("cited_metrics", [])[:4]],
+                risk_level=risk_clean,
+                expected_impact=str(item["expected_impact"]),
+            )
+        )
+
+    prompts = [str(p) for p in parsed.get("follow_up_prompts", [])[:4]]
+    if not prompts:
+        prompts = _default_follow_up_prompts(locale)
+    return summary, recs, prompts
+
+
 def _try_external_llm(
     company_name: str,
     snapshot: AdvisorContextSnapshot,
     locale: AdvisorLocale,
     question: str | None,
-) -> tuple[str, list[AdvisorRecommendation], list[str]] | None:
+) -> tuple[str, list[AdvisorRecommendation], list[str], str] | None:
     api_key = settings.llm_api_key.strip()
     base_url = settings.llm_base_url.strip().rstrip("/")
     if not api_key or not base_url:
@@ -286,63 +333,83 @@ def _try_external_llm(
         "and follow_up_prompts (array of 4 short strings)."
     )
 
-    payload: dict[str, Any] = {
-        "model": settings.llm_model.strip() or "default",
-        "temperature": 0.2,
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You are StratOS Executive Decision Advisor. Ground every claim strictly in the provided "
-                    "numeric snapshot. Output valid JSON only."
-                ),
-            },
-            {"role": "user", "content": user_prompt},
-        ],
-    }
+    model_chain = settings.llm_model_chain or ["default"]
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
     try:
         with httpx.Client(timeout=settings.llm_timeout_seconds) as client:
-            resp = client.post(
-                f"{base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json=payload,
-            )
-            resp.raise_for_status()
-            body = resp.json()
-            content = body["choices"][0]["message"]["content"]
-            parsed = json.loads(content)
-
-            summary = str(parsed["executive_summary"]).strip()
-            raw_recs = parsed["recommendations"]
-            if not summary or not isinstance(raw_recs, list) or len(raw_recs) < 2:
-                return None
-
-            valid_risks = {"low", "moderate", "high", "critical"}
-            recs: list[AdvisorRecommendation] = []
-            for item in raw_recs[:4]:
-                risk_raw = str(item.get("risk_level", "moderate")).lower()
-                risk_clean: RecommendationRiskLevel = (
-                    risk_raw if risk_raw in valid_risks else "moderate"  # type: ignore[assignment]
-                )
-                recs.append(
-                    AdvisorRecommendation(
-                        title=str(item["title"]),
-                        action=str(item["action"]),
-                        rationale=str(item["rationale"]),
-                        cited_metrics=[str(m) for m in item.get("cited_metrics", [])[:4]],
-                        risk_level=risk_clean,
-                        expected_impact=str(item["expected_impact"]),
+            for model_name in model_chain:
+                payload: dict[str, Any] = {
+                    "model": model_name,
+                    "temperature": 0.2,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": (
+                                "You are StratOS Executive Decision Advisor. Ground every claim strictly "
+                                "in the provided numeric snapshot. Output valid JSON only."
+                            ),
+                        },
+                        {"role": "user", "content": user_prompt},
+                    ],
+                }
+                if settings.llm_reasoning_effort.strip():
+                    payload["reasoning_effort"] = settings.llm_reasoning_effort.strip()
+                try:
+                    resp = client.post(
+                        f"{base_url}/chat/completions",
+                        headers=headers,
+                        json=payload,
                     )
-                )
+                except httpx.HTTPError as exc:
+                    logger.warning(
+                        "Advisor model '%s' request error (%s); trying next fallback.",
+                        model_name,
+                        type(exc).__name__,
+                    )
+                    continue
 
-            prompts = [str(p) for p in parsed.get("follow_up_prompts", [])[:4]]
-            if not prompts:
-                prompts = _default_follow_up_prompts(locale)
-            return summary, recs, prompts
-    except Exception:
-        return None
+                if resp.status_code in (401, 403):
+                    logger.warning(
+                        "Advisor authentication failed (HTTP %s); falling back offline immediately.",
+                        resp.status_code,
+                    )
+                    return None
+
+                if resp.status_code != 200:
+                    logger.warning(
+                        "Advisor model '%s' returned HTTP %s; trying next fallback.",
+                        model_name,
+                        resp.status_code,
+                    )
+                    continue
+
+                try:
+                    body = resp.json()
+                    content = body["choices"][0]["message"]["content"]
+                    parsed_result = _parse_llm_payload(content, locale)
+                except (KeyError, IndexError, TypeError, ValueError) as exc:
+                    logger.warning(
+                        "Advisor model '%s' produced invalid payload (%s); trying next fallback.",
+                        model_name,
+                        type(exc).__name__,
+                    )
+                    continue
+
+                if parsed_result is None:
+                    logger.warning(
+                        "Advisor model '%s' returned incomplete structure; trying next fallback.",
+                        model_name,
+                    )
+                    continue
+
+                summary, recs, prompts = parsed_result
+                return summary, recs, prompts, model_name
+    except Exception as exc:
+        logger.warning("Advisor external client error (%s); falling back offline.", type(exc).__name__)
+
+    return None
 
 
 def _default_follow_up_prompts(locale: AdvisorLocale) -> list[str]:
@@ -728,7 +795,7 @@ def generate_advisor_response(
 
     llm_result = _try_external_llm(company.name, snapshot, locale, question)
     if llm_result is not None:
-        summary, recs, prompts = llm_result
+        summary, recs, prompts, model_used = llm_result
         mode = "llm"
     else:
         if locale == "ru":
@@ -736,9 +803,11 @@ def generate_advisor_response(
         else:
             summary, recs, prompts = _build_offline_en(company.name, snapshot, question)
         mode = "offline_analytical_engine"
+        model_used = None
 
     return AdvisorResponse(
         mode=mode,  # type: ignore[arg-type]
+        model_used=model_used,
         generated_at=_utcnow(),
         company_id=company.id,
         company_name=company.name,
