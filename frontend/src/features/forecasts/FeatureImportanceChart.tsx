@@ -19,6 +19,8 @@ import {
   CHART_TOOLTIP_CONTENT_STYLE,
   CHART_TOOLTIP_ITEM_STYLE,
   CHART_TOOLTIP_LABEL_STYLE,
+  CHART_TOOLTIP_WRAPPER_STYLE,
+  useCompactChart,
 } from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import { formatNumber, type FeatureImportanceItem } from "./types";
@@ -28,8 +30,28 @@ interface FeatureImportanceChartProps {
   brandColor: string;
 }
 
+interface CompactYAxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: string };
+}
+
+function CompactYAxisTick({ x = 0, y = 0, payload }: CompactYAxisTickProps) {
+  const raw = String(payload?.value ?? "");
+  const display = raw.length > 14 ? `${raw.slice(0, 13)}…` : raw;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text x={-4} y={0} dy={3.5} textAnchor="end" fill={CHART_TICK_SM.fill} fontSize={10}>
+        <title>{raw}</title>
+        {display}
+      </text>
+    </g>
+  );
+}
+
 export function FeatureImportanceChart({ items, brandColor }: FeatureImportanceChartProps) {
   const { locale, t } = useI18n();
+  const isCompact = useCompactChart(640);
 
   const data = useMemo(
     () =>
@@ -57,7 +79,11 @@ export function FeatureImportanceChart({ items, brandColor }: FeatureImportanceC
             <BarChart
               data={data}
               layout="vertical"
-              margin={{ top: 4, right: 24, left: 16, bottom: 4 }}
+              margin={
+                isCompact
+                  ? { top: 4, right: 12, left: 0, bottom: 4 }
+                  : { top: 4, right: 24, left: 16, bottom: 4 }
+              }
             >
               <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
@@ -70,13 +96,14 @@ export function FeatureImportanceChart({ items, brandColor }: FeatureImportanceC
               <YAxis
                 type="category"
                 dataKey="label"
-                width={170}
-                tick={CHART_TICK_SM}
+                width={isCompact ? 96 : 170}
+                tick={isCompact ? <CompactYAxisTick /> : CHART_TICK_SM}
                 axisLine={CHART_AXIS_LINE}
                 tickLine={CHART_AXIS_LINE}
               />
               <Tooltip
                 cursor={CHART_BAR_CURSOR}
+                wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
                 contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
                 labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                 itemStyle={CHART_TOOLTIP_ITEM_STYLE}

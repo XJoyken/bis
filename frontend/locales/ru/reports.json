@@ -32,7 +32,8 @@
     "uploadCsv": "Проверить и загрузить CSV",
     "uploading": "Импорт...",
     "chooseFile": "Выбрать CSV-файл",
-    "changeFile": "Заменить файл"
+    "changeFile": "Заменить файл",
+    "backToList": "К списку отчётов"
   },
   "list": {
     "heading": "Библиотека отчётов",

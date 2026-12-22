@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowLeft,
   Download,
   Edit3,
   Eye,
@@ -52,6 +53,8 @@ export function ReportsPage() {
   const appliedCompanyParamRef = useRef<string | null>(null);
   const appliedReportParamRef = useRef<string | null>(null);
   const reportItemRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const detailCardRef = useRef<HTMLDivElement | null>(null);
+  const listCardRef = useRef<HTMLDivElement | null>(null);
 
   const canManage = user?.role_code === "analyst" || user?.role_code === "admin";
 
@@ -59,7 +62,9 @@ export function ReportsPage() {
   const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
   const [highlightedReportId, setHighlightedReportId] = useState<number | null>(null);
   const [editorMode, setEditorMode] = useState<EditorMode>("view");
-  const [splitPreview, setSplitPreview] = useState(true);
+  const [splitPreview, setSplitPreview] = useState(
+    () => (typeof window !== "undefined" ? window.innerWidth >= 1024 : true)
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [exportingFormat, setExportingFormat] = useState<"md" | "html" | null>(null);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -250,6 +255,18 @@ export function ReportsPage() {
     },
   });
 
+  const scrollToDetailOnCompact = () => {
+    if (window.innerWidth < 1280) {
+      window.requestAnimationFrame(() => {
+        detailCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  };
+
+  const scrollToListOnCompact = () => {
+    listCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleStartCreate = () => {
     setActiveTab("reports");
     setEditorMode("create");
@@ -259,12 +276,14 @@ export function ReportsPage() {
     setFormMarkdown("");
     setFormStatus("draft");
     setFormScenarioId("");
+    scrollToDetailOnCompact();
   };
 
   const handleStartEdit = (report: ReportItem) => {
     populateFormFromReport(report);
     setEditorMode("edit");
     setConfirmDelete(false);
+    scrollToDetailOnCompact();
   };
 
   const handleSave = () => {
@@ -338,33 +357,33 @@ export function ReportsPage() {
         </div>
       </div>
 
-      <div className="inline-flex rounded-lg border bg-card p-1">
+      <div className="grid w-full grid-cols-2 gap-1 rounded-lg border bg-card p-1 sm:inline-flex sm:w-auto">
         <button
           type="button"
           onClick={() => setActiveTab("reports")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors",
+            "inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm",
             activeTab === "reports"
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          <FileText className="h-4 w-4" />
-          {t("reports.tabs.reports")}
-          <span className="rounded-full bg-background/20 px-1.5 text-xs">{reports.length}</span>
+          <FileText className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t("reports.tabs.reports")}</span>
+          <span className="shrink-0 rounded-full bg-background/20 px-1.5 text-xs">{reports.length}</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("csv")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors",
+            "inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm",
             activeTab === "csv"
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          <FileSpreadsheet className="h-4 w-4" />
-          {t("reports.tabs.csvImport")}
+          <FileSpreadsheet className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t("reports.tabs.csvImport")}</span>
         </button>
       </div>
 
@@ -402,7 +421,8 @@ export function ReportsPage() {
         <CsvImportPanel canManage={canManage} />
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <Card className="xl:col-span-4">
+          <div ref={listCardRef} className="min-w-0 xl:col-span-4">
+          <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-base">{t("reports.list.heading")}</CardTitle>
@@ -441,6 +461,7 @@ export function ReportsPage() {
                           setHighlightedReportId(null);
                           setEditorMode("view");
                           setConfirmDelete(false);
+                          scrollToDetailOnCompact();
                         }}
                         className={cn(
                           "w-full rounded-lg border p-3 text-left transition-colors",
@@ -474,18 +495,32 @@ export function ReportsPage() {
               )}
             </CardContent>
           </Card>
+          </div>
 
-          <Card className="xl:col-span-8">
+          <div ref={detailCardRef} className="min-w-0 xl:col-span-8">
+          <Card>
             {editorMode === "create" || editorMode === "edit" ? (
               <>
-                <CardHeader className="border-b">
+                <CardHeader className="space-y-3 border-b">
+                  <div className="xl:hidden">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="-ml-2 h-8 px-2 text-xs text-muted-foreground"
+                      onClick={scrollToListOnCompact}
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      {t("reports.actions.backToList")}
+                    </Button>
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle>
                       {editorMode === "create"
                         ? t("reports.editor.createTitle")
                         : t("reports.editor.editTitle")}
                     </CardTitle>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Button
                         type="button"
                         variant="outline"
@@ -531,7 +566,7 @@ export function ReportsPage() {
                       <select
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value as ReportStatus)}
-                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-base sm:h-9 sm:text-sm"
                       >
                         {REPORT_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -546,7 +581,7 @@ export function ReportsPage() {
                       <select
                         value={formScenarioId}
                         onChange={(e) => setFormScenarioId(e.target.value)}
-                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-base sm:h-9 sm:text-sm"
                       >
                         <option value="">{t("reports.editor.noScenarioOption")}</option>
                         {scenarios.map((sc) => (
@@ -564,7 +599,7 @@ export function ReportsPage() {
                         value={formSummary}
                         onChange={(e) => setFormSummary(e.target.value)}
                         placeholder={t("reports.editor.summaryPlaceholder")}
-                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                       />
                     </label>
                   </div>
@@ -577,7 +612,7 @@ export function ReportsPage() {
                         value={formMarkdown}
                         onChange={(e) => setFormMarkdown(e.target.value)}
                         placeholder={t("reports.editor.markdownPlaceholder")}
-                        className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs leading-relaxed shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-base leading-relaxed shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
                       />
                     </label>
 
@@ -595,6 +630,18 @@ export function ReportsPage() {
             ) : selectedReport ? (
               <>
                 <CardHeader className="border-b space-y-3">
+                  <div className="xl:hidden">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="-ml-2 h-8 px-2 text-xs text-muted-foreground"
+                      onClick={scrollToListOnCompact}
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      {t("reports.actions.backToList")}
+                    </Button>
+                  </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -720,7 +767,7 @@ export function ReportsPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-lg border bg-background p-5">
+                  <div className="rounded-lg border bg-background p-3 sm:p-5">
                     <MarkdownPreview markdown={selectedReport.content_markdown} />
                   </div>
                 </CardContent>
@@ -735,6 +782,7 @@ export function ReportsPage() {
               </CardContent>
             )}
           </Card>
+          </div>
         </div>
       )}
     </div>

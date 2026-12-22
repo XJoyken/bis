@@ -123,6 +123,7 @@ export function AdvisorPage() {
 
         <Button
           type="button"
+          className="w-full sm:w-auto"
           onClick={handleGenerateBrief}
           disabled={selectedCompanyId === null || isBusy}
         >
@@ -134,7 +135,7 @@ export function AdvisorPage() {
       <Card>
         <CardContent className="pt-5 space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
-            <label className="space-y-1.5 text-xs font-medium text-muted-foreground lg:col-span-4">
+            <label className="min-w-0 space-y-1.5 text-xs font-medium text-muted-foreground lg:col-span-4">
               <span>{t("advisor.controls.scenarioLabel")}</span>
               <select
                 aria-label={t("advisor.controls.scenarioLabel")}
@@ -142,7 +143,7 @@ export function AdvisorPage() {
                 onChange={(e) =>
                   setSelectedScenarioId(e.target.value ? Number(e.target.value) : null)
                 }
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm font-medium text-foreground"
+                className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base font-medium text-foreground sm:text-sm"
               >
                 <option value="">{t("advisor.controls.scenarioNone")}</option>
                 {(scenariosQuery.data ?? []).map((sc) => (
@@ -153,7 +154,10 @@ export function AdvisorPage() {
               </select>
             </label>
 
-            <form onSubmit={handleFormSubmit} className="flex gap-2 lg:col-span-8">
+            <form
+              onSubmit={handleFormSubmit}
+              className="flex flex-col gap-2 sm:flex-row lg:col-span-8"
+            >
               <Input
                 value={questionInput}
                 onChange={(e) => setQuestionInput(e.target.value)}
@@ -162,6 +166,7 @@ export function AdvisorPage() {
               />
               <Button
                 type="submit"
+                className="w-full shrink-0 sm:w-auto"
                 disabled={
                   selectedCompanyId === null ||
                   askMutation.isPending ||
@@ -236,8 +241,8 @@ export function AdvisorPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <div className="rounded-md border bg-muted/30 p-2.5">
+              <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+                <div className="min-w-0 rounded-md border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">
                     {t("advisor.snapshot.ltmRevenue")}
                   </div>
@@ -253,7 +258,7 @@ export function AdvisorPage() {
                   </div>
                 </div>
 
-                <div className="rounded-md border bg-muted/30 p-2.5">
+                <div className="min-w-0 rounded-md border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">
                     {t("advisor.snapshot.ebitdaMargin")}
                   </div>
@@ -269,7 +274,7 @@ export function AdvisorPage() {
                   </div>
                 </div>
 
-                <div className="rounded-md border bg-muted/30 p-2.5">
+                <div className="min-w-0 rounded-md border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">
                     {t("advisor.snapshot.worstSegment")}
                   </div>
@@ -283,7 +288,7 @@ export function AdvisorPage() {
                   </div>
                 </div>
 
-                <div className="rounded-md border bg-muted/30 p-2.5">
+                <div className="min-w-0 rounded-md border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">
                     {t("advisor.snapshot.openAnomalies")}
                   </div>
@@ -295,7 +300,7 @@ export function AdvisorPage() {
                   </div>
                 </div>
 
-                <div className="rounded-md border bg-muted/30 p-2.5">
+                <div className="min-w-0 rounded-md border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">
                     {t("advisor.snapshot.marketShare")}
                   </div>
@@ -311,7 +316,7 @@ export function AdvisorPage() {
                   </div>
                 </div>
 
-                <div className="rounded-md border bg-muted/30 p-2.5">
+                <div className="min-w-0 rounded-md border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">
                     {t("advisor.snapshot.macro")}
                   </div>

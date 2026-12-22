@@ -20,7 +20,7 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={`code-${keyIdx++}`}
-          className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+          className="break-all rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
         >
           {token.slice(1, -1)}
         </code>
@@ -202,5 +202,5 @@ export function MarkdownPreview({ markdown }: MarkdownPreviewProps) {
     idx += 1;
   }
 
-  return <div className="space-y-1">{blocks}</div>;
+  return <div className="space-y-1 break-words">{blocks}</div>;
 }

@@ -33,7 +33,7 @@ export function AdminPage() {
   if (user?.role_code !== "admin") {
     const roleLabel = user ? t(`common.roles.${user.role_code}`) : "—";
     return (
-      <div className="mx-auto max-w-lg py-12">
+      <div className="mx-auto max-w-lg px-1 py-8 sm:py-12">
         <Card className="border-destructive/40">
           <CardHeader>
             <div className="flex items-center gap-2 text-destructive">
@@ -57,11 +57,11 @@ export function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <Shield className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight">{t("admin.title")}</h1>
             <p className="text-sm text-muted-foreground">{t("admin.subtitle")}</p>
           </div>
@@ -74,7 +74,7 @@ export function AdminPage() {
       <div
         role="tablist"
         aria-label={t("admin.title")}
-        className="flex flex-wrap gap-1.5 rounded-lg border bg-card p-1.5"
+        className="grid grid-cols-2 gap-1.5 rounded-lg border bg-card p-1.5 sm:flex sm:flex-wrap"
       >
         {ADMIN_TABS.map(({ key, icon: Icon }) => {
           const selected = activeTab === key;
@@ -86,14 +86,14 @@ export function AdminPage() {
               aria-selected={selected}
               onClick={() => setActiveTab(key)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "inline-flex min-w-0 items-center justify-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium transition-colors sm:justify-start sm:px-3 sm:text-sm",
                 selected
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground"
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{t(`admin.tabs.${key}`)}</span>
+              <span className="truncate">{t(`admin.tabs.${key}`)}</span>
             </button>
           );
         })}

@@ -127,14 +127,14 @@ export function ForecastingPage() {
 
       <Card>
         <CardContent className="pt-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-4 md:items-end">
-            <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4 xl:items-end">
+            <label className="min-w-0 space-y-1.5 text-xs font-medium text-muted-foreground">
               <span>{t("forecasts.controls.targetMetric")}</span>
               <select
                 aria-label={t("forecasts.controls.targetMetric")}
                 value={targetMetric}
                 onChange={(e) => setTargetMetric(e.target.value as TargetMetric)}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm font-medium text-foreground"
+                className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base font-medium text-foreground sm:text-sm"
               >
                 {TARGET_METRICS.map((m) => (
                   <option key={m} value={m}>
@@ -144,13 +144,13 @@ export function ForecastingPage() {
               </select>
             </label>
 
-            <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
+            <label className="min-w-0 space-y-1.5 text-xs font-medium text-muted-foreground">
               <span>{t("forecasts.controls.model")}</span>
               <select
                 aria-label={t("forecasts.controls.model")}
                 value={modelName}
                 onChange={(e) => setModelName(e.target.value as ForecastModelName)}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm font-medium text-foreground"
+                className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base font-medium text-foreground sm:text-sm"
               >
                 {FORECAST_MODELS.map((m) => (
                   <option key={m} value={m}>
@@ -160,13 +160,13 @@ export function ForecastingPage() {
               </select>
             </label>
 
-            <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
+            <label className="min-w-0 space-y-1.5 text-xs font-medium text-muted-foreground">
               <span>{t("forecasts.controls.horizon")}</span>
               <select
                 aria-label={t("forecasts.controls.horizon")}
                 value={horizonMonths}
                 onChange={(e) => setHorizonMonths(Number(e.target.value))}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm font-medium text-foreground"
+                className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base font-medium text-foreground sm:text-sm"
               >
                 {FORECAST_HORIZONS.map((h) => (
                   <option key={h} value={h}>
@@ -295,16 +295,16 @@ export function ForecastingPage() {
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                       <tr>
-                        <th className="px-3 py-2 text-left font-semibold">
+                        <th className="sticky left-0 z-10 bg-muted/95 px-2.5 py-2 text-left font-semibold whitespace-nowrap sm:px-3">
                           {t("forecasts.table.period")}
                         </th>
-                        <th className="px-3 py-2 text-right font-semibold">
+                        <th className="px-2.5 py-2 text-right font-semibold whitespace-nowrap sm:px-3">
                           {t("forecasts.table.pointPred")}
                         </th>
-                        <th className="px-3 py-2 text-right font-semibold">
+                        <th className="px-2.5 py-2 text-right font-semibold whitespace-nowrap sm:px-3">
                           {t("forecasts.table.lowerCi")}
                         </th>
-                        <th className="px-3 py-2 text-right font-semibold">
+                        <th className="px-2.5 py-2 text-right font-semibold whitespace-nowrap sm:px-3">
                           {t("forecasts.table.upperCi")}
                         </th>
                       </tr>
@@ -312,16 +312,16 @@ export function ForecastingPage() {
                     <tbody className="divide-y">
                       {activeRun.forecast_points.map((pt) => (
                         <tr key={pt.period} className="hover:bg-muted/30">
-                          <td className="px-3 py-2 font-medium whitespace-nowrap">
+                          <td className="sticky left-0 z-10 bg-card px-2.5 py-2 font-medium whitespace-nowrap sm:px-3">
                             {formatPeriodLabel(pt.period, locale)}
                           </td>
-                          <td className="px-3 py-2 text-right font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                          <td className="px-2.5 py-2 text-right font-semibold tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400 sm:px-3">
                             {formatMetricValue(pt.point_pred, activeRun.target_metric, locale, t)}
                           </td>
-                          <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+                          <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap text-muted-foreground sm:px-3">
                             {formatMetricValue(pt.lower_ci, activeRun.target_metric, locale, t)}
                           </td>
-                          <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+                          <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap text-muted-foreground sm:px-3">
                             {formatMetricValue(pt.upper_ci, activeRun.target_metric, locale, t)}
                           </td>
                         </tr>
@@ -348,6 +348,7 @@ export function ForecastingPage() {
                       type="button"
                       size="sm"
                       variant={activeRun.id === run.id ? "default" : "outline"}
+                      className="h-auto max-w-full whitespace-normal py-1.5 text-left leading-snug"
                       onClick={() => setActiveRun(run)}
                     >
                       {t("forecasts.history.runSummary", {

@@ -63,6 +63,28 @@
   * {
     @apply border-border;
   }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-height: 28px;
+  }
 }
 
 .recharts-cartesian-axis-tick-value {

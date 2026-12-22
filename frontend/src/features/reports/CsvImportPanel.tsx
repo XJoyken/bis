@@ -144,7 +144,7 @@ export function CsvImportPanel({ canManage }: CsvImportPanelProps) {
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
             className={cn(
-              "flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
+              "flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-3.5 py-7 text-center transition-colors sm:px-6 sm:py-10",
               dragActive ? "border-primary bg-primary/5" : "border-border bg-muted/20"
             )}
           >
@@ -183,7 +183,7 @@ export function CsvImportPanel({ canManage }: CsvImportPanelProps) {
             </div>
 
             {selectedFile && (
-              <div className="mt-3 rounded-full border bg-background px-3 py-1 text-xs font-medium">
+              <div className="mt-3 max-w-full truncate rounded-lg border bg-background px-3 py-1.5 text-xs font-medium">
                 {t("reports.csv.selectedFile", {
                   name: selectedFile.name,
                   size: Math.max(1, Math.round(selectedFile.size / 1024)),
@@ -213,18 +213,18 @@ export function CsvImportPanel({ canManage }: CsvImportPanelProps) {
                 </Badge>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-md border bg-card p-3 text-center">
+              <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3 sm:gap-3">
+                <div className="rounded-md border bg-card p-2.5 text-center sm:p-3">
                   <div className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
                     {result.inserted}
                   </div>
                   <div className="text-xs text-muted-foreground">{t("reports.csv.inserted")}</div>
                 </div>
-                <div className="rounded-md border bg-card p-3 text-center">
+                <div className="rounded-md border bg-card p-2.5 text-center sm:p-3">
                   <div className="text-lg font-bold text-primary">{result.updated}</div>
                   <div className="text-xs text-muted-foreground">{t("reports.csv.updated")}</div>
                 </div>
-                <div className="rounded-md border bg-card p-3 text-center">
+                <div className="rounded-md border bg-card p-2.5 text-center sm:p-3">
                   <div
                     className={cn(
                       "text-lg font-bold",

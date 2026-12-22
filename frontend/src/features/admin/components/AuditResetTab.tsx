@@ -106,6 +106,7 @@ export function AuditResetTab() {
             size="sm"
             disabled={resetMut.isPending}
             onClick={() => setConfirmResetOpen(true)}
+            className="w-full shrink-0 sm:w-auto"
           >
             <RotateCcw className="h-4 w-4" />
             <span>
@@ -156,12 +157,12 @@ export function AuditResetTab() {
             <CardTitle>{t("admin.audit.logTitle")}</CardTitle>
             <CardDescription>{t("admin.audit.logDescription")}</CardDescription>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <select
               aria-label={t("admin.audit.filterAction")}
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2.5 text-xs"
+              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-base sm:h-8 sm:w-auto sm:text-xs"
             >
               <option value="">{t("admin.audit.allActions")}</option>
               {AUDIT_ACTIONS.map((action) => (
@@ -176,6 +177,7 @@ export function AuditResetTab() {
               variant="outline"
               disabled={isFetching}
               onClick={() => void refetch()}
+              className="w-full sm:w-auto"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>{t("admin.audit.refresh")}</span>
@@ -193,45 +195,99 @@ export function AuditResetTab() {
               {t("admin.common.noRecords")}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-md border">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2.5 font-medium">
-                      {t("admin.audit.columns.timestamp")}
-                    </th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.action")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.actor")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.entity")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.details")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {logs.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-muted/30">
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-muted-foreground">
+            <>
+              <div className="hidden overflow-x-auto rounded-md border md:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">
+                        {t("admin.audit.columns.timestamp")}
+                      </th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.action")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.actor")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.entity")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.audit.columns.details")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {logs.map((entry) => (
+                      <tr key={entry.id} className="hover:bg-muted/30">
+                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                          {formatTimestamp(entry.created_at)}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <Badge
+                            variant={
+                              entry.action === "DB_RESET"
+                                ? "destructive"
+                                : entry.action.endsWith("DELETE")
+                                  ? "warning"
+                                  : "secondary"
+                            }
+                          >
+                            {entry.action}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          {entry.actor_email ? (
+                            <div>
+                              <div className="font-medium text-foreground">
+                                {entry.actor_name ?? entry.actor_email}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground">
+                                {entry.actor_email}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">
+                              {t("admin.audit.systemActor")}
+                            </span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                          {entry.entity_type}
+                          {entry.entity_id ? ` #${entry.entity_id}` : ""}
+                        </td>
+                        <td className="max-w-md truncate px-4 py-2.5 text-xs text-muted-foreground">
+                          {summarizeDetails(entry.details)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-2.5 md:hidden">
+                {logs.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="space-y-2 rounded-lg border bg-card p-3 text-xs shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge
+                        variant={
+                          entry.action === "DB_RESET"
+                            ? "destructive"
+                            : entry.action.endsWith("DELETE")
+                              ? "warning"
+                              : "secondary"
+                        }
+                      >
+                        {entry.action}
+                      </Badge>
+                      <span className="font-mono text-[11px] text-muted-foreground">
                         {formatTimestamp(entry.created_at)}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <Badge
-                          variant={
-                            entry.action === "DB_RESET"
-                              ? "destructive"
-                              : entry.action.endsWith("DELETE")
-                                ? "warning"
-                                : "secondary"
-                          }
-                        >
-                          {entry.action}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-2.5 text-xs">
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="min-w-0">
                         {entry.actor_email ? (
                           <div>
-                            <div className="font-medium text-foreground">
+                            <div className="break-words font-medium text-foreground">
                               {entry.actor_name ?? entry.actor_email}
                             </div>
-                            <div className="text-[11px] text-muted-foreground">
+                            <div className="break-all text-[11px] text-muted-foreground">
                               {entry.actor_email}
                             </div>
                           </div>
@@ -240,19 +296,20 @@ export function AuditResetTab() {
                             {t("admin.audit.systemActor")}
                           </span>
                         )}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                         {entry.entity_type}
                         {entry.entity_id ? ` #${entry.entity_id}` : ""}
-                      </td>
-                      <td className="max-w-md truncate px-4 py-2.5 text-xs text-muted-foreground">
-                        {summarizeDetails(entry.details)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </span>
+                    </div>
+
+                    <div className="break-words border-t pt-2 text-[11px] text-muted-foreground">
+                      {summarizeDetails(entry.details)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

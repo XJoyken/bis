@@ -47,7 +47,7 @@ export function KpiCardsGrid({ kpis }: KpiCardsGridProps) {
   const { locale, t } = useI18n();
 
   return (
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <section className="grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {kpis.map((kpi) => {
         const Icon = KPI_ICONS[kpi.key];
         const yoyPositive = (kpi.yoy_delta_pct ?? 0) >= 0;
@@ -56,7 +56,7 @@ export function KpiCardsGrid({ kpis }: KpiCardsGridProps) {
 
         return (
           <Card key={kpi.key} className="transition-shadow hover:shadow-md">
-            <CardContent className="p-5">
+            <CardContent className="p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground truncate">
@@ -108,7 +108,7 @@ export function KpiCardsGrid({ kpis }: KpiCardsGridProps) {
                 )}
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-xs text-muted-foreground">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t pt-2.5 text-xs text-muted-foreground">
                 {kpi.plan_value !== null && kpi.plan_variance_pct !== null ? (
                   <>
                     <span className="truncate">

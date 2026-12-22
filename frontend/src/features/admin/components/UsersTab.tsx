@@ -184,7 +184,7 @@ export function UsersTab() {
           <CardTitle>{t("admin.users.title")}</CardTitle>
           <CardDescription>{t("admin.users.description")}</CardDescription>
         </div>
-        <Button type="button" size="sm" onClick={openCreate}>
+        <Button type="button" size="sm" onClick={openCreate} className="w-full sm:w-auto">
           <Plus className="h-4 w-4" />
           <span>{t("admin.users.addButton")}</span>
         </Button>
@@ -212,76 +212,139 @@ export function UsersTab() {
             {t("admin.common.noRecords")}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-md border">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.user")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.department")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.role")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.locale")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.status")}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{t("admin.common.actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {users.map((row) => {
-                  const isSelf = row.id === currentUser?.id;
-                  const roleVariant =
-                    row.role_code === "admin"
-                      ? "destructive"
-                      : row.role_code === "analyst"
-                        ? "warning"
-                        : "default";
+          <>
+            <div className="hidden overflow-x-auto rounded-md border md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.user")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.department")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.role")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.locale")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.users.columns.status")}</th>
+                    <th className="px-4 py-2.5 text-right font-medium">{t("admin.common.actions")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {users.map((row) => {
+                    const isSelf = row.id === currentUser?.id;
+                    const roleVariant =
+                      row.role_code === "admin"
+                        ? "destructive"
+                        : row.role_code === "analyst"
+                          ? "warning"
+                          : "default";
 
-                  return (
-                    <tr key={row.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-foreground">{row.full_name}</div>
-                        <div className="text-xs text-muted-foreground">{row.email}</div>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{row.department}</td>
-                      <td className="px-4 py-3">
-                        <Badge variant={roleVariant}>{t(`common.roles.${row.role_code}`)}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-xs uppercase text-muted-foreground">
+                    return (
+                      <tr key={row.id} className="hover:bg-muted/30">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-foreground">{row.full_name}</div>
+                          <div className="text-xs text-muted-foreground">{row.email}</div>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">{row.department}</td>
+                        <td className="px-4 py-3">
+                          <Badge variant={roleVariant}>{t(`common.roles.${row.role_code}`)}</Badge>
+                        </td>
+                        <td className="px-4 py-3 text-xs uppercase text-muted-foreground">
+                          {row.preferred_locale}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={row.is_active ? "success" : "secondary"}>
+                            {row.is_active ? t("admin.common.active") : t("admin.common.inactive")}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openEdit(row)}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span>{t("admin.common.edit")}</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isSelf}
+                              title={isSelf ? t("admin.users.selfProtected") : t("admin.common.delete")}
+                              onClick={() => setDeletingUser(row)}
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-3 md:hidden">
+              {users.map((row) => {
+                const isSelf = row.id === currentUser?.id;
+                const roleVariant =
+                  row.role_code === "admin"
+                    ? "destructive"
+                    : row.role_code === "analyst"
+                      ? "warning"
+                      : "default";
+
+                return (
+                  <div
+                    key={row.id}
+                    className="space-y-3 rounded-lg border bg-card p-3.5 text-sm shadow-sm"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="break-words font-medium text-foreground">{row.full_name}</div>
+                      <div className="break-all text-xs text-muted-foreground">{row.email}</div>
+                      <div className="text-xs text-muted-foreground">{row.department}</div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant={roleVariant}>{t(`common.roles.${row.role_code}`)}</Badge>
+                      <Badge variant={row.is_active ? "success" : "secondary"}>
+                        {row.is_active ? t("admin.common.active") : t("admin.common.inactive")}
+                      </Badge>
+                      <Badge variant="outline" className="uppercase">
                         {row.preferred_locale}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={row.is_active ? "success" : "secondary"}>
-                          {row.is_active ? t("admin.common.active") : t("admin.common.inactive")}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openEdit(row)}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            <span>{t("admin.common.edit")}</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isSelf}
-                            title={isSelf ? t("admin.users.selfProtected") : t("admin.common.delete")}
-                            onClick={() => setDeletingUser(row)}
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center gap-2 border-t pt-2.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => openEdit(row)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>{t("admin.common.edit")}</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isSelf}
+                        aria-label={t("admin.common.delete")}
+                        title={isSelf ? t("admin.users.selfProtected") : t("admin.common.delete")}
+                        onClick={() => setDeletingUser(row)}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>{t("admin.common.delete")}</span>
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </CardContent>
 
@@ -309,7 +372,7 @@ export function UsersTab() {
             </div>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="admin-user-name" className="text-xs font-medium text-muted-foreground">
                 {t("admin.users.fields.fullName")}
@@ -339,7 +402,7 @@ export function UsersTab() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="admin-user-role" className="text-xs font-medium text-muted-foreground">
                 {t("admin.users.fields.role")}
@@ -349,7 +412,7 @@ export function UsersTab() {
                 disabled={isSelfEditing}
                 value={form.role_code}
                 onChange={(e) => setForm((f) => ({ ...f, role_code: e.target.value as RoleCode }))}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm disabled:opacity-50"
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base disabled:opacity-50 sm:text-sm"
               >
                 {(roles.length > 0
                   ? roles.map((r) => r.code)
@@ -372,7 +435,7 @@ export function UsersTab() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, preferred_locale: e.target.value as Locale }))
                 }
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base sm:text-sm"
               >
                 <option value="en">{t("admin.users.locales.en")}</option>
                 <option value="ru">{t("admin.users.locales.ru")}</option>

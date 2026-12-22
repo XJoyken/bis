@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 export const CHART_COLORS = {
   axis: "hsl(var(--chart-axis))",
@@ -65,6 +65,29 @@ export function makeActiveDot(fill: string, radius = 6) {
     stroke: "hsl(var(--chart-dot-ring))",
     strokeWidth: 2.5,
   };
+}
+
+export const CHART_TOOLTIP_WRAPPER_STYLE: CSSProperties = {
+  maxWidth: "calc(100vw - 24px)",
+  zIndex: 30,
+};
+
+export function useCompactChart(breakpointPx = 640): boolean {
+  const [compact, setCompact] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < breakpointPx;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(`(max-width: ${breakpointPx - 1}px)`);
+    const update = () => setCompact(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [breakpointPx]);
+
+  return compact;
 }
 
 export function makeStaticDot(fill: string, radius = 3.5) {

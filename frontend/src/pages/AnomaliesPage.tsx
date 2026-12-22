@@ -301,6 +301,7 @@ export function AnomaliesPage() {
             <Button
               type="button"
               size="sm"
+              className="w-full sm:w-auto"
               onClick={() => scanMutation.mutate()}
               disabled={scanMutation.isPending}
             >
@@ -429,8 +430,8 @@ export function AnomaliesPage() {
           </div>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium text-muted-foreground">
+            <div className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:flex-wrap lg:w-auto lg:pb-0">
+              <span className="mr-1 shrink-0 text-xs font-medium text-muted-foreground">
                 {t("anomalies.filters.severityLabel")}:
               </span>
               {SEVERITIES.map((sev) => {
@@ -442,7 +443,7 @@ export function AnomaliesPage() {
                     type="button"
                     onClick={() => setSeverityFilter(sev)}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -455,8 +456,8 @@ export function AnomaliesPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium text-muted-foreground">
+            <div className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:flex-wrap lg:w-auto lg:pb-0">
+              <span className="mr-1 shrink-0 text-xs font-medium text-muted-foreground">
                 {t("anomalies.filters.statusLabel")}:
               </span>
               {STATUSES.map((st) => {
@@ -468,7 +469,7 @@ export function AnomaliesPage() {
                     type="button"
                     onClick={() => setStatusFilter(st)}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -562,10 +563,10 @@ export function AnomaliesPage() {
                     )}
                   </div>
 
-                  <div className="flex shrink-0 flex-row items-center justify-between gap-3 lg:flex-col lg:items-end">
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <UserCheck className="h-3.5 w-3.5" />
-                      <span>
+                  <div className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-end">
+                    <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                      <UserCheck className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">
                         {item.assigned_to_name ?? t("anomalies.list.unassigned")}
                       </span>
                     </div>

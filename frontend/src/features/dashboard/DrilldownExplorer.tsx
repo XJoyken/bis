@@ -18,9 +18,12 @@ import {
   CHART_BAR_CURSOR,
   CHART_GRID_PROPS,
   CHART_TICK_MD,
+  CHART_TICK_SM,
   CHART_TOOLTIP_CONTENT_STYLE,
   CHART_TOOLTIP_ITEM_STYLE,
   CHART_TOOLTIP_LABEL_STYLE,
+  CHART_TOOLTIP_WRAPPER_STYLE,
+  useCompactChart,
 } from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -62,6 +65,7 @@ export function DrilldownExplorer({
   onReset,
 }: DrilldownExplorerProps) {
   const { locale, t } = useI18n();
+  const isCompact = useCompactChart();
 
   const isFiltered =
     state.granularity !== "year" ||
@@ -107,9 +111,9 @@ export function DrilldownExplorer({
           <CardDescription className="mt-1">{t("dashboard.drilldown.subtitle")}</CardDescription>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <div
-            className="inline-flex items-center gap-1 rounded-md border bg-muted/40 p-1"
+            className="flex max-w-full items-center gap-1 overflow-x-auto scrollbar-none rounded-md border bg-muted/40 p-1"
             role="group"
             aria-label={t("dashboard.drilldown.granularityLabel")}
           >
@@ -119,6 +123,7 @@ export function DrilldownExplorer({
                 type="button"
                 size="sm"
                 variant={state.granularity === g ? "default" : "ghost"}
+                className="shrink-0"
                 onClick={() =>
                   onChange({
                     ...state,
@@ -229,8 +234,8 @@ export function DrilldownExplorer({
         </nav>
 
         {/* Filter Controls */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="min-w-0 space-y-1 text-xs font-medium text-muted-foreground">
             <span>{t("dashboard.drilldown.filters.year")}</span>
             <select
               aria-label={t("dashboard.drilldown.filters.year")}
@@ -244,7 +249,7 @@ export function DrilldownExplorer({
                   quarter: nextYear === null ? null : state.quarter,
                 });
               }}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+              className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base sm:text-sm text-foreground"
             >
               <option value="">{t("dashboard.drilldown.filters.all")}</option>
               {(data?.available_years ?? []).map((yr) => (
@@ -255,7 +260,7 @@ export function DrilldownExplorer({
             </select>
           </label>
 
-          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+          <label className="min-w-0 space-y-1 text-xs font-medium text-muted-foreground">
             <span>{t("dashboard.drilldown.filters.quarter")}</span>
             <select
               aria-label={t("dashboard.drilldown.filters.quarter")}
@@ -269,7 +274,7 @@ export function DrilldownExplorer({
                   granularity: nextQ !== null ? "month" : state.granularity,
                 });
               }}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+              className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base sm:text-sm text-foreground"
             >
               <option value="">{t("dashboard.drilldown.filters.all")}</option>
               {[1, 2, 3, 4].map((q) => (
@@ -280,13 +285,13 @@ export function DrilldownExplorer({
             </select>
           </label>
 
-          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+          <label className="min-w-0 space-y-1 text-xs font-medium text-muted-foreground">
             <span>{t("dashboard.drilldown.filters.region")}</span>
             <select
               aria-label={t("dashboard.drilldown.filters.region")}
               value={state.region ?? ""}
               onChange={(e) => onChange({ ...state, region: e.target.value || null })}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+              className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base sm:text-sm text-foreground"
             >
               <option value="">{t("dashboard.drilldown.filters.all")}</option>
               {(data?.available_regions ?? []).map((reg) => (
@@ -297,13 +302,13 @@ export function DrilldownExplorer({
             </select>
           </label>
 
-          <label className="space-y-1 text-xs font-medium text-muted-foreground">
+          <label className="min-w-0 space-y-1 text-xs font-medium text-muted-foreground">
             <span>{t("dashboard.drilldown.filters.productLine")}</span>
             <select
               aria-label={t("dashboard.drilldown.filters.productLine")}
               value={state.productLine ?? ""}
               onChange={(e) => onChange({ ...state, productLine: e.target.value || null })}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
+              className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-base sm:text-sm text-foreground"
             >
               <option value="">{t("dashboard.drilldown.filters.all")}</option>
               {(data?.available_product_lines ?? []).map((prod) => (
@@ -327,23 +332,33 @@ export function DrilldownExplorer({
             {t("dashboard.states.empty")}
           </div>
         ) : (
-          <div className="h-[290px] w-full">
+          <div className="h-[250px] sm:h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+              <BarChart
+                data={chartData}
+                margin={
+                  isCompact
+                    ? { top: 8, right: 8, left: 0, bottom: 4 }
+                    : { top: 8, right: 16, left: 0, bottom: 4 }
+                }
+              >
                 <CartesianGrid {...CHART_GRID_PROPS} />
                 <XAxis
                   dataKey="label"
-                  tick={CHART_TICK_MD}
+                  minTickGap={18}
+                  tick={isCompact ? CHART_TICK_SM : CHART_TICK_MD}
                   axisLine={CHART_AXIS_LINE}
                   tickLine={CHART_AXIS_LINE}
                 />
                 <YAxis
-                  tick={CHART_TICK_MD}
+                  width={isCompact ? 42 : 60}
+                  tick={isCompact ? CHART_TICK_SM : CHART_TICK_MD}
                   axisLine={CHART_AXIS_LINE}
                   tickLine={CHART_AXIS_LINE}
                 />
                 <Tooltip
                   cursor={CHART_BAR_CURSOR}
+                  wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
                   contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   itemStyle={CHART_TOOLTIP_ITEM_STYLE}
@@ -381,9 +396,9 @@ export function DrilldownExplorer({
         )}
 
         {/* Segment Breakdown Cards */}
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Regions */}
-          <div className="rounded-lg border p-4 space-y-3">
+          <div className="rounded-lg border p-3.5 sm:p-4 space-y-3 min-w-0">
             <div className="flex items-center gap-2">
               <Globe2 className="h-4 w-4 text-primary" />
               <div>
@@ -404,13 +419,13 @@ export function DrilldownExplorer({
                       active ? "border-primary bg-primary/5" : "hover:bg-muted/40"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col gap-1.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-medium text-sm truncate">
+                        <span className="font-medium text-sm break-words min-[420px]:truncate">
                           {translateRegion(seg.name, t)}
                         </span>
                         {active && (
-                          <Badge variant="default" className="text-[10px]">
+                          <Badge variant="default" className="text-[10px] shrink-0">
                             {t("dashboard.drilldown.activeFilterBadge")}
                           </Badge>
                         )}
@@ -433,7 +448,7 @@ export function DrilldownExplorer({
                         }}
                       />
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
                       <span>
                         {t("dashboard.drilldown.chart.shareLabel", {
                           value: formatNumber(seg.share_of_revenue_pct, locale, 1),
@@ -452,7 +467,7 @@ export function DrilldownExplorer({
           </div>
 
           {/* Product Lines */}
-          <div className="rounded-lg border p-4 space-y-3">
+          <div className="rounded-lg border p-3.5 sm:p-4 space-y-3 min-w-0">
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-primary" />
               <div>
@@ -473,13 +488,13 @@ export function DrilldownExplorer({
                       active ? "border-primary bg-primary/5" : "hover:bg-muted/40"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col gap-1.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-medium text-sm truncate">
+                        <span className="font-medium text-sm break-words min-[420px]:truncate">
                           {translateProductLine(seg.name, t)}
                         </span>
                         {active && (
-                          <Badge variant="default" className="text-[10px]">
+                          <Badge variant="default" className="text-[10px] shrink-0">
                             {t("dashboard.drilldown.activeFilterBadge")}
                           </Badge>
                         )}
@@ -501,7 +516,7 @@ export function DrilldownExplorer({
                         }}
                       />
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
                       <span>
                         {t("dashboard.drilldown.chart.shareLabel", {
                           value: formatNumber(seg.share_of_revenue_pct, locale, 1),
