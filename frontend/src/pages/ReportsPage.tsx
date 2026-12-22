@@ -87,7 +87,7 @@ export function ReportsPage() {
   const [formScenarioId, setFormScenarioId] = useState<string>("");
 
   const { data: reports = [], isLoading } = useQuery({
-    queryKey: ["reports", selectedCompanyId, locale],
+    queryKey: ["reports", selectedCompanyId, locale, user?.role_code],
     queryFn: () => fetchReports(selectedCompanyId, locale),
     enabled: selectedCompanyId !== null,
   });

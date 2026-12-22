@@ -39,3 +39,16 @@ Keep entries concise (10–15 lines each): **Date**, **Status**, **Context**, **
   2. **Driver & Engine Configuration:** Adopt `psycopg[binary]` (Psycopg 3) with SQLAlchemy 2.0 (`postgresql+psycopg://`, `pool_pre_ping=True`), preserving the exact 11-entity relational schema and bundled FRED macro CSV without changing API contracts.
   3. **Reset, Test Isolation & Rollback:** Execute deadlock-free `TRUNCATE ... RESTART IDENTITY CASCADE` for 1-click Demo DB reset (`<1s`), isolate automated suites in dedicated `stratos_test` and `stratos_e2e` databases, and preserve the pre-migration SQLite state under Git tag `v1.0-sqlite-stable`.
 - **Consequences:** Native PostgreSQL 16 durability, concurrent multi-client safety, deterministic test/E2E isolation, and instant rollback via `git checkout v1.0-sqlite-stable`; requires running `make db-up` before local development or verification.
+
+---
+
+## ADR-006: Alembic Migrations, TIMESTAMPTZ, Transactional Test Isolation & Bundle Splitting
+
+- **Date:** 2026-12-22
+- **Status:** `ACCEPTED`
+- **Context:** Post-migration engineering audit identified five production-grade hardening opportunities: versioned schema migrations instead of `create_all`, timezone-aware UTC timestamps, order-independent test isolation, client-side localization of server error details, and route/vendor JS chunk splitting.
+- **Decision:**
+  1. **Alembic & `TIMESTAMPTZ`:** Manage all 11 PostgreSQL 16 tables via `backend/alembic` (`0001_initial_stratos_schema`) and programmatic `upgrade_db_to_head()` (converting pre-existing naive timestamps safely), using `DateTime(timezone=True)` and timezone-aware `datetime.now(UTC)` across ORM models and services.
+  2. **Transactional Pytest Rollback:** Wrap every pytest function in an outer `Connection.begin()` transaction with `join_transaction_mode="create_savepoint"` in `backend/tests/conftest.py` so every test (including `TRUNCATE` resets) rolls back cleanly with zero inter-test coupling.
+  3. **UX & RBAC Hardening:** Centralize bilingual server error localization inside `frontend/src/lib/error-i18n.ts` + `api.ts` (preserving canonical English API details for backend tests), enforce draft report visibility and author delete ownership, add full Create/Delete CRUD for `AlertThresholds`, group search hits with exact record deep-links, and split routes/vendors via `React.lazy` and Rollup `manualChunks` (`< 500 kB` per chunk).
+- **Consequences:** Versioned schema evolution, UTC-safe audit timestamps, order-independent `72/72` backend tests, zero untranslated server errors in RU mode, and a lean `~142 kB` initial JS entry chunk.

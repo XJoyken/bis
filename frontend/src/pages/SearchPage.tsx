@@ -21,6 +21,7 @@ import {
   type SearchEntityType,
   type SearchHit,
 } from "@/features/search/types";
+import { useAuth } from "@/lib/auth-context";
 import { useCompany } from "@/lib/company-context";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -102,6 +103,7 @@ function parseTypeParam(value: string | null): FilterOption {
 }
 
 export function SearchPage() {
+  const { user } = useAuth();
   const { locale, t } = useI18n();
   const { setSelectedCompanyId } = useCompany();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -135,7 +137,7 @@ export function SearchPage() {
   }, [inputValue, urlQuery, searchParams, setSearchParams]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["global-search", debouncedQuery.trim(), activeType, locale],
+    queryKey: ["global-search", debouncedQuery.trim(), activeType, locale, user?.role_code],
     queryFn: () =>
       fetchGlobalSearch({
         q: debouncedQuery,
