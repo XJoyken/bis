@@ -124,6 +124,13 @@ Perform these steps once in the **Cloudflare Zero Trust Dashboard** for the `xjo
   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.demo_login status
   ```
   *(Or with Python installed on the host: `python scripts/demo_login.py off` / `on` / `status`. Persists across restarts in the `stratos_state` volume.)*
+- **Toggle Decision Advisor online/offline mode live (defaults to `offline`, zero downtime):**
+  ```powershell
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.advisor_mode online
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.advisor_mode offline
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.advisor_mode status
+  ```
+  *(Or with Python installed on the host: `python scripts/advisor_mode.py online` / `offline` / `status`. Reports are generated manually on button click and cached.)*
 - **Stop hosting (preserves PostgreSQL data volume):**
   ```powershell
   docker compose -f docker-compose.yml -f docker-compose.prod.yml down
@@ -171,6 +178,13 @@ Perform these steps once in the **Cloudflare Zero Trust Dashboard** for the `xjo
    make host-demo-off
    make host-demo-on
    make host-demo-status
+   ```
+
+7. Toggle Decision Advisor online/offline mode live (defaults to `offline`, manual generation + caching):
+   ```bash
+   make host-advisor-online
+   make host-advisor-offline
+   make host-advisor-status
    ```
 
 ---

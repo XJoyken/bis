@@ -1,11 +1,11 @@
-.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs db-migrate seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs demo-on demo-off demo-status host-demo-on host-demo-off host-demo-status verify e2e protect-main
+.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs db-migrate seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs demo-on demo-off demo-status host-demo-on host-demo-off host-demo-status advisor-online advisor-offline advisor-status host-advisor-online host-advisor-offline host-advisor-status verify e2e protect-main
 
 onboard:
 	python3 scripts/onboard.py
 
 setup-hooks:
 	git config core.hooksPath .githooks
-	chmod 755 .githooks/pre-commit .githooks/commit-msg scripts/verify.sh scripts/verify.py scripts/verify_app.py scripts/onboard.py scripts/db_ctl.py scripts/demo_login.py scripts/github/protect_main.py
+	chmod 755 .githooks/pre-commit .githooks/commit-msg scripts/verify.sh scripts/verify.py scripts/verify_app.py scripts/onboard.py scripts/db_ctl.py scripts/demo_login.py scripts/advisor_mode.py scripts/github/protect_main.py
 
 install:
 	uv sync --directory backend
@@ -78,6 +78,24 @@ host-demo-off:
 
 host-demo-status:
 	python3 scripts/demo_login.py status --target docker
+
+advisor-online:
+	python3 scripts/advisor_mode.py online --target local
+
+advisor-offline:
+	python3 scripts/advisor_mode.py offline --target local
+
+advisor-status:
+	python3 scripts/advisor_mode.py status --target local
+
+host-advisor-online:
+	python3 scripts/advisor_mode.py online --target docker
+
+host-advisor-offline:
+	python3 scripts/advisor_mode.py offline --target docker
+
+host-advisor-status:
+	python3 scripts/advisor_mode.py status --target docker
 
 verify:
 	python3 scripts/verify.py

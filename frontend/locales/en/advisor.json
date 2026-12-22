@@ -6,12 +6,14 @@
     "llm": "LLM Connected",
     "offlineHint": "100% deterministic offline grounding — zero external network dependency.",
     "llmHint": "Connected to configured external LLM endpoint with live PostgreSQL grounding.",
-    "llmHintWithModel": "Connected to external model ({model}) with live PostgreSQL grounding."
+    "llmHintWithModel": "Connected to external model ({model}) with live PostgreSQL grounding.",
+    "cachedBadge": "Cached"
   },
   "controls": {
     "scenarioLabel": "Ground with What-If Scenario",
     "scenarioNone": "No scenario selected (Live Actuals Only)",
     "generateBrief": "Executive Decision Brief",
+    "regenerateBrief": "Regenerate Brief",
     "generating": "Analyzing Live Data...",
     "askPlaceholder": "Ask a strategic question about margins, anomalies, competitors, rates, or scenarios...",
     "askButton": "Ask Advisor",
@@ -52,6 +54,9 @@
   },
   "states": {
     "loading": "Synthesizing executive brief from live database metrics...",
+    "emptyTitle": "Brief ready to generate on demand",
+    "emptyOfflineDescription": "Reports are generated only when you click the button and cached across tab switches.",
+    "emptyOnlineDescription": "External LLM generation runs only when you click the button; the result is cached across tab switches and reloads to save tokens.",
     "error": "Unable to generate decision brief. Please try again."
   }
 }
