@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
   AlertTriangle,
@@ -78,13 +78,18 @@ export function AppShell() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [mobileMenuOpen]);
 
   const handleQuickSearch = (e: React.FormEvent) => {
@@ -151,8 +156,8 @@ export function AppShell() {
     });
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:sticky md:top-0 md:flex md:h-screen">
+    <div className="flex min-h-dvh bg-background text-foreground">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <div className="flex h-16 items-center gap-2.5 border-b px-5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
             S
@@ -169,7 +174,7 @@ export function AppShell() {
       </aside>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
+        <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
             className="fixed inset-0 bg-background/80 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
@@ -180,9 +185,9 @@ export function AppShell() {
             role="dialog"
             aria-modal="true"
             aria-label={t("common.topbar.navigation")}
-            className="relative z-50 flex w-72 max-w-[85vw] flex-col border-r bg-card shadow-xl"
+            className="relative z-50 flex h-dvh w-72 max-w-[85vw] flex-col border-r bg-card shadow-xl"
           >
-            <div className="flex h-16 items-center justify-between gap-2 border-b px-4">
+            <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4 sm:h-16">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
                   S
@@ -195,7 +200,7 @@ export function AppShell() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 shrink-0"
+                className="h-9 w-9 shrink-0"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label={t("common.topbar.closeMenu")}
               >
@@ -203,132 +208,174 @@ export function AppShell() {
               </Button>
             </div>
 
-            <nav aria-label={t("common.topbar.navigation")} className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-              {renderNavGroups(() => setMobileMenuOpen(false))}
-            </nav>
-          </div>
-        </div>
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b bg-card/90 px-3 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-9 w-9 shrink-0 md:hidden"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label={mobileMenuOpen ? t("common.topbar.closeMenu") : t("common.topbar.openMenu")}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav-drawer"
-            >
-              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </Button>
-
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <Building2 className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
-              <select
-                aria-label={t("common.topbar.companyLabel")}
-                value={selectedCompanyId ?? ""}
-                onChange={(e) => setSelectedCompanyId(Number(e.target.value))}
-                className="h-9 min-w-0 max-w-[130px] rounded-md border border-input bg-background px-2 text-xs font-medium sm:max-w-[200px] sm:px-2.5 sm:text-sm xl:max-w-[210px]"
-              >
-                {companies.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.ticker})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <form onSubmit={handleQuickSearch} className="hidden min-w-0 max-w-xs flex-1 lg:flex xl:max-w-sm">
+            <form onSubmit={handleQuickSearch} className="shrink-0 border-b px-3 py-3">
               <div className="relative w-full">
                 <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   value={quickQuery}
                   onChange={(e) => setQuickQuery(e.target.value)}
                   placeholder={t("common.topbar.searchPlaceholder")}
+                  aria-label={t("common.nav.search")}
                   className="pl-8"
                 />
               </div>
             </form>
-          </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <nav aria-label={t("common.topbar.navigation")} className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+              {renderNavGroups(() => setMobileMenuOpen(false))}
+            </nav>
+
             {user && (
-              <div
-                className="flex items-center gap-2 rounded-md border bg-background px-2 py-1"
-                title={`${t("common.topbar.signedInAs", { name: user.full_name, role: roleLabel })} · ${user.email}`}
-              >
-                <span className="hidden max-w-[115px] truncate text-xs font-semibold xl:inline">
-                  {user.full_name}
-                </span>
-                <select
-                  aria-label={t("common.topbar.switchRole")}
-                  value={user.role_code}
-                  onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
-                  className={cn(
-                    "h-7 rounded border px-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring",
-                    roleSelectTone
-                  )}
-                >
-                  <option value="executive">{t("common.roles.executive")}</option>
-                  <option value="analyst">{t("common.roles.analyst")}</option>
-                  <option value="admin">{t("common.roles.admin")}</option>
-                </select>
+              <div className="shrink-0 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div className="truncate text-xs font-semibold text-foreground">{user.full_name}</div>
+                <div className="truncate text-[11px] text-muted-foreground">{user.email}</div>
               </div>
             )}
+          </div>
+        </div>
+      )}
 
-            <div className="inline-flex items-center rounded-md border bg-background p-0.5">
-              <Globe className="mx-1 hidden h-3.5 w-3.5 text-muted-foreground sm:mx-1.5 sm:block" />
-              <button
-                type="button"
-                onClick={() => void updatePreferredLocale("en")}
-                className={cn(
-                  "rounded px-2 py-1 text-xs font-semibold transition-colors",
-                  locale === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 border-b bg-card/90 px-2.5 py-2 backdrop-blur sm:px-4 sm:py-0 lg:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2 sm:h-16 sm:flex-nowrap sm:gap-2.5 lg:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 shrink-0 lg:hidden"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label={mobileMenuOpen ? t("common.topbar.closeMenu") : t("common.topbar.openMenu")}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
               >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => void updatePreferredLocale("ru")}
-                className={cn(
-                  "rounded px-2 py-1 text-xs font-semibold transition-colors",
-                  locale === "ru" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                )}
+                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </Button>
+
+              <Link
+                to="/dashboard"
+                aria-label={t("common.app.name")}
+                className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground min-[380px]:flex sm:hidden"
               >
-                RU
-              </button>
+                S
+              </Link>
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
-              onClick={toggleTheme}
-              title={t("common.topbar.switchTheme")}
-              aria-label={t("common.topbar.switchTheme")}
-            >
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </Button>
+            <div className="order-last flex w-full min-w-0 items-center gap-2 sm:order-none sm:w-auto sm:flex-1 sm:gap-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-initial sm:gap-2">
+                <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <select
+                  aria-label={t("common.topbar.companyLabel")}
+                  value={selectedCompanyId ?? ""}
+                  onChange={(e) => setSelectedCompanyId(Number(e.target.value))}
+                  className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2 text-base font-medium sm:w-auto sm:max-w-[190px] sm:px-2.5 sm:text-sm md:max-w-[220px]"
+                >
+                  {companies.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.ticker})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0 gap-1.5 px-2.5 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-              onClick={handleLogout}
-              title={t("common.topbar.logout")}
-            >
-              <LogOut className="h-4 w-4 shrink-0" />
-              <span>{t("common.topbar.logout")}</span>
-            </Button>
+              <Link
+                to="/search"
+                aria-label={t("common.nav.search")}
+                title={t("common.nav.search")}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:hidden md:inline-flex xl:hidden"
+              >
+                <Search className="h-4 w-4" />
+              </Link>
+
+              <form onSubmit={handleQuickSearch} className="hidden min-w-0 max-w-xs flex-1 xl:flex">
+                <div className="relative w-full">
+                  <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={quickQuery}
+                    onChange={(e) => setQuickQuery(e.target.value)}
+                    placeholder={t("common.topbar.searchPlaceholder")}
+                    className="pl-8"
+                  />
+                </div>
+              </form>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 md:gap-2">
+              {user && (
+                <div
+                  className="flex items-center gap-2 rounded-md border bg-background px-1.5 py-0.5 sm:px-2 sm:py-1"
+                  title={`${t("common.topbar.signedInAs", { name: user.full_name, role: roleLabel })} · ${user.email}`}
+                >
+                  <span className="hidden max-w-[115px] truncate text-xs font-semibold xl:inline">
+                    {user.full_name}
+                  </span>
+                  <select
+                    aria-label={t("common.topbar.switchRole")}
+                    value={user.role_code}
+                    onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
+                    className={cn(
+                      "h-7 max-w-[92px] truncate rounded border px-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring min-[375px]:max-w-[116px] sm:max-w-none sm:px-2",
+                      roleSelectTone
+                    )}
+                  >
+                    <option value="executive">{t("common.roles.executive")}</option>
+                    <option value="analyst">{t("common.roles.analyst")}</option>
+                    <option value="admin">{t("common.roles.admin")}</option>
+                  </select>
+                </div>
+              )}
+
+              <div className="inline-flex items-center rounded-md border bg-background p-0.5">
+                <Globe className="mx-1 hidden h-3.5 w-3.5 text-muted-foreground md:mx-1.5 md:block" />
+                <button
+                  type="button"
+                  onClick={() => void updatePreferredLocale("en")}
+                  className={cn(
+                    "rounded px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2",
+                    locale === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void updatePreferredLocale("ru")}
+                  className={cn(
+                    "rounded px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2",
+                    locale === "ru" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  RU
+                </button>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
+                onClick={toggleTheme}
+                title={t("common.topbar.switchTheme")}
+                aria-label={t("common.topbar.switchTheme")}
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 shrink-0 gap-1.5 px-0 sm:h-9 sm:w-auto sm:px-2.5 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                onClick={handleLogout}
+                title={t("common.topbar.logout")}
+                aria-label={t("common.topbar.logout")}
+              >
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline">{t("common.topbar.logout")}</span>
+              </Button>
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 px-3 py-4 sm:p-4 lg:p-6">
           <Outlet />
         </main>
       </div>

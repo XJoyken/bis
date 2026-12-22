@@ -358,7 +358,12 @@ export function MacroThresholdsTab() {
             <CardTitle>{t("admin.macro.thresholdsTitle")}</CardTitle>
             <CardDescription>{t("admin.macro.thresholdsDescription")}</CardDescription>
           </div>
-          <Button type="button" size="sm" onClick={openCreateThreshold}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={openCreateThreshold}
+            className="w-full sm:w-auto"
+          >
             <Plus className="h-4 w-4" />
             <span>{t("admin.macro.addThresholdButton")}</span>
           </Button>
@@ -385,52 +390,151 @@ export function MacroThresholdsTab() {
               {t("admin.common.noRecords")}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-md border">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2.5 font-medium">
-                      {t("admin.macro.thresholdsColumns.metric")}
-                    </th>
-                    <th className="px-4 py-2.5 font-medium">
-                      {t("admin.macro.thresholdsColumns.company")}
-                    </th>
-                    <th className="px-4 py-2.5 font-medium">
-                      {t("admin.macro.thresholdsColumns.warn")}
-                    </th>
-                    <th className="px-4 py-2.5 font-medium">
-                      {t("admin.macro.thresholdsColumns.critical")}
-                    </th>
-                    <th className="px-4 py-2.5 font-medium">
-                      {t("admin.macro.thresholdsColumns.updatedBy")}
-                    </th>
-                    <th className="px-4 py-2.5 text-right font-medium">
-                      {t("admin.common.actions")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {thresholds.map((row) => {
-                    const draft = thresholdDrafts[row.id] ?? {
-                      warn: String(row.warn_value),
-                      critical: String(row.critical_value),
-                    };
-                    return (
-                      <tr key={row.id} className="hover:bg-muted/30">
-                        <td className="px-4 py-3">
-                          <div className="font-medium">{getMetricLabel(row.metric_key)}</div>
-                          <div className="font-mono text-[11px] text-muted-foreground">
+            <>
+              <div className="hidden overflow-x-auto rounded-md border md:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">
+                        {t("admin.macro.thresholdsColumns.metric")}
+                      </th>
+                      <th className="px-4 py-2.5 font-medium">
+                        {t("admin.macro.thresholdsColumns.company")}
+                      </th>
+                      <th className="px-4 py-2.5 font-medium">
+                        {t("admin.macro.thresholdsColumns.warn")}
+                      </th>
+                      <th className="px-4 py-2.5 font-medium">
+                        {t("admin.macro.thresholdsColumns.critical")}
+                      </th>
+                      <th className="px-4 py-2.5 font-medium">
+                        {t("admin.macro.thresholdsColumns.updatedBy")}
+                      </th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        {t("admin.common.actions")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {thresholds.map((row) => {
+                      const draft = thresholdDrafts[row.id] ?? {
+                        warn: String(row.warn_value),
+                        critical: String(row.critical_value),
+                      };
+                      return (
+                        <tr key={row.id} className="hover:bg-muted/30">
+                          <td className="px-4 py-3">
+                            <div className="font-medium">{getMetricLabel(row.metric_key)}</div>
+                            <div className="font-mono text-[11px] text-muted-foreground">
+                              {row.metric_key}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground">
+                            {row.company_name ?? t("admin.macro.globalScope")}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Input
+                              type="number"
+                              step="0.1"
+                              aria-label={`${getMetricLabel(row.metric_key)} — ${t("admin.macro.thresholdsColumns.warn")}`}
+                              value={draft.warn}
+                              onChange={(e) =>
+                                setThresholdDrafts((prev) => ({
+                                  ...prev,
+                                  [row.id]: { ...draft, warn: e.target.value },
+                                }))
+                              }
+                              className="h-8 w-28"
+                            />
+                          </td>
+                          <td className="px-4 py-3">
+                            <Input
+                              type="number"
+                              step="0.1"
+                              aria-label={`${getMetricLabel(row.metric_key)} — ${t("admin.macro.thresholdsColumns.critical")}`}
+                              value={draft.critical}
+                              onChange={(e) =>
+                                setThresholdDrafts((prev) => ({
+                                  ...prev,
+                                  [row.id]: { ...draft, critical: e.target.value },
+                                }))
+                              }
+                              className="h-8 w-28"
+                            />
+                          </td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground">
+                            {row.updated_by_email ?? "—"}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={updateThresholdMut.isPending}
+                                onClick={() => handleSaveThreshold(row)}
+                              >
+                                <Save className="h-3.5 w-3.5" />
+                                <span>{t("admin.common.save")}</span>
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                aria-label={t("admin.common.delete")}
+                                title={t("admin.common.delete")}
+                                disabled={deleteThresholdMut.isPending}
+                                onClick={() => setDeletingThreshold(row)}
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-3 md:hidden">
+                {thresholds.map((row) => {
+                  const draft = thresholdDrafts[row.id] ?? {
+                    warn: String(row.warn_value),
+                    critical: String(row.critical_value),
+                  };
+                  return (
+                    <div
+                      key={row.id}
+                      className="space-y-3 rounded-lg border bg-card p-3.5 text-sm shadow-sm"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="break-words font-medium text-foreground">
+                            {getMetricLabel(row.metric_key)}
+                          </div>
+                          <div className="break-all font-mono text-[11px] text-muted-foreground">
                             {row.metric_key}
                           </div>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-muted-foreground">
+                        </div>
+                        <Badge variant="secondary" className="max-w-full shrink-0 truncate">
                           {row.company_name ?? t("admin.macro.globalScope")}
-                        </td>
-                        <td className="px-4 py-3">
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label
+                            htmlFor={`mobile-threshold-warn-${row.id}`}
+                            className="text-[11px] font-medium text-muted-foreground"
+                          >
+                            {t("admin.macro.thresholdsColumns.warn")}
+                          </label>
                           <Input
+                            id={`mobile-threshold-warn-${row.id}`}
                             type="number"
                             step="0.1"
-                            aria-label={`${getMetricLabel(row.metric_key)} — ${t("admin.macro.thresholdsColumns.warn")}`}
                             value={draft.warn}
                             onChange={(e) =>
                               setThresholdDrafts((prev) => ({
@@ -438,14 +542,20 @@ export function MacroThresholdsTab() {
                                 [row.id]: { ...draft, warn: e.target.value },
                               }))
                             }
-                            className="h-8 w-28"
+                            className="h-9 w-full"
                           />
-                        </td>
-                        <td className="px-4 py-3">
+                        </div>
+                        <div className="space-y-1">
+                          <label
+                            htmlFor={`mobile-threshold-crit-${row.id}`}
+                            className="text-[11px] font-medium text-muted-foreground"
+                          >
+                            {t("admin.macro.thresholdsColumns.critical")}
+                          </label>
                           <Input
+                            id={`mobile-threshold-crit-${row.id}`}
                             type="number"
                             step="0.1"
-                            aria-label={`${getMetricLabel(row.metric_key)} — ${t("admin.macro.thresholdsColumns.critical")}`}
                             value={draft.critical}
                             onChange={(e) =>
                               setThresholdDrafts((prev) => ({
@@ -453,44 +563,47 @@ export function MacroThresholdsTab() {
                                 [row.id]: { ...draft, critical: e.target.value },
                               }))
                             }
-                            className="h-8 w-28"
+                            className="h-9 w-full"
                           />
-                        </td>
-                        <td className="px-4 py-3 text-xs text-muted-foreground">
-                          {row.updated_by_email ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={updateThresholdMut.isPending}
-                              onClick={() => handleSaveThreshold(row)}
-                            >
-                              <Save className="h-3.5 w-3.5" />
-                              <span>{t("admin.common.save")}</span>
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              aria-label={t("admin.common.delete")}
-                              title={t("admin.common.delete")}
-                              disabled={deleteThresholdMut.isPending}
-                              onClick={() => setDeletingThreshold(row)}
-                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+
+                      <div className="truncate text-xs text-muted-foreground">
+                        {t("admin.macro.thresholdsColumns.updatedBy")}:{" "}
+                        {row.updated_by_email ?? "—"}
+                      </div>
+
+                      <div className="flex items-center gap-2 border-t pt-2.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="flex-1"
+                          disabled={updateThresholdMut.isPending}
+                          onClick={() => handleSaveThreshold(row)}
+                        >
+                          <Save className="h-3.5 w-3.5" />
+                          <span>{t("admin.common.save")}</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          aria-label={t("admin.common.delete")}
+                          title={t("admin.common.delete")}
+                          disabled={deleteThresholdMut.isPending}
+                          onClick={() => setDeletingThreshold(row)}
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{t("admin.common.delete")}</span>
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -501,12 +614,12 @@ export function MacroThresholdsTab() {
             <CardTitle>{t("admin.macro.indicatorsTitle")}</CardTitle>
             <CardDescription>{t("admin.macro.indicatorsDescription")}</CardDescription>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <select
               aria-label={t("admin.macro.filterSeries")}
               value={seriesFilter}
               onChange={(e) => setSeriesFilter(e.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2.5 text-xs"
+              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-base sm:h-8 sm:w-auto sm:text-sm"
             >
               <option value="">{t("admin.macro.allSeries")}</option>
               {SERIES_OPTIONS.map((code) => (
@@ -515,7 +628,12 @@ export function MacroThresholdsTab() {
                 </option>
               ))}
             </select>
-            <Button type="button" size="sm" onClick={openCreateMacro}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={openCreateMacro}
+              className="w-full sm:w-auto"
+            >
               <Plus className="h-4 w-4" />
               <span>{t("admin.macro.addButton")}</span>
             </Button>
@@ -544,60 +662,117 @@ export function MacroThresholdsTab() {
               {t("admin.common.noRecords")}
             </div>
           ) : (
-            <div className="max-h-[420px] overflow-auto rounded-md border">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 border-b bg-muted/90 text-xs text-muted-foreground backdrop-blur">
-                  <tr>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.period")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.series")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.name")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.value")}</th>
-                    <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.source")}</th>
-                    <th className="px-4 py-2.5 text-right font-medium">
-                      {t("admin.common.actions")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {macroRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-2.5 font-mono text-xs">{row.period_date}</td>
-                      <td className="px-4 py-2.5">
-                        <Badge variant="outline">{row.series_code}</Badge>
-                      </td>
-                      <td className="px-4 py-2.5 text-xs">
-                        {getSeriesName(row.series_code, row.indicator_name)}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-xs font-semibold">
-                        {row.value} {row.unit}
-                      </td>
-                      <td className="px-4 py-2.5 text-xs text-muted-foreground">{row.source}</td>
-                      <td className="px-4 py-2.5 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openEditMacro(row)}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setDeletingMacro(row)}
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </td>
+            <>
+              <div className="hidden max-h-[420px] overflow-auto rounded-md border md:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="sticky top-0 border-b bg-muted/90 text-xs text-muted-foreground backdrop-blur">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.period")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.series")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.name")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.value")}</th>
+                      <th className="px-4 py-2.5 font-medium">{t("admin.macro.columns.source")}</th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        {t("admin.common.actions")}
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y">
+                    {macroRows.map((row) => (
+                      <tr key={row.id} className="hover:bg-muted/30">
+                        <td className="px-4 py-2.5 font-mono text-xs">{row.period_date}</td>
+                        <td className="px-4 py-2.5">
+                          <Badge variant="outline">{row.series_code}</Badge>
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          {getSeriesName(row.series_code, row.indicator_name)}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs font-semibold">
+                          {row.value} {row.unit}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs text-muted-foreground">{row.source}</td>
+                        <td className="px-4 py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openEditMacro(row)}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeletingMacro(row)}
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="max-h-[420px] space-y-2.5 overflow-y-auto md:hidden">
+                {macroRows.map((row) => (
+                  <div
+                    key={row.id}
+                    className="space-y-2.5 rounded-lg border bg-card p-3 text-sm shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline">{row.series_code}</Badge>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {row.period_date}
+                        </span>
+                      </div>
+                      <span className="font-mono text-sm font-semibold text-foreground">
+                        {row.value} {row.unit}
+                      </span>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <div className="break-words text-xs font-medium text-foreground">
+                        {getSeriesName(row.series_code, row.indicator_name)}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {t("admin.macro.columns.source")}: {row.source}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 border-t pt-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => openEditMacro(row)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>{t("admin.common.edit")}</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label={t("admin.common.delete")}
+                        title={t("admin.common.delete")}
+                        onClick={() => setDeletingMacro(row)}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>{t("admin.common.delete")}</span>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -627,7 +802,7 @@ export function MacroThresholdsTab() {
               onChange={(e) =>
                 setThresholdForm((f) => ({ ...f, company_id: e.target.value }))
               }
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:text-sm"
             >
               <option value="">{t("admin.macro.globalScope")}</option>
               {companies.map((company) => (
@@ -676,7 +851,7 @@ export function MacroThresholdsTab() {
                     type="button"
                     size="sm"
                     variant={thresholdForm.metric_key === key ? "default" : "outline"}
-                    className="h-7 px-2 text-[11px]"
+                    className="h-auto max-w-full whitespace-normal px-2 py-1 text-left text-[11px]"
                     onClick={() => setThresholdForm((f) => ({ ...f, metric_key: key }))}
                   >
                     {getMetricLabel(key)}
@@ -686,7 +861,7 @@ export function MacroThresholdsTab() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="threshold-warn" className="text-xs font-medium text-muted-foreground">
                 {t("admin.macro.thresholdFields.warnValue")}
@@ -777,7 +952,7 @@ export function MacroThresholdsTab() {
         onClose={() => setMacroModalMode(null)}
       >
         <form onSubmit={handleSubmitMacro} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="macro-date" className="text-xs font-medium text-muted-foreground">
                 {t("admin.macro.fields.periodDate")}
@@ -820,7 +995,7 @@ export function MacroThresholdsTab() {
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <label htmlFor="macro-val" className="text-xs font-medium text-muted-foreground">
                 {t("admin.macro.fields.value")}

@@ -106,13 +106,13 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground min-w-0">
             <span>{t("dashboard.controls.fiscalYear")}</span>
             <select
               aria-label={t("dashboard.controls.fiscalYear")}
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="h-9 rounded-md border border-input bg-background px-2.5 text-sm font-medium text-foreground"
+              className="h-9 rounded-md border border-input bg-background px-2.5 text-base sm:text-sm font-medium text-foreground"
             >
               {availableYears.map((yr) => (
                 <option key={yr} value={yr}>

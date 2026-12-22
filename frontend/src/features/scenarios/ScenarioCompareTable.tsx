@@ -177,12 +177,16 @@ export function ScenarioCompareTable({ scenarioA, scenarioB }: ScenarioCompareTa
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
               <tr>
-                <th className="px-3 py-2.5 text-left font-semibold">
+                <th className="sticky left-0 z-10 bg-muted/95 px-2.5 py-2 text-left font-semibold whitespace-nowrap sm:px-3">
                   {t("scenarios.saved.columns.metric")}
                 </th>
-                <th className="px-3 py-2.5 text-right font-semibold">{scenarioA.name}</th>
-                <th className="px-3 py-2.5 text-right font-semibold">{scenarioB.name}</th>
-                <th className="px-3 py-2.5 text-right font-semibold">
+                <th className="px-2.5 py-2 text-right font-semibold whitespace-nowrap sm:px-3">
+                  {scenarioA.name}
+                </th>
+                <th className="px-2.5 py-2 text-right font-semibold whitespace-nowrap sm:px-3">
+                  {scenarioB.name}
+                </th>
+                <th className="px-2.5 py-2 text-right font-semibold whitespace-nowrap sm:px-3">
                   {t("scenarios.saved.columns.diff")}
                 </th>
               </tr>
@@ -190,12 +194,18 @@ export function ScenarioCompareTable({ scenarioA, scenarioB }: ScenarioCompareTa
             <tbody className="divide-y">
               {rows.map((row) => (
                 <tr key={row.key} className="hover:bg-muted/30">
-                  <td className="px-3 py-2 font-medium">{row.label}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{row.valA}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{row.valB}</td>
+                  <td className="sticky left-0 z-10 bg-card px-2.5 py-2 font-medium sm:px-3">
+                    {row.label}
+                  </td>
+                  <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap sm:px-3">
+                    {row.valA}
+                  </td>
+                  <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap sm:px-3">
+                    {row.valB}
+                  </td>
                   <td
                     className={cn(
-                      "px-3 py-2 text-right font-semibold tabular-nums",
+                      "px-2.5 py-2 text-right font-semibold tabular-nums whitespace-nowrap sm:px-3",
                       row.higherIsBetter
                         ? row.diff > 0
                           ? "text-emerald-600 dark:text-emerald-400"
@@ -210,18 +220,22 @@ export function ScenarioCompareTable({ scenarioA, scenarioB }: ScenarioCompareTa
                 </tr>
               ))}
               <tr>
-                <td className="px-3 py-2 font-medium">{t("scenarios.kpis.riskLabel")}</td>
-                <td className="px-3 py-2 text-right">
+                <td className="sticky left-0 z-10 bg-card px-2.5 py-2 font-medium sm:px-3">
+                  {t("scenarios.kpis.riskLabel")}
+                </td>
+                <td className="px-2.5 py-2 text-right whitespace-nowrap sm:px-3">
                   <Badge variant={riskBadgeVariant(scenarioA.breakeven_risk_level)}>
                     {t(`scenarios.risk.${scenarioA.breakeven_risk_level}`)}
                   </Badge>
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-2 text-right whitespace-nowrap sm:px-3">
                   <Badge variant={riskBadgeVariant(scenarioB.breakeven_risk_level)}>
                     {t(`scenarios.risk.${scenarioB.breakeven_risk_level}`)}
                   </Badge>
                 </td>
-                <td className="px-3 py-2 text-right text-muted-foreground">—</td>
+                <td className="px-2.5 py-2 text-right whitespace-nowrap text-muted-foreground sm:px-3">
+                  —
+                </td>
               </tr>
             </tbody>
           </table>

@@ -57,7 +57,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+      <div className="flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
         {t("common.app.loading")}
       </div>
     );
@@ -75,7 +75,7 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
   if (user?.role_code !== "admin") {
     const roleLabel = user ? t(`common.roles.${user.role_code}`) : "—";
     return (
-      <div className="mx-auto max-w-lg py-12">
+      <div className="mx-auto max-w-lg px-1 py-8 sm:py-12">
         <Card className="border-destructive/40">
           <CardHeader>
             <div className="flex items-center gap-2 text-destructive">

@@ -167,7 +167,7 @@ export function CompaniesTab() {
           <CardTitle>{t("admin.companies.title")}</CardTitle>
           <CardDescription>{t("admin.companies.description")}</CardDescription>
         </div>
-        <Button type="button" size="sm" onClick={openCreate}>
+        <Button type="button" size="sm" onClick={openCreate} className="w-full sm:w-auto">
           <Plus className="h-4 w-4" />
           <span>{t("admin.companies.addButton")}</span>
         </Button>
@@ -195,80 +195,162 @@ export function CompaniesTab() {
             {t("admin.common.noRecords")}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-md border">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.company")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.ticker")}</th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.sector")}</th>
-                  <th className="px-4 py-2.5 font-medium">
-                    {t("admin.companies.columns.headquarters")}
-                  </th>
-                  <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.type")}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{t("admin.common.actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {companies.map((comp) => (
-                  <tr key={comp.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="h-3 w-3 shrink-0 rounded-full border"
-                          style={{ backgroundColor: comp.brand_color }}
-                        />
-                        <div>
-                          <div className="font-medium text-foreground">{comp.name}</div>
-                          <div className="text-xs text-muted-foreground">{comp.slug}</div>
+          <>
+            <div className="hidden overflow-x-auto rounded-md border md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.company")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.ticker")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.sector")}</th>
+                    <th className="px-4 py-2.5 font-medium">
+                      {t("admin.companies.columns.headquarters")}
+                    </th>
+                    <th className="px-4 py-2.5 font-medium">{t("admin.companies.columns.type")}</th>
+                    <th className="px-4 py-2.5 text-right font-medium">{t("admin.common.actions")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {companies.map((comp) => (
+                    <tr key={comp.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="h-3 w-3 shrink-0 rounded-full border"
+                            style={{ backgroundColor: comp.brand_color }}
+                          />
+                          <div>
+                            <div className="font-medium text-foreground">{comp.name}</div>
+                            <div className="text-xs text-muted-foreground">{comp.slug}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge variant="outline">{comp.ticker}</Badge>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">{comp.sector}</td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">{comp.headquarters}</td>
+                      <td className="px-4 py-3">
+                        <Badge variant={comp.is_primary ? "default" : "secondary"}>
+                          {comp.is_primary
+                            ? t("admin.companies.primaryBadge")
+                            : t("admin.companies.peerBadge")}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEdit(comp)}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            <span>{t("admin.common.edit")}</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={comp.is_primary}
+                            title={
+                              comp.is_primary
+                                ? t("admin.companies.primaryProtected")
+                                : t("admin.common.delete")
+                            }
+                            onClick={() => setDeletingCompany(comp)}
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-3 md:hidden">
+              {companies.map((comp) => (
+                <div
+                  key={comp.id}
+                  className="space-y-3 rounded-lg border bg-card p-3.5 text-sm shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full border"
+                        style={{ backgroundColor: comp.brand_color }}
+                      />
+                      <div className="min-w-0">
+                        <div className="break-words font-medium text-foreground">{comp.name}</div>
+                        <div className="truncate font-mono text-xs text-muted-foreground">
+                          {comp.slug}
                         </div>
                       </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline">{comp.ticker}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">{comp.sector}</td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">{comp.headquarters}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={comp.is_primary ? "default" : "secondary"}>
-                        {comp.is_primary
-                          ? t("admin.companies.primaryBadge")
-                          : t("admin.companies.peerBadge")}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openEdit(comp)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          <span>{t("admin.common.edit")}</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={comp.is_primary}
-                          title={
-                            comp.is_primary
-                              ? t("admin.companies.primaryProtected")
-                              : t("admin.common.delete")
-                          }
-                          onClick={() => setDeletingCompany(comp)}
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                    <Badge variant="outline" className="shrink-0">
+                      {comp.ticker}
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant={comp.is_primary ? "default" : "secondary"}>
+                      {comp.is_primary
+                        ? t("admin.companies.primaryBadge")
+                        : t("admin.companies.peerBadge")}
+                    </Badge>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-1 text-xs text-muted-foreground">
+                    <div className="break-words">
+                      <span className="font-medium text-foreground">
+                        {t("admin.companies.columns.sector")}:
+                      </span>{" "}
+                      {comp.sector}
+                    </div>
+                    <div className="break-words">
+                      <span className="font-medium text-foreground">
+                        {t("admin.companies.columns.headquarters")}:
+                      </span>{" "}
+                      {comp.headquarters}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 border-t pt-2.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => openEdit(comp)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>{t("admin.common.edit")}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={comp.is_primary}
+                      aria-label={t("admin.common.delete")}
+                      title={
+                        comp.is_primary
+                          ? t("admin.companies.primaryProtected")
+                          : t("admin.common.delete")
+                      }
+                      onClick={() => setDeletingCompany(comp)}
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>{t("admin.common.delete")}</span>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </CardContent>
 
@@ -282,7 +364,7 @@ export function CompaniesTab() {
         onClose={() => setModalMode(null)}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5 sm:col-span-2">
               <label htmlFor="admin-comp-name" className="text-xs font-medium text-muted-foreground">
                 {t("admin.companies.fields.name")}
@@ -312,7 +394,7 @@ export function CompaniesTab() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="admin-comp-sector" className="text-xs font-medium text-muted-foreground">
                 {t("admin.companies.fields.sector")}
@@ -342,7 +424,7 @@ export function CompaniesTab() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="admin-comp-slug" className="text-xs font-medium text-muted-foreground">
                 {t("admin.companies.fields.slug")}

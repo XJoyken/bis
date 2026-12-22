@@ -223,10 +223,10 @@ export function SearchPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="space-y-1">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Search className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight">{t("search.title")}</h1>
             <p className="text-sm text-muted-foreground">{t("search.subtitle")}</p>
           </div>
@@ -234,7 +234,7 @@ export function SearchPage() {
       </div>
 
       <Card>
-        <CardContent className="space-y-4 p-5">
+        <CardContent className="space-y-4 p-3.5 sm:p-5">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <Input
@@ -258,7 +258,7 @@ export function SearchPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto scrollbar-none pb-1 sm:w-auto sm:flex-wrap sm:pb-0">
               {filterChips.map((chip) => {
                 const isSelected = activeType === chip.key;
                 const Icon = chip.key === "all" ? Search : ENTITY_ICONS[chip.key];
@@ -268,7 +268,7 @@ export function SearchPage() {
                     type="button"
                     onClick={() => handleSelectType(chip.key)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground shadow-sm"
                         : "border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -409,7 +409,7 @@ export function SearchPage() {
                   )}
                 </div>
 
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {section.hits.map((hit) => {
                     const Icon = ENTITY_ICONS[hit.entity_type];
                     const lowerBadge = hit.badge.toLowerCase();
@@ -420,11 +420,11 @@ export function SearchPage() {
                     return (
                       <Card
                         key={`${hit.entity_type}-${hit.entity_id}`}
-                        className="transition-colors hover:border-primary/40"
+                        className="min-w-0 transition-colors hover:border-primary/40"
                       >
-                        <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+                        <CardContent className="flex h-full flex-col justify-between gap-3 p-3.5 sm:p-4">
                           <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <span
                                 className={cn(
                                   "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
@@ -438,17 +438,17 @@ export function SearchPage() {
                             </div>
 
                             <div>
-                              <h3 className="text-sm font-semibold leading-snug text-foreground">
+                              <h3 className="break-words text-sm font-semibold leading-snug text-foreground">
                                 <HighlightText text={hit.title} query={debouncedQuery} />
                               </h3>
-                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                              <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">
                                 <HighlightText text={hit.subtitle} query={debouncedQuery} />
                               </p>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 border-t pt-2.5">
-                            <span className="truncate text-[11px] text-muted-foreground">
+                          <div className="flex flex-col gap-1.5 border-t pt-2.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
+                            <span className="min-w-0 truncate text-[11px] text-muted-foreground">
                               {hit.meta}
                             </span>
                             <Link

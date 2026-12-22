@@ -22,7 +22,9 @@ import {
   CHART_TOOLTIP_CONTENT_STYLE,
   CHART_TOOLTIP_ITEM_STYLE,
   CHART_TOOLTIP_LABEL_STYLE,
+  CHART_TOOLTIP_WRAPPER_STYLE,
   makeActiveDot,
+  useCompactChart,
 } from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -40,6 +42,7 @@ type ChartMetric = "revenue" | "net_profit" | "cash_flow";
 
 export function ScenarioChart({ points, brandColor }: ScenarioChartProps) {
   const { locale, t } = useI18n();
+  const isCompact = useCompactChart();
   const [metric, setMetric] = useState<ChartMetric>("net_profit");
 
   const data = useMemo(
@@ -74,11 +77,12 @@ export function ScenarioChart({ points, brandColor }: ScenarioChartProps) {
           <CardTitle>{t("scenarios.chart.title")}</CardTitle>
           <CardDescription className="mt-1">{t("scenarios.chart.subtitle")}</CardDescription>
         </div>
-        <div className="inline-flex items-center gap-1 rounded-md border bg-muted/40 p-1 self-start">
+        <div className="flex w-full max-w-full items-center gap-1 overflow-x-auto scrollbar-none rounded-md border bg-muted/40 p-1 sm:inline-flex sm:w-auto sm:self-start">
           <Button
             type="button"
             size="sm"
             variant={metric === "revenue" ? "default" : "ghost"}
+            className="shrink-0"
             onClick={() => setMetric("revenue")}
           >
             {t("scenarios.chart.metricRevenue")}
@@ -87,6 +91,7 @@ export function ScenarioChart({ points, brandColor }: ScenarioChartProps) {
             type="button"
             size="sm"
             variant={metric === "net_profit" ? "default" : "ghost"}
+            className="shrink-0"
             onClick={() => setMetric("net_profit")}
           >
             {t("scenarios.chart.metricProfit")}
@@ -95,6 +100,7 @@ export function ScenarioChart({ points, brandColor }: ScenarioChartProps) {
             type="button"
             size="sm"
             variant={metric === "cash_flow" ? "default" : "ghost"}
+            className="shrink-0"
             onClick={() => setMetric("cash_flow")}
           >
             {t("scenarios.chart.metricCash")}
@@ -102,23 +108,33 @@ export function ScenarioChart({ points, brandColor }: ScenarioChartProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="h-[300px] w-full">
+        <div className="h-[250px] w-full sm:h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+            <ComposedChart
+              data={data}
+              margin={
+                isCompact
+                  ? { top: 8, right: 8, left: 0, bottom: 4 }
+                  : { top: 8, right: 16, left: 0, bottom: 4 }
+              }
+            >
               <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
                 dataKey="label"
                 tick={CHART_TICK_SM}
                 axisLine={CHART_AXIS_LINE}
                 tickLine={CHART_AXIS_LINE}
+                minTickGap={18}
               />
               <YAxis
+                width={isCompact ? 40 : 56}
                 tick={CHART_TICK_SM}
                 axisLine={CHART_AXIS_LINE}
                 tickLine={CHART_AXIS_LINE}
               />
               <Tooltip
                 cursor={CHART_LINE_CURSOR}
+                wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
                 contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
                 labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                 itemStyle={CHART_TOOLTIP_ITEM_STYLE}

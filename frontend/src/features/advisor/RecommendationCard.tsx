@@ -16,12 +16,12 @@ export function RecommendationCard({ recommendation, index }: RecommendationCard
   return (
     <Card className="flex flex-col justify-between">
       <CardHeader className="space-y-2 pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
               {index + 1}
             </span>
-            <CardTitle className="leading-snug">{recommendation.title}</CardTitle>
+            <CardTitle className="break-words leading-snug">{recommendation.title}</CardTitle>
           </div>
           <Badge variant={advisorRiskVariant(recommendation.risk_level)} className="shrink-0">
             {t(`advisor.risk.${recommendation.risk_level}`)}
@@ -60,7 +60,11 @@ export function RecommendationCard({ recommendation, index }: RecommendationCard
           </div>
           <div className="flex flex-wrap gap-1.5">
             {recommendation.cited_metrics.map((chip) => (
-              <Badge key={chip} variant="outline" className="font-mono text-[11px] font-medium">
+              <Badge
+                key={chip}
+                variant="outline"
+                className="max-w-full whitespace-normal break-words rounded-md py-0.5 text-left font-mono text-[11px] font-medium"
+              >
                 {chip}
               </Badge>
             ))}

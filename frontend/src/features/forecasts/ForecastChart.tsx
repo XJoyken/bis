@@ -19,8 +19,10 @@ import {
   CHART_GRID_PROPS,
   CHART_LINE_CURSOR,
   CHART_TICK_SM,
+  CHART_TOOLTIP_WRAPPER_STYLE,
   makeActiveDot,
   makeStaticDot,
+  useCompactChart,
 } from "@/lib/chart-theme";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -59,7 +61,7 @@ function ForecastTooltip({ active, payload, metric }: CustomTooltipProps) {
   const row = payload[0].payload;
 
   return (
-    <div className="rounded-lg border bg-card p-3 text-xs text-card-foreground shadow-md space-y-1.5">
+    <div className="max-w-[260px] rounded-lg border bg-card p-3 text-xs text-card-foreground shadow-md space-y-1.5">
       <div className="font-semibold text-foreground">{row.label}</div>
       {row.actual !== null && (
         <div className="flex items-center justify-between gap-4">
@@ -111,6 +113,7 @@ function ForecastTooltip({ active, payload, metric }: CustomTooltipProps) {
 
 export function ForecastChart({ run, brandColor }: ForecastChartProps) {
   const { locale, t } = useI18n();
+  const isCompact = useCompactChart();
 
   const { chartData, splitLabel } = useMemo(() => {
     const recentHist = run.historical_points.slice(-30);
@@ -161,9 +164,16 @@ export function ForecastChart({ run, brandColor }: ForecastChartProps) {
         <CardDescription>{t("forecasts.chart.subtitle")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-[340px] w-full">
+        <div className="h-[260px] w-full sm:h-[340px]">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 10, right: 20, left: 4, bottom: 8 }}>
+            <ComposedChart
+              data={chartData}
+              margin={
+                isCompact
+                  ? { top: 8, right: 8, left: 0, bottom: 4 }
+                  : { top: 10, right: 20, left: 4, bottom: 8 }
+              }
+            >
               <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
                 dataKey="label"
@@ -174,6 +184,7 @@ export function ForecastChart({ run, brandColor }: ForecastChartProps) {
                 minTickGap={22}
               />
               <YAxis
+                width={isCompact ? 40 : 56}
                 tick={CHART_TICK_SM}
                 axisLine={CHART_AXIS_LINE}
                 tickLine={CHART_AXIS_LINE}
@@ -181,6 +192,7 @@ export function ForecastChart({ run, brandColor }: ForecastChartProps) {
               />
               <Tooltip
                 cursor={CHART_LINE_CURSOR}
+                wrapperStyle={CHART_TOOLTIP_WRAPPER_STYLE}
                 content={<ForecastTooltip metric={run.target_metric} />}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />

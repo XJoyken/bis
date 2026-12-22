@@ -374,9 +374,9 @@ export function ScenariosPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-5">
           <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-primary" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <Sliders className="h-4 w-4 shrink-0 text-primary" />
                 <CardTitle>{t("scenarios.controls.title")}</CardTitle>
               </div>
               <select
@@ -385,7 +385,7 @@ export function ScenariosPage() {
                 onChange={(e) =>
                   setLevers((prev) => ({ ...prev, horizon_months: Number(e.target.value) }))
                 }
-                className="h-8 rounded-md border border-input bg-background px-2 text-xs font-medium"
+                className="h-9 shrink-0 rounded-md border border-input bg-background px-2 text-base font-medium sm:h-8 sm:text-xs"
               >
                 {SCENARIO_HORIZONS.map((m) => (
                   <option key={m} value={m}>
@@ -405,7 +405,7 @@ export function ScenariosPage() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-7 px-2.5 text-xs"
+                  className="h-8 px-2.5 text-xs sm:h-7"
                   onClick={() => setLevers(PRESET_LEVERS[presetKey])}
                 >
                   {t(`scenarios.controls.presets.${presetKey}`)}
@@ -424,23 +424,25 @@ export function ScenariosPage() {
               return (
                 <div key={cfg.key} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-sm">
-                    <label htmlFor={`lever-${cfg.key}`} className="font-medium">
+                    <label htmlFor={`lever-${cfg.key}`} className="min-w-0 font-medium">
                       {t(`scenarios.levers.${cfg.key}`)}
                     </label>
-                    <Badge variant="secondary" className="font-mono tabular-nums">
+                    <Badge variant="secondary" className="shrink-0 font-mono tabular-nums">
                       {formattedVal}
                     </Badge>
                   </div>
-                  <input
-                    id={`lever-${cfg.key}`}
-                    type="range"
-                    min={cfg.min}
-                    max={cfg.max}
-                    step={cfg.step}
-                    value={val}
-                    onChange={(e) => handleLeverChange(cfg.key, Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-secondary accent-primary"
-                  />
+                  <div className="py-1.5">
+                    <input
+                      id={`lever-${cfg.key}`}
+                      type="range"
+                      min={cfg.min}
+                      max={cfg.max}
+                      step={cfg.step}
+                      value={val}
+                      onChange={(e) => handleLeverChange(cfg.key, Number(e.target.value))}
+                      className="h-2.5 w-full cursor-pointer appearance-none rounded-lg bg-secondary accent-primary"
+                    />
+                  </div>
                   <p className="text-[11px] text-muted-foreground">
                     {t(`scenarios.levers.${cfg.key}_hint`)}
                   </p>
@@ -601,7 +603,7 @@ export function ScenariosPage() {
           {savedItems.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("scenarios.saved.empty")}</p>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {savedItems.map((sc) => {
                 const canDelete =
                   user?.role_code === "admin" ||
@@ -614,14 +616,14 @@ export function ScenariosPage() {
                     }}
                     data-scenario-id={sc.id}
                     className={cn(
-                      "flex flex-col justify-between rounded-lg border bg-background p-4 space-y-3 transition-shadow",
+                      "flex min-w-0 flex-col justify-between rounded-lg border bg-background p-4 space-y-3 transition-shadow",
                       highlightedScenarioId === sc.id && "ring-2 ring-primary border-primary bg-primary/5"
                     )}
                   >
                     <div className="space-y-1.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-semibold leading-snug">{sc.name}</h4>
-                        <Badge variant={riskBadgeVariant(sc.breakeven_risk_level)}>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <h4 className="min-w-0 break-words font-semibold leading-snug">{sc.name}</h4>
+                        <Badge variant={riskBadgeVariant(sc.breakeven_risk_level)} className="shrink-0">
                           {t(`scenarios.risk.${sc.breakeven_risk_level}`)}
                         </Badge>
                       </div>
@@ -661,7 +663,7 @@ export function ScenariosPage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-7 px-2 text-xs"
+                        className="h-8 px-2 text-xs sm:h-7"
                         onClick={() => handleLoadSaved(sc)}
                       >
                         {t("scenarios.saved.load")}
@@ -670,7 +672,7 @@ export function ScenariosPage() {
                         type="button"
                         size="sm"
                         variant={compareAId === sc.id ? "default" : "outline"}
-                        className="h-7 px-2 text-xs"
+                        className="h-8 px-2 text-xs sm:h-7"
                         onClick={() => setCompareAId(sc.id)}
                       >
                         {t("scenarios.saved.compareA")}
@@ -679,7 +681,7 @@ export function ScenariosPage() {
                         type="button"
                         size="sm"
                         variant={compareBId === sc.id ? "default" : "outline"}
-                        className="h-7 px-2 text-xs"
+                        className="h-8 px-2 text-xs sm:h-7"
                         onClick={() => setCompareBId(sc.id)}
                       >
                         {t("scenarios.saved.compareB")}
@@ -689,7 +691,7 @@ export function ScenariosPage() {
                           type="button"
                           size="sm"
                           variant="ghost"
-                          className="ml-auto h-7 w-7 p-0 text-destructive hover:text-destructive"
+                          className="ml-auto h-8 w-8 p-0 text-destructive hover:text-destructive sm:h-7 sm:w-7"
                           title={t("scenarios.saved.delete")}
                           aria-label={t("scenarios.saved.delete")}
                           onClick={() => deleteMutation.mutate(sc.id)}

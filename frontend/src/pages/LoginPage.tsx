@@ -88,26 +88,26 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="mb-6 flex w-full max-w-5xl items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-3 py-4 sm:p-4">
+      <div className="mb-5 flex w-full max-w-5xl items-center justify-between gap-2 sm:mb-6 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
             S
           </div>
-          <div>
-            <div className="text-lg font-bold tracking-tight">{t("common.app.name")}</div>
-            <div className="text-xs text-muted-foreground">{t("common.app.tagline")}</div>
+          <div className="min-w-0">
+            <div className="truncate text-lg font-bold tracking-tight">{t("common.app.name")}</div>
+            <div className="line-clamp-2 text-xs text-muted-foreground sm:truncate">{t("common.app.tagline")}</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div className="inline-flex items-center rounded-md border bg-card p-0.5 shadow-sm">
-            <Globe className="mx-2 h-3.5 w-3.5 text-muted-foreground" />
+            <Globe className="mx-1.5 hidden h-3.5 w-3.5 text-muted-foreground sm:mx-2 sm:block" />
             <button
               type="button"
               onClick={() => void updatePreferredLocale("en")}
               className={cn(
-                "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
+                "rounded px-2 py-1 text-xs font-semibold transition-colors sm:px-2.5",
                 locale === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -117,7 +117,7 @@ export function LoginPage() {
               type="button"
               onClick={() => void updatePreferredLocale("ru")}
               className={cn(
-                "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
+                "rounded px-2 py-1 text-xs font-semibold transition-colors sm:px-2.5",
                 locale === "ru" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -139,7 +139,7 @@ export function LoginPage() {
         </div>
       </div>
 
-      <div className="grid w-full max-w-5xl gap-6 md:grid-cols-2">
+      <div className="grid w-full max-w-5xl grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">{t("common.auth.title")}</CardTitle>
@@ -238,7 +238,7 @@ export function LoginPage() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="shrink-0"
+                    className="w-full shrink-0 sm:w-auto"
                     disabled={submitting}
                     onClick={() => void handleQuickDemo(acct.role_code)}
                   >

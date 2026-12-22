@@ -32,7 +32,8 @@
     "uploadCsv": "Validate & Import CSV",
     "uploading": "Importing...",
     "chooseFile": "Select CSV File",
-    "changeFile": "Change File"
+    "changeFile": "Change File",
+    "backToList": "Back to report list"
   },
   "list": {
     "heading": "Reports Library",
