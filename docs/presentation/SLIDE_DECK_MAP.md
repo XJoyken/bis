@@ -1,7 +1,7 @@
 # Presentation & Live Demo Traceability Map (`40 Points`) — StratOS
 
 - **Exam Format:** Offline Project Presentation (180 min session, **English language**, ID required)
-- **Verified Status:** **40 / 40 Points Ready** (`72/72 isolated pytest`, `7/7 Playwright E2E`, `839/839 EN/RU i18n keys`, Alembic + `TIMESTAMPTZ`)
+- **Verified Status:** **40 / 40 Points Ready** (`74/74 isolated pytest`, `7/7 Playwright E2E`, `841/841 EN/RU i18n keys`, Alembic + `TIMESTAMPTZ`)
 
 ## Part 1: Mandatory 7 Presentation Slides (`15 Points`)
 
@@ -9,7 +9,7 @@
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | `PRES-01` | **Project Topic** | [PRD.md](../specs/PRD.md) §1 | **StratOS — ML-Driven Executive & Decision Support System (ESS/DSS)** combining `scikit-learn` forecasting/anomaly detection with a pluggable LLM / deterministic offline Decision Advisor. |
 | **2** | `PRES-02` | **Aim of the Project** | [PRD.md](../specs/PRD.md) §1 | Build a self-contained, offline-capable ESS/DSS uniting KPI drill-downs, macroeconomic context, ML forecasting, anomaly triage, What-If simulation, and grounded advisory under strict RBAC. |
-| **3** | `PRES-03` | **Objectives** (`5` items) | [PRD.md](../specs/PRD.md) §2 | Highlight `OBJ-1` (6-year KPI & Plan-vs-Actual drill-down), `OBJ-2` (FRED macro + `scikit-learn` forecasting + `IsolationForest` anomalies), `OBJ-3` (What-If + hybrid Decision Advisor), `OBJ-4` (grouped 4-entity search with deep-links & draft RBAC + full 4-tab Admin CRUD), `OBJ-5` (EN/RU 839-key UI & API error parity). |
+| **3** | `PRES-03` | **Objectives** (`5` items) | [PRD.md](../specs/PRD.md) §2 | Highlight `OBJ-1` (6-year KPI & Plan-vs-Actual drill-down), `OBJ-2` (FRED macro + `scikit-learn` forecasting + `IsolationForest` anomalies), `OBJ-3` (What-If + hybrid Decision Advisor), `OBJ-4` (grouped 4-entity search with deep-links & draft RBAC + full 4-tab Admin CRUD), `OBJ-5` (EN/RU 841-key UI & API error parity). |
 | **4** | `PRES-04` | **Competitive Analysis** (`3` competitors) | [PRD.md](../specs/PRD.md) §3 | Contrast **Tableau**, **Microsoft Power BI**, and **Anaplan** vs **StratOS**: emphasize unified ML + What-If + Anomaly Triage + 100% offline local execution without enterprise seat lock-in. |
 | **5** | `PRES-05` | **SWOT Analysis** | [PRD.md](../specs/PRD.md) §4 | Present concrete architectural strengths (local containerized PostgreSQL 16 ACID persistence, bundled FRED macro CSV, pure `scikit-learn` ML, strict RBAC, CI-verified EN/RU parity), honest weaknesses (single-node OLTP PostgreSQL vs petabyte cloud OLAP warehouses like Snowflake/BigQuery; structured offline advisor heuristics), opportunities (PostgreSQL read replicas / TimescaleDB hypertables, enterprise SSO, additional locales like `kk`), and threats (incumbent BI suites). |
 | **6** | `PRES-06` | **Use-Case Diagram** | [USE_CASE_DIAGRAM.md](../architecture/USE_CASE_DIAGRAM.md) | Export high-contrast diagram showing **3 actors** (`Executive`, `Financial Analyst`, `System Administrator`) mapped to **17 use cases** across 3 role access tiers (`Shared`, `Analyst + Admin`, `Admin Only`) covering `/dashboard`..`/admin`. |
@@ -28,5 +28,5 @@
 
 ## Pre-Defense Offline Checklist
 
-- [x] Verified `make db-up && make seed-reset && make e2e` passes 100% locally offline (`7/7` E2E gates, `72/72` isolated pytest, `0` console/5xx errors, `1280x720` projector layout clean).
+- [x] Verified `make db-up && make seed-reset && make e2e` passes 100% locally offline (`7/7` E2E gates, `74/74` isolated pytest, `0` console/5xx errors, `1280x720` projector layout clean).
 - [x] Exported clean presentation slides (Slides 1–8, zero internal rubric codes) to [StratOS_Defense_Presentation.pptx](StratOS_Defense_Presentation.pptx) and [StratOS_Defense_Presentation.pdf](StratOS_Defense_Presentation.pdf) with embedded speaker notes and high-DPI diagrams, plus Q&A prep in [DEFENSE_QA_GUIDE.md](DEFENSE_QA_GUIDE.md).

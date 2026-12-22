@@ -24,7 +24,7 @@
 | Built-in Local ML Forecast (`MAPE`/`R2`) | Limited | Add-on / Paid | Partial | **Yes (Native)** |
 | Interactive What-If + Anomaly Triage + Decision Advisor | No (separate tools) | Partial (Copilot cloud) | Planning only | **Yes (Unified)** |
 | 100% Offline Local Execution (Zero Cloud Lock-in) | Desktop only | Partial | No (SaaS only) | **Yes (PostgreSQL 16 + Local ML)** |
-| Zero-Config EN/RU UI + Localized Reports & Advisory | UI Only (Manual Labels) | UI Only (Manual Labels) | Manual Workspace Setup | **Yes (839 Keys + Narratives)** |
+| Zero-Config EN/RU UI + Localized Reports & Advisory | UI Only (Manual Labels) | UI Only (Manual Labels) | Manual Workspace Setup | **Yes (841 Keys + Narratives)** |
 
 ## 4. SWOT Analysis (`PRES-05`)
 
