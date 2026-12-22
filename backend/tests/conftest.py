@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -88,6 +89,19 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
         outer_tx.rollback()
         conn.close()
         app_main.SessionLocal = prev_session_local
+
+
+@pytest.fixture(autouse=True)
+def isolated_runtime_state(tmp_path: Path) -> Generator[Path, None, None]:
+    orig_dir = settings.runtime_state_dir
+    orig_enabled = settings.demo_login_enabled
+    settings.runtime_state_dir = str(tmp_path)
+    settings.demo_login_enabled = True
+    try:
+        yield tmp_path
+    finally:
+        settings.runtime_state_dir = orig_dir
+        settings.demo_login_enabled = orig_enabled
 
 
 @pytest.fixture()

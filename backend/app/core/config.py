@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     frontend_dist_dir: str = ""
+    demo_login_enabled: bool = True
+    runtime_state_dir: str = ""
 
     # Optional external LLM endpoint for Decision Advisor (falls back offline automatically)
     llm_api_key: str = ""

@@ -1,11 +1,11 @@
-.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs db-migrate seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs verify e2e protect-main
+.PHONY: onboard setup-hooks install db-up db-down db-wait db-status db-logs db-migrate seed seed-reset dev-backend dev-frontend dev host-up host-local host-down host-logs demo-on demo-off demo-status host-demo-on host-demo-off host-demo-status verify e2e protect-main
 
 onboard:
 	python3 scripts/onboard.py
 
 setup-hooks:
 	git config core.hooksPath .githooks
-	chmod 755 .githooks/pre-commit .githooks/commit-msg scripts/verify.sh scripts/verify.py scripts/verify_app.py scripts/onboard.py scripts/db_ctl.py scripts/github/protect_main.py
+	chmod 755 .githooks/pre-commit .githooks/commit-msg scripts/verify.sh scripts/verify.py scripts/verify_app.py scripts/onboard.py scripts/db_ctl.py scripts/demo_login.py scripts/github/protect_main.py
 
 install:
 	uv sync --directory backend
@@ -60,6 +60,24 @@ host-down:
 
 host-logs:
 	docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f --tail=100
+
+demo-on:
+	python3 scripts/demo_login.py on --target local
+
+demo-off:
+	python3 scripts/demo_login.py off --target local
+
+demo-status:
+	python3 scripts/demo_login.py status --target local
+
+host-demo-on:
+	python3 scripts/demo_login.py on --target docker
+
+host-demo-off:
+	python3 scripts/demo_login.py off --target docker
+
+host-demo-status:
+	python3 scripts/demo_login.py status --target docker
 
 verify:
 	python3 scripts/verify.py

@@ -17,6 +17,7 @@ frontend/blob-report
 .env
 .env.*
 !.env.example
+.runtime
 *.pem
 *.key
 *.db

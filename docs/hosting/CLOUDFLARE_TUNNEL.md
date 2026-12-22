@@ -117,6 +117,13 @@ Perform these steps once in the **Cloudflare Zero Trust Dashboard** for the `xjo
   ```powershell
   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.db.seed --reset
   ```
+- **Toggle quick demo login panel live (no restart, zero downtime):**
+  ```powershell
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.demo_login off
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.demo_login on
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.cli.demo_login status
+  ```
+  *(Or with Python installed on the host: `python scripts/demo_login.py off` / `on` / `status`. Persists across restarts in the `stratos_state` volume.)*
 - **Stop hosting (preserves PostgreSQL data volume):**
   ```powershell
   docker compose -f docker-compose.yml -f docker-compose.prod.yml down
@@ -157,6 +164,13 @@ Perform these steps once in the **Cloudflare Zero Trust Dashboard** for the `xjo
 5. Reset demo data inside the running container:
    ```bash
    docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app python -m app.db.seed --reset
+   ```
+
+6. Toggle quick demo login live on the hosted site (instant, zero downtime):
+   ```bash
+   make host-demo-off
+   make host-demo-on
+   make host-demo-status
    ```
 
 ---

@@ -32,6 +32,7 @@ const EXACT_ERROR_KEYS: Record<string, ApiErrorStringKey> = {
   "User account not found or inactive.": "userNotFoundOrInactive",
   "User account is inactive.": "userInactive",
   "Invalid email or password.": "invalidCredentials",
+  "Quick demo login is currently disabled.": "demoLoginDisabled",
   "Insufficient permissions for this action.": "insufficientPermissions",
   "Access denied.": "insufficientPermissions",
   "Access denied": "insufficientPermissions",

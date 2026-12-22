@@ -7,6 +7,7 @@
 
 # Local Agent Scratchpad (conflict-free personal session notes)
 docs/handoff/LOCAL_NOTES.md
+.runtime/
 
 # OS & Editors
 .DS_Store

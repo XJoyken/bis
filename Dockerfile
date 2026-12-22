@@ -17,7 +17,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PATH="/app/.venv/bin:$PATH" \
-    FRONTEND_DIST_DIR="/app/frontend/dist"
+    FRONTEND_DIST_DIR="/app/frontend/dist" \
+    RUNTIME_STATE_DIR="/app/state"
 
 WORKDIR /app
 
@@ -32,7 +33,9 @@ COPY backend/app ./app
 COPY backend/data ./data
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
-RUN useradd --create-home --shell /usr/sbin/nologin stratos
+RUN useradd --create-home --shell /usr/sbin/nologin stratos \
+    && mkdir -p /app/state \
+    && chown stratos:stratos /app/state
 
 USER stratos
 

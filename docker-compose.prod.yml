@@ -11,6 +11,8 @@ services:
     environment:
       DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-stratos}:${POSTGRES_PASSWORD:-stratos}@db:5432/${POSTGRES_DB:-stratos}"
       FRONTEND_DIST_DIR: "/app/frontend/dist"
+      RUNTIME_STATE_DIR: "/app/state"
+      DEMO_LOGIN_ENABLED: "${DEMO_LOGIN_ENABLED:-true}"
       JWT_SECRET: "${JWT_SECRET:-stratos-local-dev-jwt-secret-change-in-prod-2026}"
       CORS_ORIGINS: "${CORS_ORIGINS:-https://bis.xjoyken.dev,http://localhost:8000,http://127.0.0.1:8000}"
       LLM_API_KEY: "${LLM_API_KEY:-}"
@@ -19,6 +21,8 @@ services:
       LLM_FALLBACK_MODELS: "${LLM_FALLBACK_MODELS:-}"
       LLM_REASONING_EFFORT: "${LLM_REASONING_EFFORT:-}"
       LLM_TIMEOUT_SECONDS: "${LLM_TIMEOUT_SECONDS:-15.0}"
+    volumes:
+      - stratos_state:/app/state
     ports:
       - "127.0.0.1:${STRATOS_APP_PORT:-8000}:8000"
 
@@ -32,3 +36,6 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:-}"
+
+volumes:
+  stratos_state:

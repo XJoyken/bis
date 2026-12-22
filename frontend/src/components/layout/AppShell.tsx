@@ -62,7 +62,7 @@ const NAV_GROUPS: Array<{ titleKey: string; items: NavItem[] }> = [
 ];
 
 export function AppShell() {
-  const { user, logout, demoLogin, updatePreferredLocale } = useAuth();
+  const { user, demoLoginEnabled, refreshLoginConfig, logout, demoLogin, updatePreferredLocale } = useAuth();
   const { companies, selectedCompanyId, setSelectedCompanyId } = useCompany();
   const { locale, t } = useI18n();
   const { isDark, toggleTheme } = useTheme();
@@ -100,10 +100,14 @@ export function AppShell() {
   };
 
   const handleRoleSwitch = async (nextRole: RoleCode) => {
-    await demoLogin(nextRole);
-    setMobileMenuOpen(false);
-    if (nextRole !== "admin" && window.location.pathname.startsWith("/admin")) {
-      navigate("/dashboard");
+    try {
+      await demoLogin(nextRole);
+      setMobileMenuOpen(false);
+      if (nextRole !== "admin" && window.location.pathname.startsWith("/admin")) {
+        navigate("/dashboard");
+      }
+    } catch {
+      void refreshLoginConfig();
     }
   };
 
@@ -308,19 +312,30 @@ export function AppShell() {
                   <span className="hidden max-w-[115px] truncate text-xs font-semibold xl:inline">
                     {user.full_name}
                   </span>
-                  <select
-                    aria-label={t("common.topbar.switchRole")}
-                    value={user.role_code}
-                    onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
-                    className={cn(
-                      "h-7 max-w-[92px] truncate rounded border px-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring min-[375px]:max-w-[116px] sm:max-w-none sm:px-2",
-                      roleSelectTone
-                    )}
-                  >
-                    <option value="executive">{t("common.roles.executive")}</option>
-                    <option value="analyst">{t("common.roles.analyst")}</option>
-                    <option value="admin">{t("common.roles.admin")}</option>
-                  </select>
+                  {demoLoginEnabled ? (
+                    <select
+                      aria-label={t("common.topbar.switchRole")}
+                      value={user.role_code}
+                      onChange={(e) => void handleRoleSwitch(e.target.value as RoleCode)}
+                      className={cn(
+                        "h-7 max-w-[92px] truncate rounded border px-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring min-[375px]:max-w-[116px] sm:max-w-none sm:px-2",
+                        roleSelectTone
+                      )}
+                    >
+                      <option value="executive">{t("common.roles.executive")}</option>
+                      <option value="analyst">{t("common.roles.analyst")}</option>
+                      <option value="admin">{t("common.roles.admin")}</option>
+                    </select>
+                  ) : (
+                    <span
+                      className={cn(
+                        "inline-flex h-7 max-w-[116px] items-center truncate rounded border px-2 text-xs font-semibold sm:max-w-none",
+                        roleSelectTone
+                      )}
+                    >
+                      {roleLabel}
+                    </span>
+                  )}
                 </div>
               )}
 
