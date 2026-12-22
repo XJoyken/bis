@@ -1,0 +1,13 @@
+company_slug,period_date,region,product_line,revenue_actual,revenue_plan,cogs,opex,ebitda,net_profit_actual,net_profit_plan,operating_cash_flow,sales_volume,market_share_pct
+apex-dynamics,2027-01-01,North America,Enterprise Cloud,18.34,17.81,5.87,5.50,6.97,5.22,5.07,5.74,1019,34.90
+apex-dynamics,2027-01-01,North America,Analytics Suite,14.31,13.76,3.72,4.29,6.30,4.75,4.57,5.22,1022,35.40
+apex-dynamics,2027-01-01,North America,Edge Devices,8.55,8.91,4.79,2.56,1.20,0.81,0.84,0.91,950,33.80
+apex-dynamics,2027-01-01,Europe,Enterprise Cloud,12.12,12.00,3.88,3.64,4.60,3.45,3.41,3.79,673,34.60
+apex-dynamics,2027-01-01,Europe,Analytics Suite,9.47,9.28,2.46,2.84,4.17,3.15,3.08,3.46,676,35.10
+apex-dynamics,2027-01-01,Europe,Edge Devices,5.52,6.00,3.09,1.66,0.77,0.52,0.57,0.59,613,33.20
+apex-dynamics,2027-01-01,APAC,Enterprise Cloud,9.36,8.91,3.00,2.81,3.55,2.66,2.53,2.92,520,34.20
+apex-dynamics,2027-01-01,APAC,Analytics Suite,6.74,6.88,1.75,2.02,2.97,2.24,2.28,2.46,481,34.80
+apex-dynamics,2027-01-01,APAC,Edge Devices,4.45,4.45,2.49,1.33,0.63,0.43,0.42,0.48,494,33.90
+vanguard-tech,2027-01-01,North America,Enterprise Cloud,16.63,16.80,5.32,5.16,6.15,4.60,4.65,5.06,924,32.10
+horizon-systems,2027-01-01,Europe,Analytics Suite,5.00,4.95,1.30,1.60,2.10,1.58,1.56,1.74,357,18.90
+nordic-pulse,2027-01-01,Europe,Enterprise Cloud,5.74,5.52,1.84,1.66,2.24,1.68,1.61,1.85,319,14.60
