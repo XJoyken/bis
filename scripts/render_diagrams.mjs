@@ -51,7 +51,7 @@ const USE_CASE_HTML = `<!doctype html>
   <rect x="470" y="24" width="1096" height="810" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" filter="url(#shadow)"/>
   <rect x="470" y="24" width="1096" height="54" rx="18" fill="#0f172a"/>
   <rect x="470" y="54" width="1096" height="24" fill="#0f172a"/>
-  <text x="502" y="59" fill="#ffffff" font-size="21" font-weight="700" letter-spacing="0.4">StratOS ESS/DSS System Boundary — 11 Use Cases (PRES-06)</text>
+  <text x="502" y="59" fill="#ffffff" font-size="21" font-weight="700" letter-spacing="0.4">StratOS ESS/DSS System Boundary — 11 Use Cases</text>
   <text x="1536" y="58" fill="#94a3b8" font-size="15" font-weight="600" text-anchor="end">3 RBAC Actors • 100% Offline Ready</text>
 
   <!-- Left Actors Column -->
@@ -111,12 +111,12 @@ const USE_CASE_HTML = `<!doctype html>
   <g transform="translate(522, 142)">
     <rect width="318" height="86" rx="43" fill="#ffffff" stroke="#475569" stroke-width="2"/>
     <text x="159" y="36" fill="#0f172a" font-size="15" font-weight="700" text-anchor="middle">UC-01: Auth, Quick Login &amp; Profile</text>
-    <text x="159" y="59" fill="#64748b" font-size="13" text-anchor="middle">JWT • 1-Click Demo • DEMO-01</text>
+    <text x="159" y="59" fill="#64748b" font-size="13" text-anchor="middle">JWT • 1-Click Demo • RBAC</text>
   </g>
   <g transform="translate(859, 142)">
     <rect width="318" height="86" rx="43" fill="#ffffff" stroke="#475569" stroke-width="2"/>
     <text x="159" y="36" fill="#0f172a" font-size="15" font-weight="700" text-anchor="middle">UC-02: Switch UI Language (EN / RU)</text>
-    <text x="159" y="59" fill="#64748b" font-size="13" text-anchor="middle">703 Keys • Persistent • DEMO-02</text>
+    <text x="159" y="59" fill="#64748b" font-size="13" text-anchor="middle">839 Keys • Persistent • API Errors</text>
   </g>
   <g transform="translate(1196, 142)">
     <rect width="318" height="86" rx="43" fill="#ffffff" stroke="#475569" stroke-width="2"/>
@@ -171,7 +171,7 @@ const USE_CASE_HTML = `<!doctype html>
 
   <!-- Group 4: Admin-Only Governance -->
   <rect x="502" y="692" width="1032" height="122" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="522" y="718" fill="#991b1b" font-size="14" font-weight="700" letter-spacing="0.5">SYSTEM ADMINISTRATION (STRICTLY ADMIN ONLY — DEMO-04)</text>
+  <text x="522" y="718" fill="#991b1b" font-size="14" font-weight="700" letter-spacing="0.5">SYSTEM ADMINISTRATION (STRICTLY ADMIN ONLY)</text>
 
   <g transform="translate(620, 730)">
     <rect width="796" height="68" rx="34" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
