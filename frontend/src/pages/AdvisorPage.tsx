@@ -117,6 +117,11 @@ export function AdvisorPage() {
               <Cpu className="h-3 w-3" />
               {t(`advisor.mode.${modeKey}`)}
             </Badge>
+            {modeKey === "llm" && activeResponse?.model_used && (
+              <Badge variant="outline" className="font-mono text-xs">
+                {activeResponse.model_used}
+              </Badge>
+            )}
           </div>
           <p className="text-sm text-muted-foreground">{t("advisor.subtitle")}</p>
         </div>
@@ -181,7 +186,11 @@ export function AdvisorPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
             <span>
-              {modeKey === "llm" ? t("advisor.mode.llmHint") : t("advisor.mode.offlineHint")}
+              {modeKey === "llm"
+                ? activeResponse?.model_used
+                  ? t("advisor.mode.llmHintWithModel", { model: activeResponse.model_used })
+                  : t("advisor.mode.llmHint")
+                : t("advisor.mode.offlineHint")}
             </span>
             {snapshot?.selected_scenario_name && (
               <Badge variant="outline">

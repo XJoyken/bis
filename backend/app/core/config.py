@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = BACKEND_DIR.parent
 DEFAULT_JWT_SECRET = "stratos-local-dev-jwt-secret-change-in-prod-2026"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(str(ROOT_DIR / ".env"), str(BACKEND_DIR / ".env")),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     app_name: str = "StratOS ESS/DSS"
     api_v1_prefix: str = "/api/v1"
@@ -28,6 +36,8 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = ""
     llm_model: str = ""
+    llm_fallback_models: str = ""
+    llm_reasoning_effort: str = ""
     llm_timeout_seconds: float = 6.0
 
     @field_validator("jwt_secret", mode="before")
@@ -40,6 +50,18 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def llm_model_chain(self) -> list[str]:
+        candidates = [self.llm_model, *self.llm_fallback_models.split(",")]
+        chain: list[str] = []
+        seen: set[str] = set()
+        for raw in candidates:
+            name = raw.strip()
+            if name and name not in seen:
+                seen.add(name)
+                chain.append(name)
+        return chain
 
 
 settings = Settings()

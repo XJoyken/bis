@@ -260,5 +260,116 @@ def test_decision_advisor_graceful_fallback_on_llm_error(
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["mode"] == "offline_analytical_engine"
+    assert body["model_used"] is None
     assert len(body["recommendations"]) >= 3
+
+
+def test_decision_advisor_model_fallback_chain(
+    client: TestClient,
+    db_session: Session,
+    monkeypatch,
+) -> None:
+    import json
+
+    import httpx
+
+    from app.core.config import settings
+
+    headers = auth_headers(client, "executive")
+    company_id = _primary_company_id(db_session)
+
+    monkeypatch.setattr(settings, "llm_api_key", "test-key")
+    monkeypatch.setattr(settings, "llm_base_url", "https://advisor.example.invalid/v1")
+    monkeypatch.setattr(settings, "llm_model", "model-primary")
+    monkeypatch.setattr(settings, "llm_fallback_models", "model-secondary, model-tertiary, model-primary")
+    monkeypatch.setattr(settings, "llm_timeout_seconds", 1.0)
+
+    valid_json = json.dumps(
+        {
+            "executive_summary": "Grounded test summary from external endpoint.",
+            "recommendations": [
+                {
+                    "title": "Action One",
+                    "action": "Focus on lagging segment.",
+                    "rationale": "Margin compression observed.",
+                    "cited_metrics": ["EBITDA: 25%", "Revenue: $900M"],
+                    "risk_level": "high",
+                    "expected_impact": "+150 bps margin",
+                },
+                {
+                    "title": "Action Two",
+                    "action": "Defend market share.",
+                    "rationale": "Peer pricing pressure.",
+                    "cited_metrics": ["Share: 34%", "Gap: +1pp"],
+                    "risk_level": "moderate",
+                    "expected_impact": "+0.5pp share",
+                },
+            ],
+            "follow_up_prompts": ["Next step?"],
+        }
+    )
+
+    def _run_case(status_map: dict[str, int], *, fenced: bool = False):
+        called_models: list[str] = []
+
+        class FakeClient:
+            def __init__(self, timeout: float) -> None:
+                self.timeout = timeout
+
+            def __enter__(self) -> FakeClient:
+                return self
+
+            def __exit__(self, *_args: object) -> bool:
+                return False
+
+            def post(self, _url: str, headers: dict[str, str], json: dict[str, object]) -> httpx.Response:
+                model_name = str(json["model"])
+                called_models.append(model_name)
+                code = status_map[model_name]
+                if code == 200:
+                    content = f"```json\n{valid_json}\n```" if fenced else valid_json
+                    return httpx.Response(
+                        200,
+                        json={"choices": [{"message": {"content": content}}]},
+                    )
+                return httpx.Response(code, json={"error": {"message": f"http {code}"}})
+
+        monkeypatch.setattr(httpx, "Client", FakeClient)
+        res = client.get(f"/api/v1/advisor/brief?company_id={company_id}&locale=en", headers=headers)
+        assert res.status_code == 200, res.text
+        return res.json(), called_models
+
+    # 1. Primary succeeds -> only primary called
+    body, calls = _run_case({"model-primary": 200})
+    assert calls == ["model-primary"]
+    assert body["mode"] == "llm"
+    assert body["model_used"] == "model-primary"
+
+    # 2. Primary quota exhausted (429) -> falls back to secondary
+    body, calls = _run_case({"model-primary": 429, "model-secondary": 200})
+    assert calls == ["model-primary", "model-secondary"]
+    assert body["mode"] == "llm"
+    assert body["model_used"] == "model-secondary"
+
+    # 3. Primary + secondary exhausted -> falls back to tertiary (and strips code fences)
+    body, calls = _run_case(
+        {"model-primary": 429, "model-secondary": 503, "model-tertiary": 200},
+        fenced=True,
+    )
+    assert calls == ["model-primary", "model-secondary", "model-tertiary"]
+    assert body["mode"] == "llm"
+    assert body["model_used"] == "model-tertiary"
+    assert body["executive_summary"] == "Grounded test summary from external endpoint."
+
+    # 4. All three fail -> offline analytical engine (deduplicated model chain)
+    body, calls = _run_case({"model-primary": 429, "model-secondary": 429, "model-tertiary": 429})
+    assert calls == ["model-primary", "model-secondary", "model-tertiary"]
+    assert body["mode"] == "offline_analytical_engine"
+    assert body["model_used"] is None
+
+    # 5. Auth failure (401) -> fails fast offline without calling fallbacks
+    body, calls = _run_case({"model-primary": 401})
+    assert calls == ["model-primary"]
+    assert body["mode"] == "offline_analytical_engine"
+    assert body["model_used"] is None
 

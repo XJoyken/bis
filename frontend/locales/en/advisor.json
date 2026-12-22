@@ -5,7 +5,8 @@
     "offline_analytical_engine": "Offline Analytical Engine",
     "llm": "LLM Connected",
     "offlineHint": "100% deterministic offline grounding — zero external network dependency.",
-    "llmHint": "Connected to configured external LLM endpoint with live PostgreSQL grounding."
+    "llmHint": "Connected to configured external LLM endpoint with live PostgreSQL grounding.",
+    "llmHintWithModel": "Connected to external model ({model}) with live PostgreSQL grounding."
   },
   "controls": {
     "scenarioLabel": "Ground with What-If Scenario",

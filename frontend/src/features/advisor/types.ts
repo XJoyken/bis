@@ -37,6 +37,7 @@ export interface AdvisorRecommendation {
 
 export interface AdvisorResponse {
   mode: AdvisorMode;
+  model_used?: string | null;
   generated_at: string;
   company_id: number;
   company_name: string;

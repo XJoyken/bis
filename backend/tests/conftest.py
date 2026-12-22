@@ -43,13 +43,25 @@ def test_engine() -> Generator[Engine, None, None]:
     orig_url = settings.database_url
     orig_engine = app_main.engine
     orig_session_local = app_main.SessionLocal
+    orig_llm_api_key = settings.llm_api_key
+    orig_llm_base_url = settings.llm_base_url
+    orig_llm_model = settings.llm_model
+    orig_llm_fallback_models = settings.llm_fallback_models
     settings.database_url = test_url
+    settings.llm_api_key = ""
+    settings.llm_base_url = ""
+    settings.llm_model = ""
+    settings.llm_fallback_models = ""
     app_main.engine = eng
     app_main.SessionLocal = test_session_factory
     try:
         yield eng
     finally:
         settings.database_url = orig_url
+        settings.llm_api_key = orig_llm_api_key
+        settings.llm_base_url = orig_llm_base_url
+        settings.llm_model = orig_llm_model
+        settings.llm_fallback_models = orig_llm_fallback_models
         app_main.engine = orig_engine
         app_main.SessionLocal = orig_session_local
         eng.dispose()
