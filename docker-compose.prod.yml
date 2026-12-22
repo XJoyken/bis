@@ -13,6 +13,8 @@ services:
       FRONTEND_DIST_DIR: "/app/frontend/dist"
       RUNTIME_STATE_DIR: "/app/state"
       DEMO_LOGIN_ENABLED: "${DEMO_LOGIN_ENABLED:-true}"
+      ADVISOR_ONLINE_ENABLED: "${ADVISOR_ONLINE_ENABLED:-false}"
+      ADVISOR_CACHE_TTL_SECONDS: "${ADVISOR_CACHE_TTL_SECONDS:-1800}"
       JWT_SECRET: "${JWT_SECRET:-stratos-local-dev-jwt-secret-change-in-prod-2026}"
       CORS_ORIGINS: "${CORS_ORIGINS:-https://bis.xjoyken.dev,http://localhost:8000,http://127.0.0.1:8000}"
       LLM_API_KEY: "${LLM_API_KEY:-}"

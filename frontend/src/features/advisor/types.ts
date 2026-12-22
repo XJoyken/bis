@@ -35,9 +35,21 @@ export interface AdvisorRecommendation {
   expected_impact: string;
 }
 
+export interface AdvisorStatusResponse {
+  module: string;
+  work_package: string;
+  status: string;
+  online_enabled: boolean;
+  llm_configured: boolean;
+  effective_mode: AdvisorMode;
+  cache_ttl_seconds: number;
+  cached_entries: number;
+}
+
 export interface AdvisorResponse {
   mode: AdvisorMode;
   model_used?: string | null;
+  cached?: boolean;
   generated_at: string;
   company_id: number;
   company_name: string;

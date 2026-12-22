@@ -51,9 +51,21 @@ class AdvisorRecommendation(BaseModel):
     expected_impact: str
 
 
+class AdvisorStatusResponse(BaseModel):
+    module: str = "advisor"
+    work_package: str = "WP-03"
+    status: str = "active"
+    online_enabled: bool
+    llm_configured: bool
+    effective_mode: AdvisorMode
+    cache_ttl_seconds: int
+    cached_entries: int
+
+
 class AdvisorResponse(BaseModel):
     mode: AdvisorMode
     model_used: str | None = None
+    cached: bool = False
     generated_at: datetime
     company_id: int
     company_name: str

@@ -17,6 +17,7 @@ from app.db.migrations import drop_all_tables_and_alembic, upgrade_db_to_head
 from app.db.seed import reset_and_seed_db
 from app.db.session import create_db_engine, ensure_database_exists, get_db, wait_for_db
 from app.main import app
+from app.services.decision_advisor import clear_advisor_cache
 
 
 def _resolve_test_database_url() -> str:
@@ -94,14 +95,22 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
 @pytest.fixture(autouse=True)
 def isolated_runtime_state(tmp_path: Path) -> Generator[Path, None, None]:
     orig_dir = settings.runtime_state_dir
-    orig_enabled = settings.demo_login_enabled
+    orig_demo_enabled = settings.demo_login_enabled
+    orig_advisor_online = settings.advisor_online_enabled
+    orig_advisor_ttl = settings.advisor_cache_ttl_seconds
     settings.runtime_state_dir = str(tmp_path)
     settings.demo_login_enabled = True
+    settings.advisor_online_enabled = False
+    settings.advisor_cache_ttl_seconds = 1800
+    clear_advisor_cache()
     try:
         yield tmp_path
     finally:
+        clear_advisor_cache()
         settings.runtime_state_dir = orig_dir
-        settings.demo_login_enabled = orig_enabled
+        settings.demo_login_enabled = orig_demo_enabled
+        settings.advisor_online_enabled = orig_advisor_online
+        settings.advisor_cache_ttl_seconds = orig_advisor_ttl
 
 
 @pytest.fixture()

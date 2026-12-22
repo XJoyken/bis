@@ -249,6 +249,7 @@ def test_decision_advisor_graceful_fallback_on_llm_error(
     headers = auth_headers(client, "executive")
     company_id = _primary_company_id(db_session)
 
+    monkeypatch.setattr(settings, "advisor_online_enabled", True)
     monkeypatch.setattr(settings, "llm_api_key", "test-key")
     monkeypatch.setattr(settings, "llm_base_url", "http://127.0.0.1:9")
     monkeypatch.setattr(settings, "llm_timeout_seconds", 0.2)
@@ -278,6 +279,7 @@ def test_decision_advisor_model_fallback_chain(
     headers = auth_headers(client, "executive")
     company_id = _primary_company_id(db_session)
 
+    monkeypatch.setattr(settings, "advisor_online_enabled", True)
     monkeypatch.setattr(settings, "llm_api_key", "test-key")
     monkeypatch.setattr(settings, "llm_base_url", "https://advisor.example.invalid/v1")
     monkeypatch.setattr(settings, "llm_model", "model-primary")
@@ -335,7 +337,10 @@ def test_decision_advisor_model_fallback_chain(
                 return httpx.Response(code, json={"error": {"message": f"http {code}"}})
 
         monkeypatch.setattr(httpx, "Client", FakeClient)
-        res = client.get(f"/api/v1/advisor/brief?company_id={company_id}&locale=en", headers=headers)
+        res = client.get(
+            f"/api/v1/advisor/brief?company_id={company_id}&locale=en&refresh=true",
+            headers=headers,
+        )
         assert res.status_code == 200, res.text
         return res.json(), called_models
 
@@ -372,4 +377,173 @@ def test_decision_advisor_model_fallback_chain(
     assert calls == ["model-primary"]
     assert body["mode"] == "offline_analytical_engine"
     assert body["model_used"] is None
+
+
+def test_decision_advisor_runtime_mode_toggle_and_cache(
+    client: TestClient,
+    db_session: Session,
+    monkeypatch,
+) -> None:
+    import json
+
+    import httpx
+
+    from app.cli.advisor_mode import main as advisor_mode_cli
+    from app.core.config import settings
+    from app.core.runtime_flags import get_advisor_mode_state
+
+    headers = auth_headers(client, "executive")
+    company_id = _primary_company_id(db_session)
+
+    # Configure external LLM credentials, but default runtime mode must be OFFLINE
+    monkeypatch.setattr(settings, "llm_api_key", "test-key")
+    monkeypatch.setattr(settings, "llm_base_url", "https://advisor.example.invalid/v1")
+    monkeypatch.setattr(settings, "llm_model", "model-primary")
+
+    call_count = 0
+
+    class CountingClient:
+        def __init__(self, timeout: float) -> None:
+            self.timeout = timeout
+
+        def __enter__(self) -> CountingClient:
+            return self
+
+        def __exit__(self, *_args: object) -> bool:
+            return False
+
+        def post(self, _url: str, headers: dict[str, str], json: dict[str, object]) -> httpx.Response:
+            nonlocal call_count
+            call_count += 1
+            payload = {
+                "executive_summary": f"Online summary #{call_count}",
+                "recommendations": [
+                    {
+                        "title": "Action One",
+                        "action": "Do one.",
+                        "rationale": "Grounded one.",
+                        "cited_metrics": ["EBITDA: 25%"],
+                        "risk_level": "moderate",
+                        "expected_impact": "+100 bps",
+                    },
+                    {
+                        "title": "Action Two",
+                        "action": "Do two.",
+                        "rationale": "Grounded two.",
+                        "cited_metrics": ["Revenue: $900M"],
+                        "risk_level": "low",
+                        "expected_impact": "+2% rev",
+                    },
+                ],
+                "follow_up_prompts": ["Follow up?"],
+            }
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": json_lib.dumps(payload)}}]},
+            )
+
+    json_lib = json
+    monkeypatch.setattr(httpx, "Client", CountingClient)
+
+    # 1. Default status is OFFLINE; cache_only returns 204 before any generation
+    status_off = client.get("/api/v1/advisor/status", headers=headers)
+    assert status_off.status_code == 200
+    assert status_off.headers.get("cache-control") == "no-store"
+    assert status_off.json()["online_enabled"] is False
+    assert status_off.json()["llm_configured"] is True
+    assert status_off.json()["effective_mode"] == "offline_analytical_engine"
+
+    empty_cache = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en&cache_only=true",
+        headers=headers,
+    )
+    assert empty_cache.status_code == 204
+
+    # 2. Offline brief generation never touches LLM and gets cached
+    off_first = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en",
+        headers=headers,
+    )
+    assert off_first.status_code == 200
+    assert off_first.json()["mode"] == "offline_analytical_engine"
+    assert off_first.json()["cached"] is False
+    assert call_count == 0
+
+    off_cached = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en&cache_only=true",
+        headers=headers,
+    )
+    assert off_cached.status_code == 200
+    assert off_cached.json()["mode"] == "offline_analytical_engine"
+    assert off_cached.json()["cached"] is True
+    assert call_count == 0
+
+    # 3. Switch ONLINE via CLI -> status flips instantly, online cache starts empty (204)
+    assert advisor_mode_cli(["online"]) == 0
+    assert get_advisor_mode_state().online is True
+    status_on = client.get("/api/v1/advisor/status", headers=headers)
+    assert status_on.status_code == 200
+    assert status_on.json()["effective_mode"] == "llm"
+
+    assert (
+        client.get(
+            f"/api/v1/advisor/brief?company_id={company_id}&locale=en&cache_only=true",
+            headers=headers,
+        ).status_code
+        == 204
+    )
+
+    # 4. First online generation calls LLM once; second request serves cache (0 extra calls)
+    on_first = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en",
+        headers=headers,
+    )
+    assert on_first.status_code == 200
+    assert on_first.json()["mode"] == "llm"
+    assert on_first.json()["cached"] is False
+    assert on_first.json()["executive_summary"] == "Online summary #1"
+    assert call_count == 1
+
+    on_second = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en",
+        headers=headers,
+    )
+    assert on_second.status_code == 200
+    assert on_second.json()["cached"] is True
+    assert on_second.json()["executive_summary"] == "Online summary #1"
+    assert call_count == 1
+
+    # 5. Toggling OFFLINE -> ONLINE preserves the cached online brief without re-calling LLM
+    assert advisor_mode_cli(["offline"]) == 0
+    assert (
+        client.get(
+            f"/api/v1/advisor/brief?company_id={company_id}&locale=en&cache_only=true",
+            headers=headers,
+        ).json()["mode"]
+        == "offline_analytical_engine"
+    )
+    assert advisor_mode_cli(["online"]) == 0
+    on_restored = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en&cache_only=true",
+        headers=headers,
+    )
+    assert on_restored.status_code == 200
+    assert on_restored.json()["cached"] is True
+    assert on_restored.json()["executive_summary"] == "Online summary #1"
+    assert call_count == 1
+
+    # 6. Explicit refresh=true triggers a new LLM call and replaces cache
+    on_refreshed = client.get(
+        f"/api/v1/advisor/brief?company_id={company_id}&locale=en&refresh=true",
+        headers=headers,
+    )
+    assert on_refreshed.status_code == 200
+    assert on_refreshed.json()["cached"] is False
+    assert on_refreshed.json()["executive_summary"] == "Online summary #2"
+    assert call_count == 2
+
+    # 7. Reset clears runtime override and returns to env default (OFFLINE)
+    assert advisor_mode_cli(["reset"]) == 0
+    assert get_advisor_mode_state().source == "env_default"
+    assert get_advisor_mode_state().online is False
 

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+import threading
+import time
+from collections import OrderedDict
 from datetime import UTC, datetime
 from typing import Any
 
@@ -13,12 +17,15 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.runtime_flags import is_advisor_online_enabled
 from app.models.entities import Anomaly, Company, FinancialRecord, ForecastRun, MacroIndicator, Scenario
 from app.schemas.advisor import (
     AdvisorContextSnapshot,
     AdvisorLocale,
+    AdvisorMode,
     AdvisorRecommendation,
     AdvisorResponse,
+    AdvisorStatusResponse,
     RecommendationRiskLevel,
 )
 from app.services.content_i18n import (
@@ -783,6 +790,99 @@ def _build_offline_ru(
     return summary, ordered, _default_follow_up_prompts("ru")
 
 
+_CACHE_MAX_ENTRIES = 64
+_cache_lock = threading.Lock()
+_brief_cache: OrderedDict[tuple[str, int, int | None, str, str], tuple[float, AdvisorResponse]] = (
+    OrderedDict()
+)
+
+
+def _is_llm_configured() -> bool:
+    return bool(settings.llm_api_key.strip() and settings.llm_base_url.strip())
+
+
+def _effective_mode() -> AdvisorMode:
+    if is_advisor_online_enabled() and _is_llm_configured():
+        return "llm"
+    return "offline_analytical_engine"
+
+
+def _snapshot_hash(snapshot: AdvisorContextSnapshot) -> str:
+    canonical = json.dumps(snapshot.model_dump(), sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _prune_expired_cache(now_mono: float) -> None:
+    ttl = max(0, int(settings.advisor_cache_ttl_seconds))
+    if ttl <= 0:
+        _brief_cache.clear()
+        return
+    expired = [k for k, (created_mono, _resp) in _brief_cache.items() if now_mono - created_mono >= ttl]
+    for k in expired:
+        _brief_cache.pop(k, None)
+
+
+def _get_cached_brief(key: tuple[str, int, int | None, str, str]) -> AdvisorResponse | None:
+    now_mono = time.monotonic()
+    with _cache_lock:
+        _prune_expired_cache(now_mono)
+        entry = _brief_cache.get(key)
+        if entry is None:
+            return None
+        _brief_cache.move_to_end(key)
+        _created_mono, stored = entry
+        return stored.model_copy(update={"cached": True})
+
+
+def _store_cached_brief(key: tuple[str, int, int | None, str, str], response: AdvisorResponse) -> None:
+    if int(settings.advisor_cache_ttl_seconds) <= 0:
+        return
+    now_mono = time.monotonic()
+    with _cache_lock:
+        _prune_expired_cache(now_mono)
+        _brief_cache[key] = (now_mono, response.model_copy(update={"cached": False}))
+        _brief_cache.move_to_end(key)
+        while len(_brief_cache) > _CACHE_MAX_ENTRIES:
+            _brief_cache.popitem(last=False)
+
+
+def clear_advisor_cache() -> int:
+    with _cache_lock:
+        count = len(_brief_cache)
+        _brief_cache.clear()
+        return count
+
+
+def get_advisor_status() -> AdvisorStatusResponse:
+    now_mono = time.monotonic()
+    with _cache_lock:
+        _prune_expired_cache(now_mono)
+        cached_count = len(_brief_cache)
+    online_enabled = is_advisor_online_enabled()
+    llm_configured = _is_llm_configured()
+    effective: AdvisorMode = "llm" if (online_enabled and llm_configured) else "offline_analytical_engine"
+    return AdvisorStatusResponse(
+        online_enabled=online_enabled,
+        llm_configured=llm_configured,
+        effective_mode=effective,
+        cache_ttl_seconds=max(0, int(settings.advisor_cache_ttl_seconds)),
+        cached_entries=cached_count,
+    )
+
+
+def get_cached_advisor_brief(
+    db: Session,
+    company_id: int,
+    *,
+    scenario_id: int | None = None,
+    locale: AdvisorLocale = "en",
+) -> AdvisorResponse | None:
+    _company, snapshot = _build_context_snapshot(db, company_id, scenario_id, locale=locale)
+    mode_bucket = _effective_mode()
+    cache_key = (mode_bucket, company_id, scenario_id, locale, _snapshot_hash(snapshot))
+    return _get_cached_brief(cache_key)
+
+
 def generate_advisor_response(
     db: Session,
     company_id: int,
@@ -790,13 +890,26 @@ def generate_advisor_response(
     scenario_id: int | None = None,
     locale: AdvisorLocale = "en",
     question: str | None = None,
+    refresh: bool = False,
 ) -> AdvisorResponse:
     company, snapshot = _build_context_snapshot(db, company_id, scenario_id, locale=locale)
+    is_brief = question is None
+    mode_bucket = _effective_mode()
+    cache_key = (mode_bucket, company_id, scenario_id, locale, _snapshot_hash(snapshot))
 
-    llm_result = _try_external_llm(company.name, snapshot, locale, question)
+    if is_brief and not refresh:
+        cached_resp = _get_cached_brief(cache_key)
+        if cached_resp is not None:
+            return cached_resp
+
+    llm_result = (
+        _try_external_llm(company.name, snapshot, locale, question)
+        if mode_bucket == "llm"
+        else None
+    )
     if llm_result is not None:
         summary, recs, prompts, model_used = llm_result
-        mode = "llm"
+        mode: AdvisorMode = "llm"
     else:
         if locale == "ru":
             summary, recs, prompts = _build_offline_ru(company.name, snapshot, question)
@@ -805,9 +918,10 @@ def generate_advisor_response(
         mode = "offline_analytical_engine"
         model_used = None
 
-    return AdvisorResponse(
-        mode=mode,  # type: ignore[arg-type]
+    response = AdvisorResponse(
+        mode=mode,
         model_used=model_used,
+        cached=False,
         generated_at=_utcnow(),
         company_id=company.id,
         company_name=company.name,
@@ -818,3 +932,8 @@ def generate_advisor_response(
         recommendations=recs,
         follow_up_prompts=prompts,
     )
+
+    if is_brief and mode == mode_bucket:
+        _store_cached_brief(cache_key, response)
+
+    return response
