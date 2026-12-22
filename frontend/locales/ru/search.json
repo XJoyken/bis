@@ -7,8 +7,8 @@
   "suggestionsLabel": "Быстрые запросы:",
   "suggestions": {
     "apex": "Apex",
-    "europe": "Europe",
-    "recession": "Recession",
+    "europe": "Европа",
+    "recession": "Рецессия",
     "fred": "FRED"
   },
   "filters": {
