@@ -116,7 +116,7 @@ const USE_CASE_HTML = `<!doctype html>
   <g transform="translate(859, 142)">
     <rect width="318" height="86" rx="43" fill="#ffffff" stroke="#475569" stroke-width="2"/>
     <text x="159" y="36" fill="#0f172a" font-size="15" font-weight="700" text-anchor="middle">UC-02: Switch UI Language (EN / RU)</text>
-    <text x="159" y="59" fill="#64748b" font-size="13" text-anchor="middle">839 Keys • Persistent • API Errors</text>
+    <text x="159" y="59" fill="#64748b" font-size="13" text-anchor="middle">841 Keys • Persistent • API Errors</text>
   </g>
   <g transform="translate(1196, 142)">
     <rect width="318" height="86" rx="43" fill="#ffffff" stroke="#475569" stroke-width="2"/>

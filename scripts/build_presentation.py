@@ -277,7 +277,7 @@ def build_deck() -> None:
     hero_metrics = [
         ("11", "Working Functionalities", "Auth/RBAC, KPI Drill-Down, Competitors, FRED Macro, Anomalies, ML Forecast, What-If, Advisor, Reports/CSV, Search, Admin"),
         ("11", "PostgreSQL 16 Entities", "Alembic-migrated SQLAlchemy 2.0 schema with TIMESTAMPTZ, strict PK/FK constraints & 2,592 financial rows (2021–2026)"),
-        ("839", "Bilingual Keys (EN / RU)", "10 modular locale namespaces + localized API errors with 100% CI-enforced parity and zero hardcoded UI strings"),
+        ("841", "Bilingual Keys (EN / RU)", "10 modular locale namespaces + localized API errors with 100% CI-enforced parity and zero hardcoded UI strings"),
         ("100%", "Offline Defense Ready", "Containerized PostgreSQL 16, bundled FRED macro CSV, scikit-learn ML, deterministic seed (<1s), and offline Advisor"),
     ]
     for i, (num, label, desc) in enumerate(hero_metrics):
@@ -291,7 +291,7 @@ def build_deck() -> None:
         s1,
         "Slide 1: Introduce StratOS — our ML-driven Executive & Decision Support System built for "
         "Basics of Information Systems. Highlight that it delivers 11 working features, 11 PostgreSQL 16 tables "
-        "managed via Alembic migrations, 839 verified EN/RU translation keys, scikit-learn ML models + pluggable LLM/offline advisor, and runs 100% locally offline.",
+        "managed via Alembic migrations, 841 verified EN/RU translation keys, scikit-learn ML models + pluggable LLM/offline advisor, and runs 100% locally offline.",
     )
 
     # ------------------------------------------------------------------
@@ -413,8 +413,8 @@ def build_deck() -> None:
         (
             "OBJ-5",
             "Bilingual Enterprise UX & Quality Automation",
-            "Enforce complete English (en) and Russian (ru) UI & API error localization across 10 namespaces (839 keys, 0 hardcoded strings), code-split bundle, Alembic migrations, 72 pytest tests, and 7 E2E gates.",
-            "Verified: EN/RU 839 Keys  •  72 pytest  •  7/7 E2E",
+            "Enforce complete English (en) and Russian (ru) UI & API error localization across 10 namespaces (841 keys, 0 hardcoded strings), code-split bundle, Alembic migrations, 74 pytest tests, and 7 E2E gates.",
+            "Verified: EN/RU 841 Keys  •  74 pytest  •  7/7 E2E",
             AMBER,
         ),
     ]
@@ -470,7 +470,7 @@ def build_deck() -> None:
         ("Built-in Local ML Forecast (MAPE / R²)", "Limited (External)", "Paid Add-on", "Partial", "Yes (Native Local)"),
         ("What-If + Anomaly Triage + Decision Advisor", "No (Separate Tools)", "Partial (Cloud Only)", "Planning Only", "Yes (Unified Suite)"),
         ("100% Offline Local Execution (No Cloud Lock-in)", "Desktop Only", "Partial", "No (SaaS Only)", "Yes (Postgres 16 + FRED)"),
-        ("Zero-Config EN/RU UI + Localized Narratives", "UI Only (Manual Labels)", "UI Only (Manual Labels)", "Manual Setup", "Yes (839 Keys + Reports)"),
+        ("Zero-Config EN/RU UI + Localized Narratives", "UI Only (Manual Labels)", "UI Only (Manual Labels)", "Manual Setup", "Yes (841 Keys + Reports)"),
         ("Deployment Footprint & Seat Cost", "High License Cost", "Per-Seat Cloud Fee", "Enterprise Contract", "Self-Hosted / $0"),
     ]
 
@@ -557,7 +557,7 @@ def build_deck() -> None:
             [
                 ("All-in-One ESS/DSS:", "Combines KPI drill-down, FRED macro overlay, ML forecasting, anomaly triage, What-If, and advisor."),
                 ("100% Offline Determinism:", "PostgreSQL 16 + Alembic migrations + TIMESTAMPTZ, bundled FRED CSV, scikit-learn ML, and offline Advisor."),
-                ("Verified Engineering Rigor:", "Server-enforced 403 RBAC & ownership checks, 839 EN/RU keys, 72 isolated pytest tests, and 7/7 E2E."),
+                ("Verified Engineering Rigor:", "Server-enforced 403 RBAC & ownership checks, 841 EN/RU keys, 74 isolated pytest tests, and 7/7 E2E."),
             ],
             0.55,
             1.30,
@@ -670,7 +670,7 @@ def build_deck() -> None:
 
     demo_cards = [
         ("CORE SUITE", "11 Working Functionalities", BLUE, "KPI Drill-Down → Competitors & FRED → scikit-learn ML Forecast (MAPE/R²) → What-If Simulator → Hybrid Decision Advisor → Anomaly Triage → Reports MD/HTML (Print-PDF) & CSV Import."),
-        ("LOCALIZATION", "Bilingual UI & API Errors (EN / RU)", EMERALD, "Instant EN ↔ RU toggle across 839 keys in 10 modular namespaces plus localized server error responses; persisted across reloads with zero hardcoded UI strings."),
+        ("LOCALIZATION", "Bilingual UI & API Errors (EN / RU)", EMERALD, "Instant EN ↔ RU toggle across 841 keys in 10 modular namespaces plus localized server error responses; persisted across reloads with zero hardcoded UI strings."),
         ("DISCOVERY", "Grouped 4-Entity Global Search", VIOLET, "Search 'Apex' or 'Recession' across Companies, Anomalies, Scenarios, and Reports with category sections, live counts, role-filtered drafts, and record deep-links."),
         ("GOVERNANCE", "Admin Panel Full CRUD & RBAC", ROSE, "Verify HTTP 403 & UI guard as Analyst; switch to Admin via top-right header switcher for full 4-tab CRUD (Users, Companies, Macro & Thresholds, Audit Log & DB Reset)."),
     ]
@@ -704,7 +704,7 @@ def build_deck() -> None:
         6.56,
         11.55,
         0.28,
-        "Verified Quality Gates:  72 / 72 Isolated pytest Passed   •   7 / 7 Playwright E2E Passed (0 Console / 5xx Errors)   •   Code-Split Bundle (<500 kB/chunk)",
+        "Verified Quality Gates:  74 / 74 Isolated pytest Passed   •   7 / 7 Playwright E2E Passed (0 Console / 5xx Errors)   •   Code-Split Bundle (<500 kB/chunk)",
         size=11.5,
         color=RGBColor(0x34, 0xD3, 0x99),
     )

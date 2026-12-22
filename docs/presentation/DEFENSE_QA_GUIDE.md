@@ -11,7 +11,7 @@ Quick technical reference for **Abdurakhmanov Daniyel** and **Kirillov Grigoriy*
   - **Anomaly Detection (`backend/app/services/anomaly_detector.py`):** Combines unsupervised `IsolationForest` (multivariate outlier scoring across revenue, EBITDA margin, cash flow, and market share) with rolling 6-month Z-scores and configurable `AlertThreshold` rules (global + per-company overrides).
 - **Hybrid Decision Advisor (`backend/app/services/decision_advisor.py`):**
   - Aggregates live KPIs, latest forecast runs, open anomalies, and What-If scenarios into a structured context snapshot.
-  - When `LLM_API_KEY` + `LLM_BASE_URL` are configured, sends the grounded snapshot to an external chat-completions endpoint; when offline or unconfigured, switches seamlessly to the deterministic rule-based analytical engine so the defense demo never fails without internet.
+  - When `LLM_API_KEY` + `LLM_BASE_URL` are configured, iterates through `LLM_MODEL` and `LLM_FALLBACK_MODELS` on quota/server/timeout errors (failing fast on `401`/`403`) and displays the active `model_used` on `/advisor`; when offline or unconfigured, switches seamlessly to the deterministic rule-based analytical engine so the defense demo never fails without internet.
 
 ---
 
@@ -26,7 +26,7 @@ Quick technical reference for **Abdurakhmanov Daniyel** and **Kirillov Grigoriy*
 
 ## 3. "How do Authentication, RBAC, and Resource Ownership work?"
 
-- **Authentication (`backend/app/core/security.py`, `backend/app/api/v1/auth.py`):** PBKDF2-SHA256 salted password hashes (stdlib `hashlib.pbkdf2_hmac`), signed JWT bearer tokens (`PyJWT`), plus 1-click demo accounts (`ceo@stratos.local`, `analyst@stratos.local`, `admin@stratos.local`) for rapid live demonstration.
+- **Authentication (`backend/app/core/security.py`, `backend/app/api/v1/auth.py`):** PBKDF2-SHA256 salted password hashes (stdlib `hashlib.pbkdf2_hmac`), signed JWT bearer tokens (`PyJWT`), plus 1-click demo accounts (`ceo@stratos.local`, `analyst@stratos.local`, `admin@stratos.local`) controlled by a runtime `DEMO_LOGIN_ENABLED` toggle (`scripts/demo_login.py`, returning `403` and hiding quick-login/role-switcher controls when disabled in production).
 - **Server-Enforced RBAC (`backend/app/core/deps.py`):**
   - `require_roles("admin")` guards every `/api/v1/admin/*` route (HTTP `403` for `executive` and `analyst`, HTTP `401` when unauthenticated), mirrored by `RequireAdmin` in `frontend/src/App.tsx`.
   - `require_roles("analyst", "admin")` guards anomaly scanning/triage, CSV financial import, and report authoring.
@@ -43,7 +43,7 @@ Quick technical reference for **Abdurakhmanov Daniyel** and **Kirillov Grigoriy*
   - Searches across `Companies`, `Anomalies`, `Scenarios`, and `Reports` with SQL `LIKE` escaping in EN and bilingual Cyrillic case-folding + Russian inflection stemming (e.g., matching `"маржа"` / `"маржи"`, `"рецессия"` / `"рецессии"`) in RU.
   - Displays results grouped into visual category sections with live hit counts, filter chips, highlighted snippets, and exact record deep-links (`/dashboard?company_id=`, `/anomalies?company_id=&anomaly_id=`, `/scenarios?company_id=&scenario_id=`, `/reports?company_id=&report_id=`) that automatically switch company context, highlight, and open/load the target record.
 - **Zero-Hardcode Localization (`frontend/locales/{en,ru}/*.json`, `frontend/src/lib/error-i18n.ts`):**
-  - **839 keys** across 10 modular namespaces verified in CI by `scripts/checks/check-i18n-parity.py`.
+  - **841 keys** across 10 modular namespaces verified in CI by `scripts/checks/check-i18n-parity.py`.
   - Backend domain records (anomalies, scenarios, reports, advisor briefs) localize on the server (`backend/app/services/content_i18n.py`), while server `HTTPException` and FastAPI `422` validation details translate automatically in `frontend/src/lib/api.ts` via `error-i18n.ts` when Russian mode is active.
 
 ---
